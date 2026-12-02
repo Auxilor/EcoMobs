@@ -1,8 +1,9 @@
 package com.willfp.ecomobs.spawner
 
-import com.willfp.ecomobs.folia.atRegion
 import com.willfp.ecomobs.plugin
 import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwnedAt
 
 /**
  * Ticks every spawner in place of the server.
@@ -32,7 +33,7 @@ object SpawnerSpawnLoop {
         // Spawning reads the spawner's block state and puts mobs into the world, so each
         // chunk's spawners are ticked on the region that owns them.
         PlacedSpawners.forEachChunk { world, chunkX, chunkZ, spawners ->
-            atRegion(world, chunkX, chunkZ) {
+            world.runOwnedAt(chunkX = chunkX, chunkZ = chunkZ, plugin = plugin) {
                 for (spawner in spawners) {
                     if (!spawner.location.isInLoadedChunk) {
                         continue

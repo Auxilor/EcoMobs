@@ -1,10 +1,10 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.plugin
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
+import wiki.ecohub.game.entity.runOwned
 
 object CommandKillAll : EcoMobsSubcommand(
     "killall",
@@ -41,7 +41,7 @@ object CommandKillAll : EcoMobsSubcommand(
             }
 
             for (living in ecoMob.livingMobs.toList()) {
-                onEntity(living.entity) {
+                living.entity.runOwned(plugin) {
                     living.despawn()
                 }
 

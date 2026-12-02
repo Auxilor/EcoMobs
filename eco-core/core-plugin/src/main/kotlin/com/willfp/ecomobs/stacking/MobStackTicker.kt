@@ -1,12 +1,12 @@
 package com.willfp.ecomobs.stacking
 
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.plugin
 import org.bukkit.Bukkit
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.entity.setClientsideDisplayName
 import wiki.ecohub.ui.text.formatEco
 import wiki.ecohub.ui.text.toComponent
@@ -54,7 +54,7 @@ object MobStackTicker {
         for (player in Bukkit.getOnlinePlayers()) {
             // The work touches entities, so it runs on the player's own region rather
             // than on the global one.
-            onEntity(player) {
+            player.runOwned(plugin) {
                 if (nameplates) {
                     renderNameplates(player)
                 }

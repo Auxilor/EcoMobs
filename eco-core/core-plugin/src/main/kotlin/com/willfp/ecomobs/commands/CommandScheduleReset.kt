@@ -1,6 +1,5 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.mob.impl.discard
 import com.willfp.ecomobs.plugin
@@ -10,6 +9,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.util.StringUtil
 import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.game.entity.runOwned
 import java.util.UUID
 
 object CommandScheduleReset : EcoMobsSubcommand(
@@ -44,7 +44,7 @@ object CommandScheduleReset : EcoMobsSubcommand(
             for (uuid in ScheduledSpawnState.reset(point.key)) {
                 val entity = mob.getLivingMob(uuid)?.entity ?: findUntrackedEntity(uuid) ?: continue
 
-                onEntity(entity) {
+                entity.runOwned(plugin) {
                     mob.getLivingMob(uuid)?.discard() ?: entity.remove()
                     ScheduledSpawnState.forgetRetired(point.key, uuid)
                 }

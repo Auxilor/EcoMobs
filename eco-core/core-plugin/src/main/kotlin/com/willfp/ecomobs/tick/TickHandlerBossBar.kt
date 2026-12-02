@@ -1,6 +1,5 @@
 package com.willfp.ecomobs.tick
 
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.LivingMob
 import com.willfp.ecomobs.mob.options.BossBarOptions
 import com.willfp.ecomobs.plugin
@@ -10,6 +9,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.getAttributeValue
 import wiki.ecohub.game.entity.player.asAudience
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.text.toComponent
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -66,7 +66,7 @@ class TickHandlerBossBar(
         // region border.
         for ((uuid, player) in nearby) {
             if (viewers.put(uuid, player) !== player) {
-                onEntity(player) {
+                player.runOwned(plugin) {
                     player.asAudience().showBossBar(bar)
                 }
             }
@@ -89,7 +89,7 @@ class TickHandlerBossBar(
             return
         }
 
-        onEntity(player) {
+        player.runOwned(plugin) {
             player.asAudience().hideBossBar(bar)
         }
     }

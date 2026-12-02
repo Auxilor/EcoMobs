@@ -1,9 +1,5 @@
 package com.willfp.ecomobs.scheduled
 
-import com.willfp.ecomobs.folia.atRegion
-import com.willfp.ecomobs.folia.chunkCentre
-import com.willfp.ecomobs.folia.isChunkOwnedByCurrentRegion
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.EcoMob
 import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.mob.SpawnReason
@@ -11,13 +7,17 @@ import com.willfp.ecomobs.mob.impl.discard
 import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.mob.options.ScheduledSpawn
 import com.willfp.ecomobs.plugin
-import com.willfp.ecomobs.spawner.isInLoadedChunk
 import org.bukkit.Bukkit
 import org.bukkit.Chunk
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.entity.Mob
 import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.game.world.isChunkReachable
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwned
+import wiki.ecohub.game.world.runOwnedAt
 import wiki.ecohub.game.world.toDispatcher
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.ui.text.formatEco
@@ -33,9 +33,8 @@ private fun getEntityLoadedChunksAround(world: World, centreX: Int, centreZ: Int
         for (offsetZ in -1..1) {
             val chunkX = centreX + offsetX
             val chunkZ = centreZ + offsetZ
-            val centre = chunkCentre(world, chunkX, chunkZ)
-            val isReachable = isChunkOwnedByCurrentRegion(world, chunkX, chunkZ) && centre.isInLoadedChunk
-            val chunk = if (isReachable) centre.chunk else null
+            val isReachable = world.isChunkReachable(chunkX, chunkZ) && world.isChunkLoaded(chunkX, chunkZ)
+            val chunk = if (isReachable) world.getBlockAt(chunkX shl 4, 0, chunkZ shl 4).chunk else null
 
             if (chunk == null || !chunk.isEntitiesLoaded) {
                 return null
@@ -105,7 +104,7 @@ object ScheduledSpawner {
             val living = mob.getLivingMob(uuid)
 
             if (living != null) {
-                onEntity(living.entity) {
+                living.entity.runOwned(plugin) {
                     ScheduledSpawnState.moved(point.key, uuid, living.entity.location.toMobPosition())
                 }
             } else {
@@ -116,7 +115,7 @@ object ScheduledSpawner {
         val location = if (state.canSpawn(point.maxAlive)) point.location else null
 
         if (location != null && location.isInLoadedChunk) {
-            atRegion(location) {
+            location.runOwned(plugin) {
                 guarded(scheduledSpawn, point) {
                     trySpawn(mob, scheduledSpawn, point, location)
                 }
@@ -137,7 +136,7 @@ object ScheduledSpawner {
             return
         }
 
-        atRegion(world = world, chunkX = position.chunkX, chunkZ = position.chunkZ) {
+        world.runOwnedAt(chunkX = position.chunkX, chunkZ = position.chunkZ, plugin = plugin) {
             if (mob.getLivingMob(uuid) == null) {
                 findOrFree(scheduledSpawn, point, uuid, world, position)
             }

@@ -1,10 +1,12 @@
 package com.willfp.ecomobs.spawner
 
-import com.willfp.ecomobs.folia.atRegion
+import com.willfp.ecomobs.plugin
 import org.bukkit.Chunk
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.entity.Player
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwned
 import wiki.ecohub.provider.hologram.Hologram
 import wiki.ecohub.provider.hologram.HologramManager
 import wiki.ecohub.provider.hologram.HologramOptions
@@ -87,7 +89,7 @@ object SpawnerHolograms {
 
             // Called on reload, from the global region. Rebuilding a column reads the
             // spawner block states in it, so it runs on the region owning them.
-            atRegion(location) {
+            location.runOwned(plugin) {
                 refresh(location)
             }
         }

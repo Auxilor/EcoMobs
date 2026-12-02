@@ -5,7 +5,6 @@ import com.willfp.ecomobs.category.spawning.SpawnMethod
 import com.willfp.ecomobs.category.spawning.SpawnMethodFactory
 import com.willfp.ecomobs.category.spawning.spawnpoints.SpawnPointType
 import com.willfp.ecomobs.category.spawning.spawnpoints.spawnPoints
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.SpawnReason
 import com.willfp.ecomobs.plugin
 import org.bukkit.Bukkit
@@ -14,6 +13,7 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.core.enumValueOfOrNull
 import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.world.toDispatcher
 import wiki.ecohub.math.randDouble
 import wiki.ecohub.rules.condition.Conditions
@@ -63,7 +63,7 @@ object SpawnMethodFactoryCustom : SpawnMethodFactory("custom") {
                 // Spawn points are found by scanning the blocks around the player, and
                 // the mobs then go into the world there, so the whole pass runs on the
                 // player's own region rather than the global one.
-                onEntity(player) {
+                player.runOwned(plugin) {
                     tickPlayer(player)
                 }
             }

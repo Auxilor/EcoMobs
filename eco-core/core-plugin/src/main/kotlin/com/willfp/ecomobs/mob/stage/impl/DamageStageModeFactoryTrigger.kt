@@ -1,7 +1,6 @@
 package com.willfp.ecomobs.mob.stage.impl
 
 import com.willfp.ecomobs.config.validate
-import com.willfp.ecomobs.folia.onEntity
 import com.willfp.ecomobs.mob.EcoMob
 import com.willfp.ecomobs.mob.impl.LivingMobImpl
 import com.willfp.ecomobs.mob.impl.ecoMob
@@ -16,6 +15,7 @@ import org.bukkit.event.entity.EntityDamageEvent
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.rules.counter.Accumulator
 import wiki.ecohub.rules.counter.Counter
 import wiki.ecohub.rules.counter.Counters
@@ -111,7 +111,7 @@ object DamageStageModeFactoryTrigger : DamageStageModeFactory("trigger") {
             }
 
             // Nearby lookups belong to the player's own region.
-            onEntity(player) {
+            player.runOwned(plugin) {
                 for (entity in player.getNearbyEntities(radius, radius, radius)) {
                     val bukkitMob = entity as? Mob ?: continue
 
@@ -121,7 +121,7 @@ object DamageStageModeFactoryTrigger : DamageStageModeFactory("trigger") {
 
                     // Draining the stage and running its effects belong to the mob's
                     // region, which is the region its ticker runs on too.
-                    onEntity(bukkitMob) {
+                    bukkitMob.runOwned(plugin) {
                         drain(bukkitMob, player, count)
                     }
                 }
