@@ -151,7 +151,6 @@ class EcoMobsPlugin : EcoPlugin() {
             DamageStageHandler,
             MountHandler,
             VanillaCompatibilityHandlers,
-            DiscoverRecipeListener,
             SpawnEggHandler,
             SpawnTotemHandler,
             topDamagerHandler,
