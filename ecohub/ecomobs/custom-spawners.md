@@ -225,7 +225,7 @@ The `pickup` attribute decides what a break gives you, and each mode has a permi
 | `allow` | Drops the spawner item, if the player has `ecomobs.spawner.pickup` |
 | `silk_touch` | Drops the spawner item if the player has `ecomobs.spawner.pickup.silktouch` **and** is holding a Silk Touch tool |
 
-Without the matching permission the block cannot be broken at all, and the player is told why. The message is `spawner-cannot-pickup` in `lang.yml`.
+Without the matching permission the block cannot be broken at all, and the player is told why. The message is `spawner-cannot-pickup` in your language file.
 
 The dropped item carries every setting the block had, so a spawner keeps its delay, particle, and the rest across the move.
 
