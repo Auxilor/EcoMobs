@@ -55,12 +55,14 @@ import com.willfp.ecomobs.spawner.spawnerParticleAnimations
 import com.willfp.ecomobs.stacking.MobStackTicker
 import com.willfp.ecomobs.stacking.StackSettings
 import com.willfp.ecomobs.trigger.EcoMobsTriggers
+import org.bukkit.Material
 import org.bukkit.entity.Mob
 import org.bukkit.event.Listener
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.game.entity.ai.EntityGoals
 import wiki.ecohub.game.entity.ai.TargetGoals
 import wiki.ecohub.game.item.Items
@@ -83,6 +85,8 @@ class EcoMobsPlugin : EcoPlugin() {
     }
 
     override fun handleEnable() {
+        guardBlocks(onExplosion = SpawnerHandler::survivesExplosion) { it.type == Material.SPAWNER }
+
         registerSpecificHolderProvider<Mob> { mob ->
             listOfNotNull(mob.ecoMob?.entityHolder).map { holder ->
                 EntityProvidedHolder(holder, mob)

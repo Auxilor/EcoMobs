@@ -27,9 +27,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
-import org.bukkit.event.block.BlockExplodeEvent
 import org.bukkit.event.block.BlockPlaceEvent
-import org.bukkit.event.entity.EntityExplodeEvent
 import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.event.world.ChunkLoadEvent
 import org.bukkit.event.world.ChunkUnloadEvent
@@ -324,22 +322,11 @@ object SpawnerHandler : Listener {
         SpawnerHolograms.removeWorld(event.world)
     }
 
-    @EventHandler(ignoreCancelled = true)
-    fun handleEntityExplosion(event: EntityExplodeEvent) {
-        event.blockList().removeIf(::survivesExplosion)
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handleBlockExplosion(event: BlockExplodeEvent) {
-        event.blockList().removeIf(::survivesExplosion)
-    }
-
     /**
-     * Whether [block] is taken out of the explosion's block list, which is how a spawner
+     * Whether the spawner [block] is taken out of the explosion's block list, which is how a spawner
      * is left standing. Anything that does go up stops being tracked here.
      */
-    private fun survivesExplosion(block: Block): Boolean {
-        if (block.type != Material.SPAWNER) return false
+    fun survivesExplosion(block: Block): Boolean {
         val state = block.state as? CreatureSpawner ?: return false
 
         if (state.spawner.isCustomSpawner) {
