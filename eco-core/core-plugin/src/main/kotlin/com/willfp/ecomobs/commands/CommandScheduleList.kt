@@ -5,34 +5,25 @@ import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.scheduled.ScheduledPoint
 import com.willfp.ecomobs.scheduled.ScheduledSpawnState
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
-import wiki.ecohub.ui.text.StringUtils
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.ui.text.formatCompactDuration
 import java.util.concurrent.TimeUnit
 
-object CommandScheduleList : EcoMobsSubcommand(
-    "list",
-    "ecomobs.command.schedule.list",
-    false
-) {
-    private const val POINTS_PER_PAGE = 10
+private const val POINTS_PER_PAGE = 10
 
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
+internal fun CommandBuilder<CommandSender>.scheduleListCommand() = subcommand(
+    name = "list",
+    permission = "ecomobs.command.schedule.list"
+) {
+    executes {
         val mobArgument = args.getOrNull(0)?.takeIf { it.toIntOrNull() == null }
         val pageArgument = args.getOrNull(if (mobArgument == null) 0 else 1)
 
         val mobs = if (mobArgument == null) {
             EcoMobs.scheduled
         } else {
-            val mob = EcoMobs[mobArgument.lowercase()]
-
-            if (mob?.scheduledSpawn == null) {
-                sender.sendMessage(plugin.langYml.getMessage("schedule-invalid-mob"))
-                return
-            }
+            val mob = EcoMobs[mobArgument.lowercase()]?.takeIf { it.scheduledSpawn != null }
+                ?: fail("schedule-invalid-mob")
 
             listOf(mob)
         }
@@ -40,62 +31,43 @@ object CommandScheduleList : EcoMobsSubcommand(
         val points = mobs.flatMap { it.scheduledSpawn?.points.orEmpty() }
 
         if (points.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("schedule-none"))
-            return
+            fail("schedule-none")
         }
 
         val pages = points.chunked(POINTS_PER_PAGE)
         val page = (pageArgument?.toIntOrNull() ?: 1).coerceIn(minimumValue = 1, maximumValue = pages.size)
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("schedule-list-header")
-                .replace(oldValue = "%page%", newValue = page.toString())
-                .replace(oldValue = "%pages%", newValue = pages.size.toString())
-        )
+        reply("schedule-list-header", "page" to page, "pages" to pages.size)
 
         for (point in pages[page - 1]) {
             val state = ScheduledSpawnState[point.key]
 
-            sender.sendMessage(
-                plugin.langYml.getMessage("schedule-status", StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-                    .replace(oldValue = "%mob%", newValue = point.mobId)
-                    .replace(oldValue = "%point%", newValue = point.id)
-                    .replace(oldValue = "%alive%", newValue = state.mobs.size.toString())
-                    .replace(oldValue = "%max%", newValue = point.maxAlive.toString())
-                    .replace(oldValue = "%next%", newValue = next(point, state.nextDue))
+            replyWithoutPlaceholders(
+                "schedule-status",
+                "mob" to point.mobId,
+                "point" to point.id,
+                "alive" to state.mobs.size,
+                "max" to point.maxAlive,
+                "next" to nextSpawnText(point, state.nextDue)
             )
         }
     }
 
-    private fun next(point: ScheduledPoint, nextDue: Long): String {
-        val remaining = nextDue - System.currentTimeMillis()
-
-        return when {
-            point.world == null -> plugin.langYml.getFormattedString("messages.schedule-no-world")
-            remaining <= 0 -> plugin.langYml.getFormattedString("messages.schedule-due")
-            else -> plugin.langYml.getFormattedString("messages.schedule-next-in")
-                .replace(
-                    oldValue = "%time%",
-                    newValue = formatCompactDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1, maxParts = 2)
-                )
-        }
+    completes {
+        if (args.size == 1) EcoMobs.scheduled.map { it.id } else emptyList()
     }
+}
 
-    override fun tabComplete(
-        sender: CommandSender,
-        args: List<String>
-    ): List<String> {
-        val completions = mutableListOf<String>()
+private fun nextSpawnText(point: ScheduledPoint, nextDue: Long): String {
+    val remaining = nextDue - System.currentTimeMillis()
 
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                EcoMobs.scheduled.map { it.id },
-                completions
+    return when {
+        point.world == null -> plugin.langYml.getFormattedString("messages.schedule-no-world")
+        remaining <= 0 -> plugin.langYml.getFormattedString("messages.schedule-due")
+        else -> plugin.langYml.getFormattedString("messages.schedule-next-in")
+            .replace(
+                oldValue = "%time%",
+                newValue = formatCompactDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1, maxParts = 2)
             )
-        }
-
-        completions.sort()
-        return completions
     }
 }

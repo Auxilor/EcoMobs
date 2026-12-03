@@ -1,16 +1,23 @@
 package com.willfp.ecomobs.commands
 
+import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.plugin
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.command.command
+import wiki.ecohub.core.command.reloadSubcommand
 
 internal fun ecoMobsCommand(): EcoCommand =
     plugin.command(name = "ecomobs", permission = "ecomobs.command.ecomobs") {
-        mount(CommandReload, CommandSpawn, CommandGive, CommandKillAll)
+        reloadSubcommand("ecomobs.command.reload", "count" to { EcoMobs.values().size })
+        spawnCommand()
+        giveCommand()
+        killAllCommand()
         subcommand(name = "spawner", permission = "ecomobs.command.spawner") {
-            mount(CommandSpawnerGive, CommandSpawnerModify)
+            spawnerGiveCommand()
+            spawnerModifyCommand()
         }
         subcommand(name = "schedule", permission = "ecomobs.command.schedule") {
-            mount(CommandScheduleList, CommandScheduleReset)
+            scheduleListCommand()
+            scheduleResetCommand()
         }
     }

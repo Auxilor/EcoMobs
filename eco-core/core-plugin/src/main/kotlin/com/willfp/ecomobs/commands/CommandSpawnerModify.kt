@@ -1,6 +1,5 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.spawner.PlacedSpawners
 import com.willfp.ecomobs.spawner.SpawnerAttributes
 import com.willfp.ecomobs.spawner.applyVanillaSettings
@@ -9,78 +8,46 @@ import com.willfp.ecomobs.spawner.spawner
 import org.bukkit.Material
 import org.bukkit.block.CreatureSpawner
 import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.game.item.fast
 
-object CommandSpawnerModify : EcoMobsSubcommand(
-    "modify", "ecomobs.command.spawner.modify", true
+/**
+ * `/ecomobs spawner modify <attribute> <values...>`: modifies a held spawner item if there is one,
+ * otherwise the spawner being looked at.
+ */
+internal fun CommandBuilder<CommandSender>.spawnerModifyCommand() = playerSubcommand(
+    name = "modify",
+    permission = "ecomobs.command.spawner.modify"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        val player = sender as Player
+    executes {
+        val attribute = args.firstOrNull()?.lowercase()?.takeIf { it in SpawnerAttributes.ATTRIBUTES }
+            ?: fail("invalid-command")
 
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-command"))
-            return
-        }
-
-        val attribute = args[0].lowercase()
-
-        if (attribute !in SpawnerAttributes.ATTRIBUTES) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-command"))
-            return
-        }
-
-        if (!player.hasPermission("ecomobs.command.spawner.modify.$attribute")) {
-            sender.sendMessage(plugin.langYml.getMessage("no-permission"))
-            return
+        if (!sender.hasPermission("ecomobs.command.spawner.modify.$attribute")) {
+            fail("no-permission")
         }
 
         val values = args.drop(1)
 
         if (values.size < SpawnerAttributes.valueCount(attribute)) {
-            sender.sendMessage(
-                plugin.langYml.getMessage("spawner-missing-value")
-                    .replace("%attribute%", attribute)
-                    .replace("%usage%", SpawnerAttributes.usage(attribute))
-            )
-            return
+            rejectAttribute("spawner-missing-value", attribute)
         }
 
-        fun rejectValue() {
-            val message = if (attribute == "mob") {
-                plugin.langYml.getMessage("spawner-invalid-mob")
-            } else {
-                plugin.langYml.getMessage("spawner-invalid-value")
-                    .replace("%attribute%", attribute)
-                    .replace("%usage%", SpawnerAttributes.usage(attribute))
-            }
+        val held = sender.inventory.itemInMainHand.fast()
 
-            sender.sendMessage(message)
-        }
-
-        val held = player.inventory.itemInMainHand.fast()
-
-        // Modifies a held spawner item if there is one, otherwise the spawner being looked at.
         if (held.spawner.isCustomSpawner) {
             if (!SpawnerAttributes.apply(held.spawner, attribute, values)) {
-                rejectValue()
-                return
+                rejectValue(attribute)
             }
 
-            player.updateInventory()
+            sender.updateInventory()
         } else {
-            val block = player.getTargetBlockExact(5)
-            val state = block?.takeIf { it.type == Material.SPAWNER }?.state as? CreatureSpawner
-
-            if (block == null || state == null) {
-                sender.sendMessage(plugin.langYml.getMessage("spawner-no-target"))
-                return
-            }
+            val state = sender.getTargetBlockExact(5)?.takeIf { it.type == Material.SPAWNER }?.state as? CreatureSpawner
+                ?: fail("spawner-no-target")
 
             if (!SpawnerAttributes.apply(state.spawner, attribute, values)) {
-                rejectValue()
-                return
+                rejectValue(attribute)
             }
 
             state.applyVanillaSettings()
@@ -92,41 +59,22 @@ object CommandSpawnerModify : EcoMobsSubcommand(
             PlacedSpawners.sync(state)
         }
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("spawner-modified")
-                .replace("%attribute%", attribute)
-                .replace("%value%", values.joinToString(" "))
-        )
+        reply("spawner-modified", "attribute" to attribute, "value" to values.joinToString(" "))
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                SpawnerAttributes.ATTRIBUTES.filter { sender.hasPermission("ecomobs.command.spawner.modify.$it") },
-                completions
-            )
+    completes {
+        when (args.size) {
+            1 -> SpawnerAttributes.ATTRIBUTES.filter { sender.hasPermission("ecomobs.command.spawner.modify.$it") }
+            2 -> SpawnerAttributes.tabComplete(args[0].lowercase(), 0)
+            3 -> if (args[0].lowercase() == "delay") SpawnerAttributes.tabComplete("delay", 1) else emptyList()
+            else -> emptyList()
         }
-
-        if (args.size == 2) {
-            StringUtil.copyPartialMatches(
-                args[1],
-                SpawnerAttributes.tabComplete(args[0].lowercase(), 0),
-                completions
-            )
-        }
-
-        if (args.size == 3 && args[0].lowercase() == "delay") {
-            StringUtil.copyPartialMatches(
-                args[2],
-                SpawnerAttributes.tabComplete("delay", 1),
-                completions
-            )
-        }
-
-        completions.sort()
-        return completions
     }
 }
+
+private fun CommandContext<*>.rejectValue(attribute: String): Nothing =
+    if (attribute == "mob") {
+        fail("spawner-invalid-mob")
+    } else {
+        rejectAttribute("spawner-invalid-value", attribute)
+    }

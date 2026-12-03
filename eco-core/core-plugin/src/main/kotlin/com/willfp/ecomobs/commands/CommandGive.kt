@@ -1,94 +1,38 @@
 package com.willfp.ecomobs.commands
 
 import com.willfp.ecomobs.mob.EcoMobs
-import com.willfp.ecomobs.plugin
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.itemAmountCompletions
 import wiki.ecohub.game.entity.player.giveOrDrop
-import wiki.ecohub.ui.text.StringUtils
+import wiki.ecohub.game.entity.runOwned
 
-private val amounts = listOf(1, 2, 3, 4, 5).map { it.toString() }
-
-object CommandGive : EcoMobsSubcommand(
-    "give",
-    "ecomobs.command.give",
-    false
+/**
+ * Gives on the recipient's region, as the console runs off it on Folia.
+ */
+internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
+    name = "give",
+    permission = "ecomobs.command.give"
 ) {
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("needs-player"))
-            return
+    executes {
+        val recipient = player(0, "needs-player")
+        val mob = argument(1, "specify-mob", "specify-mob") { EcoMobs[it] }
+        val egg = mob.spawnEgg ?: fail("specify-mob")
+        val amount = intOrDefault(2, 1)
+
+        replyWithoutPlaceholders("gave-egg", "mob" to mob.id, "player" to recipient.name)
+
+        recipient.runOwned(plugin) {
+            recipient.giveOrDrop(egg.item.item, amount)
         }
-
-        if (args.size == 1) {
-            sender.sendMessage(plugin.langYml.getMessage("specify-mob"))
-            return
-        }
-
-        val amount = args.getOrNull(2)?.toIntOrNull() ?: 1
-
-        val recipient = Bukkit.getPlayer(args[0])
-
-        if (recipient == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
-        }
-
-        val mob = EcoMobs[args[1]]
-        val egg = mob?.spawnEgg
-
-        if (mob == null || egg == null) {
-            sender.sendMessage(plugin.langYml.getMessage("specify-mob"))
-            return
-        }
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("gave-egg", StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-                .replace("%mob%", mob.id)
-                .replace("%player%", recipient.name)
-        )
-
-        recipient.giveOrDrop(egg.item.item.apply {
-                setAmount(amount)
-            })
     }
 
-    override fun tabComplete(
-        sender: CommandSender,
-        args: List<String>
-    ): List<String> {
-        val completions = mutableListOf<String>()
-
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Bukkit.getOnlinePlayers().map { it.name },
-                completions
-            )
+    completes {
+        when (args.size) {
+            1 -> playerNames()
+            2 -> EcoMobs.values().filter { it.spawnEgg != null }.map { it.id }
+            3 -> itemAmountCompletions
+            else -> emptyList()
         }
-
-        if (args.size == 2) {
-            StringUtil.copyPartialMatches(
-                args[1],
-                EcoMobs.values().filter { it.spawnEgg != null }.map { it.id },
-                completions
-            )
-        }
-
-        if (args.size == 3) {
-            StringUtil.copyPartialMatches(
-                args[2],
-                amounts,
-                completions
-            )
-        }
-
-        completions.sort()
-        return completions
     }
 }

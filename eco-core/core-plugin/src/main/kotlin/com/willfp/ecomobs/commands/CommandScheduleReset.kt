@@ -2,32 +2,22 @@ package com.willfp.ecomobs.commands
 
 import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.mob.impl.discard
-import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.scheduled.ScheduledSpawnState
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.game.entity.runOwned
 import java.util.UUID
 
-object CommandScheduleReset : EcoMobsSubcommand(
-    "reset",
-    "ecomobs.command.schedule.reset",
-    false
+internal fun CommandBuilder<CommandSender>.scheduleResetCommand() = subcommand(
+    name = "reset",
+    permission = "ecomobs.command.schedule.reset"
 ) {
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
-        val mob = args.getOrNull(0)?.let { EcoMobs[it.lowercase()] }
-        val scheduledSpawn = mob?.scheduledSpawn
-
-        if (mob == null || scheduledSpawn == null) {
-            sender.sendMessage(plugin.langYml.getMessage("schedule-invalid-mob"))
-            return
-        }
+    executes {
+        val mob = args.getOrNull(0)?.let { EcoMobs[it.lowercase()] } ?: fail("schedule-invalid-mob")
+        val scheduledSpawn = mob.scheduledSpawn ?: fail("schedule-invalid-mob")
 
         val points = when (val pointId = args.getOrNull(1)?.lowercase()) {
             null -> emptyList()
@@ -36,8 +26,7 @@ object CommandScheduleReset : EcoMobsSubcommand(
         }
 
         if (points.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("schedule-invalid-point"))
-            return
+            fail("schedule-invalid-point")
         }
 
         for (point in points) {
@@ -51,38 +40,17 @@ object CommandScheduleReset : EcoMobsSubcommand(
             }
         }
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("schedule-reset")
-                .replace(oldValue = "%quantity%", newValue = points.size.toString())
-        )
+        reply("schedule-reset", "quantity" to points.size)
     }
 
-    private fun findUntrackedEntity(uuid: UUID): Entity? =
-        if (Prerequisite.HAS_FOLIA.isMet) null else Bukkit.getEntity(uuid)
-
-    override fun tabComplete(
-        sender: CommandSender,
-        args: List<String>
-    ): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                EcoMobs.scheduled.map { it.id },
-                completions
-            )
+    completes {
+        when (args.size) {
+            1 -> EcoMobs.scheduled.map { it.id }
+            2 -> EcoMobs[args[0].lowercase()]?.scheduledSpawn?.points.orEmpty().map { it.id } + "all"
+            else -> emptyList()
         }
-
-        if (args.size == 2) {
-            StringUtil.copyPartialMatches(
-                args[1],
-                EcoMobs[args[0].lowercase()]?.scheduledSpawn?.points.orEmpty().map { it.id } + "all",
-                completions
-            )
-        }
-
-        completions.sort()
-        return completions
     }
 }
+
+private fun findUntrackedEntity(uuid: UUID): Entity? =
+    if (Prerequisite.HAS_FOLIA.isMet) null else Bukkit.getEntity(uuid)
