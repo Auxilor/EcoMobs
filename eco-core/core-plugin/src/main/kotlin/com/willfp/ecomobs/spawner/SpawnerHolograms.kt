@@ -7,13 +7,14 @@ import org.bukkit.World
 import org.bukkit.entity.Player
 import wiki.ecohub.game.world.isInLoadedChunk
 import wiki.ecohub.game.world.runOwned
-import wiki.ecohub.provider.hologram.Hologram
-import wiki.ecohub.provider.hologram.HologramManager
 import wiki.ecohub.provider.hologram.HologramOptions
+import wiki.ecohub.provider.hologram.HologramSet
 import wiki.ecohub.ui.text.StringUtils
 import wiki.ecohub.ui.text.formatEco
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+
+private const val BLOCK_CENTRE = 0.5
 
 /**
  * The holograms above stacked spawners.
@@ -22,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
  * the column, summarising every mob in it.
  */
 object SpawnerHolograms {
-    private val holograms = ConcurrentHashMap<Location, Hologram>()
+    private val holograms = HologramSet<Location>()
 
     // The column each player is currently being shown, for look-at-only mode.
     private val lookingAt = ConcurrentHashMap<UUID, Location>()
@@ -96,10 +97,6 @@ object SpawnerHolograms {
     }
 
     fun clear() {
-        for (hologram in holograms.values) {
-            hologram.remove()
-        }
-
         holograms.clear()
         lookingAt.clear()
     }
@@ -108,21 +105,18 @@ object SpawnerHolograms {
      * Drops the holograms in [chunk], which unload with it.
      */
     fun removeChunk(chunk: Chunk) {
-        for (location in holograms.keys.toList()) {
-            if (!location.isWorldLoaded || location.world != chunk.world) {
-                continue
-            }
+        for (location in holograms.keys()) {
+            val inChunk = location.isWorldLoaded && location.world == chunk.world &&
+                location.blockX shr 4 == chunk.x && location.blockZ shr 4 == chunk.z
 
-            if (location.blockX shr 4 != chunk.x || location.blockZ shr 4 != chunk.z) {
-                continue
+            if (inChunk) {
+                remove(location)
             }
-
-            remove(location)
         }
     }
 
     fun removeWorld(world: World) {
-        for (location in holograms.keys.toList()) {
+        for (location in holograms.keys()) {
             if (location.isWorldLoaded && location.world == world) {
                 remove(location)
             }
@@ -170,15 +164,14 @@ object SpawnerHolograms {
 
         val lines = linesFor(top) ?: return
 
-        val hologram = HologramManager.createHologram(
-            top.clone().add(0.5, SpawnerStackSettings.hologramHeight, 0.5),
-            HologramOptions.builder()
+        holograms.show(
+            key = top,
+            location = top.clone().add(BLOCK_CENTRE, SpawnerStackSettings.hologramHeight, BLOCK_CENTRE),
+            options = HologramOptions.builder()
                 .contents(lines)
                 .visibleByDefault(!SpawnerStackSettings.lookAtOnly)
                 .build()
         )
-
-        holograms[top] = hologram
     }
 
     /**
@@ -248,7 +241,7 @@ object SpawnerHolograms {
     }
 
     private fun remove(location: Location) {
-        holograms.remove(location)?.remove()
+        holograms.remove(location)
         lookingAt.values.removeIf { it == location }
     }
 

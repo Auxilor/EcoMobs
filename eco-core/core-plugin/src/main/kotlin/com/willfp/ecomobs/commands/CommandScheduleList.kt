@@ -7,8 +7,8 @@ import com.willfp.ecomobs.scheduled.ScheduledSpawnState
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
 import wiki.ecohub.ui.text.StringUtils
-import java.time.Duration
 import java.util.concurrent.TimeUnit
+import wiki.ecohub.ui.text.formatCompactDuration
 
 object CommandScheduleList : EcoMobsSubcommand(
     "list",
@@ -76,20 +76,8 @@ object CommandScheduleList : EcoMobsSubcommand(
             else -> plugin.langYml.getFormattedString("messages.schedule-next-in")
                 .replace(
                     oldValue = "%time%",
-                    newValue = formatDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1)
+                    newValue = formatCompactDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1, maxParts = 2)
                 )
-        }
-    }
-
-    private fun formatDuration(seconds: Long): String {
-        val duration = Duration.ofSeconds(seconds)
-        val hours = duration.toHours()
-        val minutes = duration.toMinutesPart()
-
-        return when {
-            hours > 0 -> "${hours}h ${minutes}m"
-            minutes > 0 -> "${minutes}m ${duration.toSecondsPart()}s"
-            else -> "${seconds}s"
         }
     }
 
