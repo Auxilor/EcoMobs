@@ -35,6 +35,7 @@ import org.bukkit.event.world.ChunkLoadEvent
 import org.bukkit.event.world.ChunkUnloadEvent
 import org.bukkit.event.world.WorldUnloadEvent
 import wiki.ecohub.game.item.fast
+import wiki.ecohub.game.world.forEachLoadedChunk
 
 object SpawnerHandler : Listener {
 
@@ -307,20 +308,7 @@ object SpawnerHandler : Listener {
      * the plugin enabled and so will never fire a [ChunkLoadEvent].
      */
     fun indexLoadedChunks() {
-        for (world in Bukkit.getWorlds()) {
-            for (chunk in world.loadedChunks) {
-                val corner = Location(world, (chunk.x shl 4).toDouble(), 0.0, (chunk.z shl 4).toDouble())
-
-                // Each chunk is read from the thread that owns it, for Folia.
-                plugin.scheduler.at(corner).run {
-                    // It can have gone away again before this runs, and reading its block
-                    // entities would pull it back in.
-                    if (chunk.isLoaded) {
-                        indexChunk(chunk)
-                    }
-                }
-            }
-        }
+        forEachLoadedChunk(plugin, ::indexChunk)
     }
 
     @EventHandler

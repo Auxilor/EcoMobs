@@ -7,8 +7,8 @@ import com.willfp.ecomobs.scheduled.ScheduledSpawnState
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
 import wiki.ecohub.ui.text.StringUtils
-import java.util.concurrent.TimeUnit
 import wiki.ecohub.ui.text.formatCompactDuration
+import java.util.concurrent.TimeUnit
 
 object CommandScheduleList : EcoMobsSubcommand(
     "list",
