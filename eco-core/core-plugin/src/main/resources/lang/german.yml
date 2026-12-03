@@ -1,0 +1,69 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&9&lEcoMobs &8» &f"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %count% Mobs geladen."
+
+  needs-player: "&cDu musst einen Spieler angeben"
+  invalid-player: "&cUngültiger Spieler!"
+  specify-mob: "&cDu musst einen gültigen Mob angeben!"
+  invalid-location: "&cUngültiger Ort!"
+  spawned: "&c%quantity%x %mob%&f gespawnt!"
+  killed-mobs: "&c%quantity%&f Mobs getötet!"
+  gave-egg: "%player%&f ein %mob%&f-Ei gegeben!"
+
+  spawner-give: "%player% einen &c%mob%&f-Spawner gegeben!"
+  spawner-invalid-mob: "&cUngültiger Mob! Gib eine gültige EcoMob-ID oder einen Vanilla-Entity-Typ an."
+  spawner-no-target: "&cDu musst einen Spawner halten oder innerhalb von 5 Blöcken einen ansehen!"
+  spawner-modified: "&a&c%attribute%&a auf &c%value%&a gesetzt!"
+  spawner-invalid-value: "&cUngültiger Wert für &c%attribute%&c! Verwendung: &f%attribute% %usage%"
+  spawner-missing-value: "&c%attribute% braucht einen Wert! Verwendung: &f%attribute% %usage%"
+  spawner-cannot-pickup: "&cDu hast keine Berechtigung, diesen Spawner aufzuheben!"
+
+  schedule-none: "&cEs gibt keine geplanten Spawnpunkte!"
+  schedule-invalid-mob: "&cDu musst einen Mob mit geplantem Spawnen angeben!"
+  schedule-list-header: "&fGeplante Spawnpunkte &8- &fSeite %page%/%pages%"
+  schedule-invalid-point: "&cDu musst einen gültigen Punkt oder all angeben!"
+  schedule-status: "&f%mob%:%point% &8- &flebend &a%alive%/%max% &8- %next%"
+  schedule-next-in: "&enächster in %time%"
+  schedule-due: "&efällig"
+  schedule-no-world: "&cWelt nicht geladen"
+  schedule-reset: "&c%quantity%&f geplante Spawnpunkte zurückgesetzt!"
+
+na: "k. A."
+
+configs:
+  config:
+    spawner-stacking:
+      hologram:
+        line: "&f%size%x &7%mob_formatted%-Spawner"
+    spawner-display:
+      title: "&f%mob%-Spawner"
+      lore:
+        - "&8Mob: &f%mob%"
+        - "&8Verzögerung: &f%delay_min%-%delay_max% Ticks"
+        - "&8Radius: &f%radius%"
+        - "&8Spielerreichweite: &f%player_range%"
+        - "&8Anzahl: &f%count%"
+        - "&8Max. in der Nähe: &f%max_nearby%"
+        - "&8Aufheben: &f%pickup%"
+        - "&8Partikel: &f%particle%"
+        - "&8Explosionsfest: &f%explosion_proof%"
+        - "&8Keine KI: &f%no_ai%"
+      stacked-lore:
+        - "&8Stapel: &f%size%&8/&f%max_stack_size%"

@@ -1,0 +1,69 @@
+# French text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&9&lEcoMobs &8» &f"
+  no-permission: "&cTu n'as pas la permission de faire ça !"
+  not-player: "&cCette commande doit être exécutée par un joueur"
+  invalid-command: "&cSous-commande inconnue !"
+  reloaded: "Rechargé en %time%ms ! %count% créatures chargées."
+
+  needs-player: "&cTu dois indiquer un joueur"
+  invalid-player: "&cJoueur invalide !"
+  specify-mob: "&cTu dois indiquer une créature valide !"
+  invalid-location: "&cEmplacement invalide !"
+  spawned: "&c%quantity%x %mob%&f invoqué(s) !"
+  killed-mobs: "&c%quantity%&f créatures tuées !"
+  gave-egg: "Œuf de %mob%&f donné à %player%&f !"
+
+  spawner-give: "Générateur de &c%mob%&f donné à %player% !"
+  spawner-invalid-mob: "&cCréature invalide ! Indique un ID EcoMob valide ou un type d'entité vanilla."
+  spawner-no-target: "&cTu dois tenir un générateur ou en regarder un à 5 blocs maximum !"
+  spawner-modified: "&a&c%attribute%&a défini sur &c%value%&a !"
+  spawner-invalid-value: "&cValeur invalide pour &c%attribute%&c ! Utilisation : &f%attribute% %usage%"
+  spawner-missing-value: "&c%attribute% nécessite une valeur ! Utilisation : &f%attribute% %usage%"
+  spawner-cannot-pickup: "&cTu n'as pas la permission de ramasser ce générateur !"
+
+  schedule-none: "&cIl n'y a aucun point d'apparition programmé !"
+  schedule-invalid-mob: "&cTu dois indiquer une créature avec une apparition programmée !"
+  schedule-list-header: "&fPoints d'apparition programmés &8- &fpage %page%/%pages%"
+  schedule-invalid-point: "&cTu dois indiquer un point valide, ou all !"
+  schedule-status: "&f%mob%:%point% &8- &fen vie &a%alive%/%max% &8- %next%"
+  schedule-next-in: "&eprochain dans %time%"
+  schedule-due: "&eimminent"
+  schedule-no-world: "&cmonde non chargé"
+  schedule-reset: "&c%quantity%&f points d'apparition programmés réinitialisés !"
+
+na: "N/D"
+
+configs:
+  config:
+    spawner-stacking:
+      hologram:
+        line: "&f%size%x &7Générateur de %mob_formatted%"
+    spawner-display:
+      title: "&fGénérateur de %mob%"
+      lore:
+        - "&8Créature: &f%mob%"
+        - "&8Délai: &f%delay_min%-%delay_max% ticks"
+        - "&8Rayon: &f%radius%"
+        - "&8Portée joueur: &f%player_range%"
+        - "&8Nombre: &f%count%"
+        - "&8Max. à proximité: &f%max_nearby%"
+        - "&8Ramassage: &f%pickup%"
+        - "&8Particule: &f%particle%"
+        - "&8Anti-explosion: &f%explosion_proof%"
+        - "&8Sans IA: &f%no_ai%"
+      stacked-lore:
+        - "&8Pile: &f%size%&8/&f%max_stack_size%"
