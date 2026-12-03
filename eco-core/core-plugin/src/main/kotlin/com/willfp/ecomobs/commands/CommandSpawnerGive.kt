@@ -8,7 +8,7 @@ import org.bukkit.Material
 import org.bukkit.command.CommandSender
 import org.bukkit.inventory.ItemStack
 import org.bukkit.util.StringUtil
-import wiki.ecohub.game.drop.DropQueue
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.item.fast
 
 object CommandSpawnerGive : EcoMobsSubcommand(
@@ -76,10 +76,7 @@ object CommandSpawnerGive : EcoMobsSubcommand(
             i += 1 + value
         }
 
-        DropQueue(recipient)
-            .addItem(fis.unwrap())
-            .giveDirectly()
-            .push()
+        recipient.giveOrDrop(fis.unwrap())
 
         sender.sendMessage(
             plugin.langYml.getMessage("spawner-give")

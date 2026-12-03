@@ -5,7 +5,7 @@ import com.willfp.ecomobs.plugin
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
-import wiki.ecohub.game.drop.DropQueue
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.ui.text.StringUtils
 
 private val amounts = listOf(1, 2, 3, 4, 5).map { it.toString() }
@@ -52,12 +52,9 @@ object CommandGive : EcoMobsSubcommand(
                 .replace("%player%", recipient.name)
         )
 
-        DropQueue(recipient)
-            .addItem(egg.item.item.apply {
+        recipient.giveOrDrop(egg.item.item.apply {
                 setAmount(amount)
             })
-            .giveDirectly()
-            .push()
     }
 
     override fun tabComplete(
