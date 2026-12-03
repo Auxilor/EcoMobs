@@ -89,7 +89,7 @@ allprojects {
     apply(plugin = "wiki.ecohub.eco-modules")
 
     configure<EcoModulesExtension> {
-        use("recipe", "effects-system", "custom-models")
+        use("recipe", "effects-system", "custom-models", "particles")
     }
 
     repositories {

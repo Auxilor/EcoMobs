@@ -51,7 +51,7 @@ import com.willfp.ecomobs.spawner.SpawnerItems
 import com.willfp.ecomobs.spawner.SpawnerSettings
 import com.willfp.ecomobs.spawner.SpawnerSpawnLoop
 import com.willfp.ecomobs.spawner.SpawnerStackSettings
-import com.willfp.ecomobs.spawner.particle.SpawnerParticleAnimations
+import com.willfp.ecomobs.spawner.spawnerParticleAnimations
 import com.willfp.ecomobs.stacking.MobStackTicker
 import com.willfp.ecomobs.stacking.StackSettings
 import com.willfp.ecomobs.trigger.EcoMobsTriggers
@@ -205,7 +205,7 @@ class EcoMobsPlugin : EcoPlugin() {
     override fun getCustomCharts() = listOf(
         EcoMetricsChart.SingleLine("total_mobs") { EcoMobs.values().size },
         EcoMetricsChart.SingleLine("total_mob_categories") { MobCategories.values().size },
-        EcoMetricsChart.SingleLine("total_particle_animations") { SpawnerParticleAnimations.values().size },
+        EcoMetricsChart.SingleLine("total_particle_animations") { spawnerParticleAnimations.values().size },
         EcoMetricsChart.SingleLine("placed_spawners") { PlacedSpawners.values().size },
         EcoMetricsChart.SingleLine("max_mobs_per_player") { configYml.getInt("max-mobs-per-player") }
     )
