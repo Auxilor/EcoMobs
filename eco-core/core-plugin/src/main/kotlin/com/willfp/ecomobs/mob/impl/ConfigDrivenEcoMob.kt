@@ -49,7 +49,6 @@ import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
-import wiki.ecohub.core.enumValueOfOrNull
 import wiki.ecohub.core.platform.namespacedKeyOf
 import wiki.ecohub.core.platform.safeNamespacedKeyOf
 import wiki.ecohub.game.entity.CustomEntity
@@ -70,6 +69,8 @@ import wiki.ecohub.rules.effect.EffectList
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.Holder
 import wiki.ecohub.rules.trigger.DispatchedTrigger
+import wiki.ecohub.ui.display.bossbar.bossBarColorOf
+import wiki.ecohub.ui.display.bossbar.bossBarOverlayOf
 import wiki.ecohub.ui.text.toComponent
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -214,7 +215,7 @@ internal class ConfigDrivenEcoMob(
 
     val bossBarOptions = config.getBool("boss-bar.enabled")
         .ifTrue {
-            val barColor = enumValueOfOrNull<BossBar.Color>(config.getString("boss-bar.color").uppercase())
+            val barColor = bossBarColorOf(config.getString("boss-bar.color"))
                 .validateNotNull(
                     ConfigViolation(
                         "boss-bar.color",
@@ -222,7 +223,7 @@ internal class ConfigDrivenEcoMob(
                     )
                 )
 
-            val barStyle = enumValueOfOrNull<BossBar.Overlay>(config.getString("boss-bar.style").uppercase())
+            val barStyle = bossBarOverlayOf(config.getString("boss-bar.style"))
                 .validateNotNull(
                     ConfigViolation(
                         "boss-bar.style",

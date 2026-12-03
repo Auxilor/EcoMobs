@@ -5,25 +5,30 @@ import com.willfp.ecomobs.mob.options.BossBarOptions
 import com.willfp.ecomobs.plugin
 import net.kyori.adventure.bossbar.BossBar
 import org.bukkit.entity.EntityType
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.getAttributeValue
-import wiki.ecohub.game.entity.player.asAudience
-import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.ui.display.bossbar.SharedBossBar
 import wiki.ecohub.ui.text.toComponent
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 private val warnedTypes = ConcurrentHashMap.newKeySet<EntityType>()
 
+private const val UPDATE_TICKS = 5
+
+private const val VIEWER_TICKS = 40
+
+/**
+ * Shows the mob's health as a boss bar to players within the configured radius. The bar updates
+ * every quarter second, and who sees it every two seconds.
+ */
 class TickHandlerBossBar(
-    private val bar: BossBar,
+    bar: BossBar,
     private val options: BossBarOptions
 ) : TickHandler {
-    private val viewers = ConcurrentHashMap<UUID, Player>()
+    private val shared = SharedBossBar(plugin, bar)
 
     override fun tick(mob: LivingMob, tick: Int) {
-        if (tick % 5 != 0) {
+        if (tick % UPDATE_TICKS != 0) {
             return
         }
 
@@ -37,60 +42,17 @@ class TickHandlerBossBar(
             return
         }
 
-        bar.name(mob.displayName.toComponent())
-        bar.progress((entity.health / maxHealth).coerceAtMost(1.0).toFloat())
+        shared.bar.name(mob.displayName.toComponent())
+        shared.bar.progress((entity.health / maxHealth).coerceAtMost(1.0).toFloat())
 
-        // Only run every 2 seconds to save CPU
-        if (tick % 40 == 0) {
-            updateViewers(entity)
-        }
-    }
-
-    private fun updateViewers(entity: LivingEntity) {
-        val nearby = entity.getNearbyEntities(
-            options.radius,
-            options.radius,
-            options.radius
-        ).filterIsInstance<Player>()
-            .associateBy { it.uniqueId }
-
-        for ((uuid, player) in viewers) {
-            if (uuid !in nearby) {
-                viewers.remove(uuid)
-                hide(player)
-            }
-        }
-
-        // Nearby entities are in the mob's own region, so these dispatches resolve
-        // inline. They go through onEntity anyway for the players on the far side of a
-        // region border.
-        for ((uuid, player) in nearby) {
-            if (viewers.put(uuid, player) !== player) {
-                player.runOwned(plugin) {
-                    player.asAudience().showBossBar(bar)
-                }
-            }
+        if (tick % VIEWER_TICKS == 0) {
+            shared.showTo(
+                entity.getNearbyEntities(options.radius, options.radius, options.radius).filterIsInstance<Player>()
+            )
         }
     }
 
     override fun onRemove(mob: LivingMob, tick: Int) {
-        for (player in viewers.values) {
-            hide(player)
-        }
-        viewers.clear()
-    }
-
-    /**
-     * Each player belongs to whichever region is ticking them, so the bar is hidden on
-     * their own thread.
-     */
-    private fun hide(player: Player) {
-        if (!player.isOnline) {
-            return
-        }
-
-        player.runOwned(plugin) {
-            player.asAudience().hideBossBar(bar)
-        }
+        shared.hideAll()
     }
 }
