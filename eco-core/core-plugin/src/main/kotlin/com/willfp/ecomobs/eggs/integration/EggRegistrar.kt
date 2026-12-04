@@ -1,0 +1,37 @@
+package com.willfp.ecomobs.eggs.integration
+
+import com.willfp.ecomobs.eggs.service.ecoMobEggId
+import com.willfp.ecomobs.mobs.service.EcoMob
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.item.CustomItem
+import wiki.ecohub.game.item.fast
+import wiki.ecohub.modules.recipe.Recipes
+
+/** Registers each mob's spawn egg as a custom item, and its recipe if it can be crafted. */
+class EggRegistrar(
+    private val plugin: EcoPlugin
+) {
+    fun register(mobs: Collection<EcoMob>) {
+        for (mob in mobs) {
+            val egg = mob.spawnEgg ?: continue
+            val item = egg.item.baseItem
+
+            CustomItem(
+                plugin.createNamespacedKey("${mob.id}_spawn_egg"),
+                { it.fast().ecoMobEggId == mob.id },
+                item
+            ).register()
+
+            val recipe = egg.recipe ?: continue
+
+            Recipes.createAndRegisterRecipe(
+                plugin,
+                "${mob.id}_spawn_egg",
+                item,
+                recipe.shape,
+                recipe.permission,
+                recipe.isShapeless
+            )
+        }
+    }
+}

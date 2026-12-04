@@ -1,0 +1,63 @@
+package com.willfp.ecomobs.eggs.service
+
+import com.willfp.ecomobs.api.mob.SpawnReason
+import com.willfp.ecomobs.eggs.ui.BaseItem
+import com.willfp.ecomobs.mobs.service.EcoMob
+import com.willfp.ecomobs.mobs.service.LivingMob
+import org.bukkit.Location
+import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.toDispatcher
+import wiki.ecohub.rules.condition.ConditionList
+import wiki.ecohub.rules.trigger.TriggerData
+
+private const val DISPENSER_PLAYER_RANGE = 5.0
+
+/** A mob's spawn egg. */
+class SpawnEgg(
+    val conditions: ConditionList,
+    val item: BaseItem,
+    /** The crafting recipe, or null if the egg cannot be crafted. */
+    val recipe: EggRecipe?
+) {
+    /**
+     * Spawns [mob] if the egg's conditions are met.
+     *
+     * With no [player] (a dispenser), the conditions are checked against the nearest
+     * player within [DISPENSER_PLAYER_RANGE] blocks; an egg with conditions and no
+     * player nearby does not spawn.
+     */
+    fun trySpawn(mob: EcoMob, location: Location, player: Player?): LivingMob? {
+        val conditionPlayer = player ?: location.nearestPlayer()
+
+        val canSpawn = if (conditionPlayer == null) {
+            conditions.isEmpty()
+        } else {
+            conditions.areMetAndTrigger(
+                TriggerData(
+                    player = conditionPlayer
+                ).dispatch(conditionPlayer.toDispatcher())
+            )
+        }
+
+        return if (canSpawn) mob.spawn(location, SpawnReason.EGG) else null
+    }
+}
+
+/** How a spawn egg is crafted. */
+class EggRecipe(
+    val shape: List<String>,
+    val permission: String?,
+    val isShapeless: Boolean
+)
+
+private fun Location.nearestPlayer(): Player? {
+    val world = this.world ?: return null
+
+    return world.getNearbyEntities(
+        this,
+        DISPENSER_PLAYER_RANGE,
+        DISPENSER_PLAYER_RANGE,
+        DISPENSER_PLAYER_RANGE
+    ) { it is Player }
+        .minByOrNull { it.location.distanceSquared(this) } as? Player
+}

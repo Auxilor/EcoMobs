@@ -1,0 +1,115 @@
+package com.willfp.ecomobs.spawners.integration
+
+import com.willfp.ecomobs.api.event.EcoMobSpawnerExplodeEvent
+import com.willfp.ecomobs.spawners.service.PlacedSpawners
+import com.willfp.ecomobs.spawners.service.SpawnerContext
+import com.willfp.ecomobs.spawners.service.adoptVanillaSettings
+import com.willfp.ecomobs.spawners.service.spawner
+import com.willfp.ecomobs.spawners.service.toPlacedSpawner
+import com.willfp.ecomobs.spawners.ui.SpawnerHolograms
+import org.bukkit.Chunk
+import org.bukkit.Location
+import org.bukkit.block.Block
+import org.bukkit.block.CreatureSpawner
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import org.bukkit.event.world.ChunkLoadEvent
+import org.bukkit.event.world.ChunkUnloadEvent
+import org.bukkit.event.world.WorldUnloadEvent
+import wiki.ecohub.game.world.forEachLoadedChunk
+
+/** Keeps the spawner index in step with the chunks and worlds that load, and the blocks that explode. */
+class SpawnerIndexHandler(
+    private val context: SpawnerContext,
+    private val placed: PlacedSpawners,
+    private val holograms: SpawnerHolograms
+) : Listener {
+    @EventHandler
+    fun handleChunkLoad(event: ChunkLoadEvent) {
+        indexChunk(event.chunk)
+    }
+
+    /**
+     * Rebuilds the tracked spawners in [chunk] from the chunk's own block entities.
+     *
+     * Everything previously tracked there is dropped first, so a spawner broken while the
+     * chunk was unloaded, or a mid-session config change, can't leave a stale entry behind.
+     */
+    fun indexChunk(chunk: Chunk) {
+        placed.removeChunk(chunk)
+
+        val loaded = mutableListOf<Location>()
+
+        for (blockState in chunk.tileEntities) {
+            // Every spawner is tracked, not only EcoMobs' own, as the loop ticks them all.
+            if (blockState !is CreatureSpawner) continue
+
+            // Spawners the world generated carry no EcoMobs data, so they are given
+            // their own settings as they come into reach. Written once - a spawner that
+            // has been adopted is left alone on every later chunk load.
+            if (context.settings.adoptVanillaSpawners && blockState.adoptVanillaSettings()) {
+                blockState.update(true, false)
+            }
+
+            placed.set(
+                blockState.location,
+                blockState.toPlacedSpawner()
+            )
+
+            loaded += blockState.location
+        }
+
+        // Held until the whole chunk is tracked, so columns are seen as complete.
+        for (location in loaded) {
+            holograms.refresh(location)
+        }
+    }
+
+    /**
+     * Indexes every chunk that is already loaded, for the chunks that were loaded before
+     * the plugin enabled and so will never fire a [ChunkLoadEvent].
+     */
+    fun indexLoadedChunks() {
+        forEachLoadedChunk(context.plugin, ::indexChunk)
+    }
+
+    @EventHandler
+    fun handleChunkUnload(event: ChunkUnloadEvent) {
+        // The index deliberately survives the unload; only the holograms, which are real
+        // entities in the chunk, go away with it.
+        holograms.removeChunk(event.chunk)
+    }
+
+    @EventHandler
+    fun handleWorldUnload(event: WorldUnloadEvent) {
+        placed.removeWorld(event.world)
+        holograms.removeWorld(event.world)
+    }
+
+    /**
+     * Whether the spawner [block] is taken out of the explosion's block list, which is how a spawner
+     * is left standing. Anything that does go up stops being tracked here.
+     */
+    fun survivesExplosion(block: Block): Boolean {
+        val state = block.state as? CreatureSpawner ?: return false
+
+        if (state.spawner.isCustomSpawner) {
+            val explodeEvent = EcoMobSpawnerExplodeEvent(
+                block.location,
+                state.spawner.mob,
+                state.spawner.stackSize,
+                state.spawner.explosionProof
+            )
+
+            context.events.dispatch(explodeEvent)
+
+            if (explodeEvent.isProtected) {
+                return true
+            }
+        }
+
+        placed.remove(block.location)
+        holograms.refresh(block.location)
+        return false
+    }
+}

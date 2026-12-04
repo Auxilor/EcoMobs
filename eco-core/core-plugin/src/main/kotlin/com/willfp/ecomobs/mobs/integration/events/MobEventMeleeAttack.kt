@@ -1,0 +1,31 @@
+package com.willfp.ecomobs.mobs.integration.events
+
+import com.willfp.ecomobs.mobs.service.MobService
+import org.bukkit.entity.Mob
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.entity.EntityDamageByEntityEvent
+import wiki.ecohub.game.entity.toDispatcher
+import wiki.ecohub.rules.trigger.TriggerData
+
+class MobEventMeleeAttack(
+    private val mobs: MobService,
+    private val anyAttack: MobEventAnyAttack
+) : MobEvent("melee_attack") {
+    @EventHandler
+    fun handle(event: EntityDamageByEntityEvent) {
+        val bukkitMob = event.entity as? Mob ?: return
+        val living = mobs.getLivingMob(bukkitMob) ?: return
+        val damager = event.damager
+
+        val data = TriggerData(
+            player = damager as? Player,
+            victim = bukkitMob,
+            location = bukkitMob.location,
+            event = event
+        )
+
+        living.handleEvent(this, data.dispatch(damager.toDispatcher()))
+        living.handleEvent(anyAttack, data.dispatch(damager.toDispatcher()))
+    }
+}

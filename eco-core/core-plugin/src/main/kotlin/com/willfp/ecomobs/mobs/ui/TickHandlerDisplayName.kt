@@ -1,0 +1,39 @@
+package com.willfp.ecomobs.mobs.ui
+
+import com.willfp.ecomobs.mobs.service.LivingMob
+import com.willfp.ecomobs.mobs.service.TickHandler
+import com.willfp.ecomobs.stacking.service.stack
+import kotlin.math.abs
+import wiki.ecohub.game.entity.setClientsideDisplayName
+import wiki.ecohub.ui.text.toComponent
+
+/** Shows the mob's formatted display name to players close by. */
+class TickHandlerDisplayName : TickHandler {
+    override fun tick(mob: LivingMob, tick: Int) {
+        if (tick % 5 != 0) {
+            return
+        }
+
+        // A stacked mob's nameplate comes from the stacking loop instead, so the two
+        // don't fight over the same clientside name.
+        if (mob.entity.stack.isStacked) {
+            return
+        }
+
+        val location = mob.entity.location
+        val players = mob.entity.trackedBy.filter {
+            val playerLocation = it.location
+            abs(playerLocation.x - location.x) <= 20 &&
+                abs(playerLocation.y - location.y) <= 20 &&
+                abs(playerLocation.z - location.z) <= 20
+        }
+        if (players.isEmpty()) {
+            return
+        }
+
+        val name = mob.displayName.toComponent()
+        for (player in players) {
+            mob.entity.setClientsideDisplayName(player, name, false)
+        }
+    }
+}

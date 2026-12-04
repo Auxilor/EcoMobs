@@ -1,12 +1,18 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.ecomobs.mob.EcoMobs
-import com.willfp.ecomobs.mob.SpawnReason
+import com.willfp.ecomobs.api.mob.SpawnReason
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.CommandContext
+
+private const val Z_INDEX = 3
+
+private const val WORLD_INDEX = 4
+
+private const val QUANTITY_INDEX = 5
 
 private val relativeCompletions = listOf("~")
 
@@ -18,62 +24,33 @@ private val quantityCompletions = listOf("1", "5", "10", "25", "50")
  * A player whose x starts with `~` has all three coordinates read as offsets from where they
  * stand, with anything that is not a number read as no offset.
  */
-internal fun CommandBuilder<CommandSender>.spawnCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.spawnCommand(services: CommandServices) = subcommand(
     name = "spawn",
     permission = "ecomobs.command.spawn"
 ) {
     executes {
-        val mob = argument(0, "specify-mob", "specify-mob") { EcoMobs.getByID(it.lowercase()) }
+        val mob = argument(0, "specify-mob", "specify-mob") { services.mobs.getMob(it.lowercase()) }
         val player = sender as? Player
 
-        val location = if (args.size >= 4) {
-            if (args[1].startsWith("~") && player != null) {
-                val origin = player.location
+        val location = spawnLocation(player)
 
-                Location(
-                    null,
-                    offset(origin.x, args[1]),
-                    offset(origin.y, args[2]),
-                    offset(origin.z, args[3])
-                )
-            } else {
-                Location(
-                    null,
-                    args[1].toDoubleOrNull() ?: fail("invalid-location"),
-                    args[2].toDoubleOrNull() ?: fail("invalid-location"),
-                    args[3].toDoubleOrNull() ?: fail("invalid-location")
-                )
-            }
-        } else {
-            player?.location ?: fail("invalid-location")
-        }
-
-        location.world = if (args.size >= 5) Bukkit.getWorld(args[4]) else player?.world
+        location.world = if (args.size > WORLD_INDEX) Bukkit.getWorld(args[WORLD_INDEX]) else player?.world
 
         if (location.world == null) {
             fail("invalid-world")
         }
 
-        val quantity = intOrDefault(5, 1).coerceAtLeast(1)
+        val quantity = intOrDefault(index = QUANTITY_INDEX, default = 1).coerceAtLeast(1)
+        val spawned = (1..quantity).mapNotNull { mob.spawn(location, SpawnReason.COMMAND) }
 
-        var spawned = 0
-        var displayName = ""
-        repeat(quantity) {
-            val living = mob.spawn(location, SpawnReason.COMMAND)
-            if (living != null) {
-                spawned++
-                displayName = living.displayName
-            }
-        }
-
-        if (spawned > 0) {
-            reply("spawned", "mob" to displayName, "quantity" to spawned)
+        spawned.lastOrNull()?.let { last ->
+            reply("spawned", "mob" to last.displayName, "quantity" to spawned.size)
         }
     }
 
     completes {
         when (args.size) {
-            1 -> EcoMobs.values().map { it.id }
+            1 -> services.mobs.getMobs().map { it.id }
             2, 3, 4 -> relativeCompletions
             5 -> Bukkit.getWorlds().map { it.name }
             6 -> quantityCompletions
@@ -81,6 +58,18 @@ internal fun CommandBuilder<CommandSender>.spawnCommand() = subcommand(
         }
     }
 }
+
+private fun CommandContext<*>.spawnLocation(player: Player?): Location = when {
+    args.size <= Z_INDEX -> player?.location ?: fail("invalid-location")
+    args[1].startsWith("~") && player != null -> relativeLocation(player.location)
+    else -> Location(null, coordinate(1), coordinate(2), coordinate(Z_INDEX))
+}
+
+private fun CommandContext<*>.relativeLocation(origin: Location): Location =
+    Location(null, offset(origin.x, args[1]), offset(origin.y, args[2]), offset(origin.z, args[Z_INDEX]))
+
+private fun CommandContext<*>.coordinate(index: Int): Double =
+    args[index].toDoubleOrNull() ?: fail("invalid-location")
 
 private fun offset(base: Double, text: String): Double =
     base + (text.replace("~", "").toDoubleOrNull() ?: 0.0)
