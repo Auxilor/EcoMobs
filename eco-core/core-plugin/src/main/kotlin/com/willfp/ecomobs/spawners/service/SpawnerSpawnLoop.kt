@@ -1,0 +1,50 @@
+package com.willfp.ecomobs.spawners.service
+
+import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwnedAt
+
+/**
+ * Ticks every spawner in place of the server.
+ *
+ * The requirements the server used to apply - light, room, the nearby cap - are applied
+ * by [SpawnerChecks] instead, so one loop covers EcoMobs spawners and vanilla ones alike.
+ */
+class SpawnerSpawnLoop(
+    private val context: SpawnerContext,
+    private val placed: PlacedSpawners,
+    private val cycle: SpawnerCycle
+) {
+    private var task: EcoTask? = null
+
+    fun start() {
+        stop()
+
+        val rate = context.settings.tickRate
+
+        task = context.plugin.scheduler.global().runTimer(rate, rate) {
+            tickSpawners(rate.toInt())
+        }
+    }
+
+    fun stop() {
+        task?.cancel()
+        task = null
+    }
+
+    private fun tickSpawners(elapsed: Int) {
+        // Spawning reads the spawner's block state and puts mobs into the world, so each
+        // chunk's spawners are ticked on the region that owns them.
+        placed.forEachChunk { world, chunkX, chunkZ, spawners ->
+            world.runOwnedAt(chunkX = chunkX, chunkZ = chunkZ, plugin = context.plugin) {
+                for (spawner in spawners) {
+                    if (!spawner.location.isInLoadedChunk) {
+                        continue
+                    }
+
+                    cycle.tickSpawning(spawner, elapsed)
+                }
+            }
+        }
+    }
+}
