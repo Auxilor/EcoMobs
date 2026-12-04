@@ -44,6 +44,7 @@ import com.willfp.ecomobs.mobs.service.MobRuntime
 import com.willfp.ecomobs.mobs.service.MobService
 import com.willfp.ecomobs.mobs.service.TopDamagerService
 import com.willfp.ecomobs.scheduled.integration.ScheduledSpawnHandler
+import com.willfp.ecomobs.scheduled.service.ScheduledSpawnService
 import com.willfp.ecomobs.scheduled.service.ScheduledSpawnState
 import com.willfp.ecomobs.scheduled.service.ScheduledSpawnStore
 import com.willfp.ecomobs.scheduled.service.ScheduledSpawner
@@ -120,7 +121,7 @@ class EcoMobsPlugin : EcoPlugin() {
     private val spawners = SpawnerComponents(this, mobs, events, mobStacks)
 
     private val schedules = ScheduledSpawnState(ScheduledSpawnStore(this))
-    private val scheduledSpawner = ScheduledSpawner(this, mobs, schedules)
+    private val scheduledSpawner = ScheduledSpawner(this, mobs, schedules, events)
     private val scheduledSpawnHandler = ScheduledSpawnHandler(this, mobs, schedules)
 
     private val behaviourSettings = BehaviourSettings()
@@ -143,7 +144,13 @@ class EcoMobsPlugin : EcoPlugin() {
 
         server.servicesManager.register(
             EcoMobsApi::class.java,
-            EcoMobsServices(mobs, mobCategories),
+            EcoMobsServices(
+                mobs = mobs,
+                categories = mobCategories,
+                spawners = spawners.service,
+                stacks = mobStacks,
+                schedules = ScheduledSpawnService(mobs, schedules)
+            ),
             this,
             ServicePriority.Normal
         )

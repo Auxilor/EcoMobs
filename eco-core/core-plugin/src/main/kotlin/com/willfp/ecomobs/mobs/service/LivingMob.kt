@@ -3,9 +3,11 @@ package com.willfp.ecomobs.mobs.service
 import com.willfp.ecomobs.api.event.EcoMobDespawnEvent
 import com.willfp.ecomobs.api.event.EcoMobStageChangeEvent
 import com.willfp.ecomobs.api.mob.LivingMob as LivingMobApi
+import com.willfp.ecomobs.api.mob.TopDamager
 import com.willfp.ecomobs.mobs.integration.events.MobEvent
 import com.willfp.ecomobs.stages.service.DamageStage
 import com.willfp.ecomobs.stages.service.DamageStageTracker
+import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
@@ -82,6 +84,12 @@ class LivingMob(
 
     override val stageRemaining: Double
         get() = stageTracker?.remaining ?: 0.0
+
+    override val topDamagers: List<TopDamager>
+        get() = mob.runtime.topDamagers.getDamagers(entity).map { TopDamager(it.uuid, it.damage) }
+
+    override val lastDamager: UUID?
+        get() = mob.runtime.topDamagers.getLastDamager(entity)
 
     fun addTickHandler(handler: TickHandler) {
         tickHandlers += handler

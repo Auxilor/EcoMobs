@@ -8,6 +8,31 @@
     },
     {
       "code": "U003",
+      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/mob/EcoMob.kt",
+      "message": "Unused property `scheduledPoints`"
+    },
+    {
+      "code": "U003",
+      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/mob/LivingMob.kt",
+      "message": "Unused property `lastDamager`"
+    },
+    {
+      "code": "U002",
+      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/spawner/SpawnersManager.kt",
+      "message": "Unused function `getSettings`"
+    },
+    {
+      "code": "U002",
+      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stack/StacksManager.kt",
+      "message": "Unused function `getStackSize`"
+    },
+    {
+      "code": "U003",
+      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stack/StacksManager.kt",
+      "message": "Unused property `isEnabled`"
+    },
+    {
+      "code": "U003",
       "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stage/DamageStage.kt",
       "message": "Unused property `modeId`"
     },
@@ -72,14 +97,39 @@
       "message": "Unused class `TargetGoalTopDamagerPlayer`"
     },
     {
+      "code": "U003",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/mobs/service/EcoMob.kt",
+      "message": "Unused property `scheduledPoints`"
+    },
+    {
+      "code": "U003",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/mobs/service/LivingMob.kt",
+      "message": "Unused property `lastDamager`"
+    },
+    {
       "code": "U002",
       "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/spawners/service/PlacedSpawners.kt",
       "message": "Unused function `inChunk`"
     },
     {
       "code": "U002",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/spawners/service/SpawnerService.kt",
+      "message": "Unused function `getSettings`"
+    },
+    {
+      "code": "U002",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
+      "message": "Unused function `getStackSize`"
+    },
+    {
+      "code": "U002",
       "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
       "message": "Unused function `stackKey`"
+    },
+    {
+      "code": "U003",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
+      "message": "Unused property `isEnabled`"
     },
     {
       "code": "U003",

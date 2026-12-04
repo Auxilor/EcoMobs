@@ -8,6 +8,7 @@ import com.willfp.ecomobs.spawners.service.SpawnerAttributes
 import com.willfp.ecomobs.spawners.service.SpawnerChecks
 import com.willfp.ecomobs.spawners.service.SpawnerContext
 import com.willfp.ecomobs.spawners.service.SpawnerCycle
+import com.willfp.ecomobs.spawners.service.SpawnerService
 import com.willfp.ecomobs.spawners.service.SpawnerSettings
 import com.willfp.ecomobs.spawners.service.SpawnerSpawnLoop
 import com.willfp.ecomobs.spawners.service.SpawnerSpawning
@@ -43,7 +44,8 @@ class SpawnerComponents(
     private val loop = SpawnerSpawnLoop(context, placed, cycle)
     private val display = SpawnerDisplay(context, placed, holograms, cycle)
     private val index = SpawnerIndexHandler(context, placed, holograms)
-    val items = SpawnerItems(plugin, attributes)
+    val service = SpawnerService(settings.vanilla)
+    val items = SpawnerItems(plugin, attributes, service)
     val itemDisplay = SpawnerItemDisplay(plugin, stackSettings, settings.vanilla)
 
     /** The defaults vanilla spawners tick with. */

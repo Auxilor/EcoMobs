@@ -16,13 +16,13 @@ internal fun CommandBuilder<CommandSender>.giveCommand(services: CommandServices
     executes {
         val recipient = player(0, "needs-player")
         val mob = argument(1, "specify-mob", "specify-mob") { services.mobs.getMob(it) }
-        val egg = mob.spawnEgg ?: fail("specify-mob")
+        val egg = mob.spawnEggItem ?: fail("specify-mob")
         val amount = intOrDefault(index = 2, default = 1)
 
         replyWithoutPlaceholders("gave-egg", "mob" to mob.id, "player" to recipient.name)
 
         recipient.runOwned(services.plugin) {
-            recipient.giveOrDrop(egg.item.item, amount)
+            recipient.giveOrDrop(egg, amount)
         }
     }
 

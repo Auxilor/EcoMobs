@@ -1,5 +1,6 @@
 package com.willfp.ecomobs.scheduled.service
 
+import com.willfp.ecomobs.api.schedule.ScheduledPoint as ScheduledPointApi
 import com.willfp.ecomobs.mobs.service.EcoMob
 import com.willfp.ecomobs.mobs.service.MobService
 import com.willfp.ecomobs.spawners.service.setOrRemove
@@ -32,6 +33,15 @@ class ScheduledPoint(
 
     val location: Location?
         get() = world?.let { position.toLocation(it) }
+
+    fun toApi(): ScheduledPointApi = ScheduledPointApi(
+        id = id,
+        world = worldName,
+        x = position.x,
+        y = position.y,
+        z = position.z,
+        maxAlive = maxAlive
+    )
 }
 
 /**

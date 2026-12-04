@@ -1,6 +1,7 @@
 package com.willfp.ecomobs.api.mob
 
 import com.willfp.ecomobs.api.stage.DamageStage
+import java.util.UUID
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 
@@ -28,6 +29,12 @@ interface LivingMob {
 
     /** What is left of the current stage, in whatever its mode counts. Zero without stages. */
     val stageRemaining: Double
+
+    /** The players who have damaged the mob, most damage first. */
+    val topDamagers: List<TopDamager>
+
+    /** The last player to damage the mob, or null if no player has. */
+    val lastDamager: UUID?
 
     /** Kill the mob, giving its drops to [player], or dropping them with no player. */
     fun kill(player: Player?, removeTracking: Boolean = true)

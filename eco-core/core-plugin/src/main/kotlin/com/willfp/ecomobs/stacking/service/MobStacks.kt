@@ -1,6 +1,7 @@
 package com.willfp.ecomobs.stacking.service
 
 import com.willfp.ecomobs.api.event.EcoMobStackMergeEvent
+import com.willfp.ecomobs.api.stack.StacksManager
 import com.willfp.ecomobs.core.event.EventDispatcher
 import com.willfp.ecomobs.mobs.service.MobService
 import com.willfp.ecomobs.mobs.service.ecoMobId
@@ -16,7 +17,12 @@ class MobStacks(
     private val budget: MergeBudget,
     private val mobs: MobService,
     private val events: EventDispatcher
-) {
+) : StacksManager {
+    override val isEnabled: Boolean
+        get() = settings.enabled
+
+    override fun getStackSize(entity: Mob): Int = entity.stack.size
+
     /**
      * Whether [mob] is allowed to stack at all.
      *

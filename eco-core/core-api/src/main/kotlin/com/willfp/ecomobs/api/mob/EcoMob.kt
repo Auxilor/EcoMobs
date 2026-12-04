@@ -1,12 +1,14 @@
 package com.willfp.ecomobs.api.mob
 
 import com.willfp.ecomobs.api.category.MobCategory
+import com.willfp.ecomobs.api.schedule.ScheduledPoint
 import com.willfp.ecomobs.api.stage.DamageStage
+import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
-import java.util.UUID
+import org.bukkit.inventory.ItemStack
 
 /** A configured mob. */
 interface EcoMob {
@@ -33,6 +35,12 @@ interface EcoMob {
 
     /** The blocks that spawn the mob when built, or null if it has no totem. */
     val totem: SpawnTotem?
+
+    /** A copy of the mob's spawn egg item, or null if it has no spawn egg. */
+    val spawnEggItem: ItemStack?
+
+    /** The points the mob spawns at on a schedule. Empty if it does not spawn on a schedule. */
+    val scheduledPoints: List<ScheduledPoint>
 
     /**
      * Every mob of this type currently tracked, in no particular order.

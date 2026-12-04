@@ -1,9 +1,8 @@
 package com.willfp.ecomobs.spawners.integration
 
+import com.willfp.ecomobs.api.spawner.SpawnersManager
 import com.willfp.ecomobs.spawners.service.SpawnerAttributes
 import com.willfp.ecomobs.spawners.service.spawner
-import org.bukkit.Material
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.ItemProvider
@@ -24,17 +23,9 @@ private const val SPAWNER_SUFFIX = "_spawner"
  */
 class SpawnerItems(
     private val plugin: EcoPlugin,
-    private val attributes: SpawnerAttributes
+    private val attributes: SpawnerAttributes,
+    private val spawners: SpawnersManager
 ) : ItemProvider("ecomobs") {
-    /**
-     * A spawner item for [mobId], with every attribute left at its default.
-     */
-    fun spawnerItem(mobId: String): ItemStack {
-        val fis = ItemStack(Material.SPAWNER).fast()
-        fis.spawner.mob = mobId
-        return fis.unwrap()
-    }
-
     /**
      * Registers the spawner for [mobId] as a custom item, so that it can be both
      * looked up and recognised without having been looked up first.
@@ -59,6 +50,6 @@ class SpawnerItems(
     private fun customItem(mobId: String) = CustomItem(
         plugin.createNamespacedKey("$mobId$SPAWNER_SUFFIX"),
         { it.fast().spawner.mob.equals(mobId, ignoreCase = true) },
-        spawnerItem(mobId)
+        spawners.createItem(mobId)
     )
 }

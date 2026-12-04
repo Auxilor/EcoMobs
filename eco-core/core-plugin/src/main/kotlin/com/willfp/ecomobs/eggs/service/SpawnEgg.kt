@@ -6,6 +6,7 @@ import com.willfp.ecomobs.mobs.service.EcoMob
 import com.willfp.ecomobs.mobs.service.LivingMob
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.condition.ConditionList
 import wiki.ecohub.rules.trigger.TriggerData
@@ -19,6 +20,10 @@ class SpawnEgg(
     /** The crafting recipe, or null if the egg cannot be crafted. */
     val recipe: EggRecipe?
 ) {
+    /** A new copy of the egg item. */
+    val itemStack: ItemStack
+        get() = item.item
+
     /**
      * Spawns [mob] if the egg's conditions are met.
      *

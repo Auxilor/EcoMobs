@@ -6,6 +6,7 @@ import com.willfp.ecomobs.api.event.EcoMobSpawnEvent
 import com.willfp.ecomobs.api.mob.EcoMob as EcoMobApi
 import com.willfp.ecomobs.api.mob.SpawnReason
 import com.willfp.ecomobs.api.mob.SpawnTotem
+import com.willfp.ecomobs.api.schedule.ScheduledPoint as ScheduledPointApi
 import com.willfp.ecomobs.categories.service.MobCategory
 import com.willfp.ecomobs.eggs.service.SpawnEgg
 import com.willfp.ecomobs.mobs.integration.events.MobEvent
@@ -16,18 +17,19 @@ import com.willfp.ecomobs.scheduled.service.ScheduledSpawn
 import com.willfp.ecomobs.stages.service.DamageStage
 import com.willfp.ecomobs.stages.service.TickHandlerDamageStages
 import com.willfp.ecomobs.totems.service.SpawnTotemOptions
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Location
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.ai.EntityController
 import wiki.ecohub.rules.condition.emptyConditionList
 import wiki.ecohub.rules.effect.EffectList
 import wiki.ecohub.rules.holder.Holder
 import wiki.ecohub.rules.trigger.DispatchedTrigger
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 /** A configured mob, and every mob of its type alive in the world. */
 class EcoMob(
@@ -70,6 +72,12 @@ class EcoMob(
 
     val scheduledSpawn: ScheduledSpawn?
         get() = definition.spawning.scheduled
+
+    override val spawnEggItem: ItemStack?
+        get() = spawnEgg?.itemStack
+
+    override val scheduledPoints: List<ScheduledPointApi>
+        get() = scheduledSpawn?.points.orEmpty().map { it.toApi() }
 
     val drops: MobDrops
         get() = definition.drops

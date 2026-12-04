@@ -1,6 +1,8 @@
 package com.willfp.ecomobs.scheduled.service
 
+import com.willfp.ecomobs.api.event.EcoMobScheduledSpawnEvent
 import com.willfp.ecomobs.api.mob.SpawnReason
+import com.willfp.ecomobs.core.event.EventDispatcher
 import com.willfp.ecomobs.mobs.service.EcoMob
 import com.willfp.ecomobs.mobs.service.MobService
 import java.util.UUID
@@ -58,7 +60,8 @@ private fun isEntityTicking(location: Location): Boolean =
 class ScheduledSpawner(
     private val plugin: EcoPlugin,
     private val mobs: MobService,
-    private val state: ScheduledSpawnState
+    private val state: ScheduledSpawnState,
+    private val events: EventDispatcher
 ) {
     private var task: EcoTask? = null
 
@@ -198,6 +201,7 @@ class ScheduledSpawner(
         )
 
         if (added) {
+            events.dispatch(EcoMobScheduledSpawnEvent(living, point.toApi()))
             sendBroadcast(scheduledSpawn, point, living.displayName, location)
         } else {
             living.discard()
