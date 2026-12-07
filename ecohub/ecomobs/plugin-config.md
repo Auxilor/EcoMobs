@@ -82,6 +82,7 @@ water-sensitivity: # Stops water hurting mobs and endermen teleporting from it; 
 
 sunlight-burning: # Stops mobs burning in daylight; see Mob Behaviour
   enabled: false
+  spawner-mobs-only: false # Only keep mobs from spawners from burning
   mobs: [zombie, zombie_villager, skeleton, stray, bogged, drowned, phantom]
 
 spawner-stacking: # Merges identical spawners into one block; see Spawner Stacking

@@ -1,12 +1,14 @@
 package com.willfp.ecomobs.handler
 
 import com.willfp.ecomobs.plugin
+import com.willfp.ecomobs.spawner.entityFromSpawnerKey
 import com.willfp.ecomobs.spawner.entityTypeOrNull
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityCombustEvent
+import org.bukkit.persistence.PersistentDataType
 
 /**
  * The sunlight burning settings, cached so the combust listener doesn't re-read the
@@ -22,10 +24,18 @@ object SunlightBurningSettings {
     var mobs: Set<EntityType> = emptySet()
         private set
 
+    /**
+     * Whether only mobs from spawners are kept from burning, leaving every other mob of
+     * the listed types to burn in daylight as normal.
+     */
+    var spawnerMobsOnly = false
+        private set
+
     fun reload() {
         val config = plugin.configYml
 
         enabled = config.getBool("sunlight-burning.enabled")
+        spawnerMobsOnly = config.getBool("sunlight-burning.spawner-mobs-only")
         mobs = config.getStrings("sunlight-burning.mobs").mapNotNull { name ->
             entityTypeOrNull(name) ?: run {
                 plugin.logger.warning("Unknown entity type '$name' in sunlight-burning.mobs, skipping it.")
@@ -54,6 +64,12 @@ object SunlightBurningHandler : Listener {
         }
 
         if (event.entityType !in SunlightBurningSettings.mobs) {
+            return
+        }
+
+        if (SunlightBurningSettings.spawnerMobsOnly &&
+            !event.entity.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
+        ) {
             return
         }
 

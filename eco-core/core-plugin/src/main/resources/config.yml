@@ -292,10 +292,14 @@ water-sensitivity:
     - blaze
 
 # Stops mobs catching fire in daylight. They still burn in lava, fire and from fire
-# aspect or flaming arrows. Applies to every mob of these types, not only ones from
-# spawners.
+# aspect or flaming arrows.
 sunlight-burning:
   enabled: false
+
+  # Whether only mobs from spawners are kept from burning. Off, every mob of these
+  # types is, wherever it came from.
+  spawner-mobs-only: false
+
   mobs:
     - zombie
     - zombie_villager
