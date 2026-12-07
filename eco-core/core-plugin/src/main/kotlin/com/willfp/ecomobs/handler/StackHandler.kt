@@ -7,6 +7,7 @@ import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.stacking.MobStacks
 import com.willfp.ecomobs.stacking.StackSettings
+import com.willfp.ecomobs.spawner.entityFromNaturalSpawnerKey
 import com.willfp.ecomobs.spawner.entityFromSpawnerKey
 import com.willfp.ecomobs.stacking.stack
 import org.bukkit.Bukkit
@@ -159,6 +160,7 @@ object StackHandler : Listener {
         val wasAware = mob.isAware
         val wasAdult = (mob as? Ageable)?.isAdult ?: true
         val fromSpawner = mob.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
+        val fromNaturalSpawner = mob.persistentDataContainer.has(entityFromNaturalSpawnerKey, PersistentDataType.BYTE)
 
         val splitEvent = EcoMobStackSplitEvent(mob, location, remaining)
         Bukkit.getPluginManager().callEvent(splitEvent)
@@ -189,6 +191,10 @@ object StackHandler : Listener {
 
                 if (fromSpawner) {
                     spawned.persistentDataContainer.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+                }
+
+                if (fromNaturalSpawner) {
+                    spawned.persistentDataContainer.set(entityFromNaturalSpawnerKey, PersistentDataType.BYTE, 1)
                 }
 
                 spawned.stack.size = left

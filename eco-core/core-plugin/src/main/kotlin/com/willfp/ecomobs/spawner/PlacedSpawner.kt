@@ -155,11 +155,13 @@ class PlacedSpawner(
         }
 
         val type = resolveEntityType(mobId)
+        val natural = state.isNaturalSpawner
 
         // With mob stacking on, the cycle goes in as stack size rather than as an entity
-        // per mob, which is what keeps a wall of spawners from filling the world.
-        if (StackSettings.enabled) {
-            return spawnStacked(mobId, toSpawn, noAI, spawnRange, type)
+        // per mob, which is what keeps a wall of spawners from filling the world. A
+        // natural spawner whose mobs aren't to stack spawns them one entity each.
+        if (StackSettings.enabled && (!natural || StackSettings.naturalSpawnerMobs)) {
+            return spawnStacked(mobId, toSpawn, noAI, spawnRange, type, natural)
         }
 
         var spawnedAny = false
@@ -169,7 +171,7 @@ class PlacedSpawner(
             // what vanilla does with a failed attempt.
             val spawnLocation = findSpawnLocation(spawnRange, type) ?: return@repeat
 
-            spawnFromSpawner(location, spawnLocation, mobId, noAI)
+            spawnFromSpawner(location, spawnLocation, mobId, noAI, natural = natural)
             spawnedAny = true
         }
 
@@ -206,7 +208,8 @@ class PlacedSpawner(
         toSpawn: Int,
         noAI: Boolean,
         spawnRange: Int,
-        type: EntityType?
+        type: EntityType?,
+        natural: Boolean
     ): CycleResult {
         if (MobStacks.addToNearbyStack(location, mobId, toSpawn) > 0) {
             return CycleResult.SPAWNED
@@ -219,7 +222,8 @@ class PlacedSpawner(
             spawnLocation,
             mobId,
             noAI,
-            toSpawn.coerceAtMost(StackSettings.maxSize)
+            toSpawn.coerceAtMost(StackSettings.maxSize),
+            natural
         )
 
         return CycleResult.SPAWNED

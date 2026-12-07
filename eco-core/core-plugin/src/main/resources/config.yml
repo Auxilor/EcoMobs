@@ -60,6 +60,15 @@ stacking:
   # Set to false to let babies stack into adult stacks, and vice versa.
   match-age: true
 
+  # Whether only mobs from spawners stack. Natural spawns, spawn eggs and mobs from
+  # any other source are left as they are.
+  spawner-mobs-only: false
+
+  # Whether mobs from natural spawners stack - dungeon spawners, or ones from /setblock
+  # or a world edit, that no player has placed. A natural spawner that is mined and
+  # placed again, or that has spawners stacked onto it, counts as placed.
+  natural-spawner-mobs: true
+
   # The nameplate shown above a stack.
   # %size% is the stack size, %name% is the mob name.
   nameplate: "&f%name% &7x%size%"
@@ -196,7 +205,15 @@ spawners:
     max-nearby: 6
     # What breaking the spawner gives back: allow, silk_touch or deny. Only adopted
     # spawners can be picked up, so this needs adopt-vanilla-spawners.
-    pickup: deny
+    pickup: silk_touch
+    # Whether the spawner item a natural spawner gives back when mined has no-ai on.
+    # The spawner keeps its AI for as long as it stays where the world put it.
+    no-ai-when-mined: true
+    # Whether breaking one of these spawners drops XP once a player has placed it.
+    # False stops players placing and mining the same spawner for XP. A natural
+    # spawner (see stacking.natural-spawner-mobs) always drops XP when first mined.
+    # EcoMobs' own spawners are not affected.
+    placed-xp: false
 
   # The spawn requirements. Every default here is what vanilla does, so leaving them
   # alone leaves spawners feeling like vanilla spawners.

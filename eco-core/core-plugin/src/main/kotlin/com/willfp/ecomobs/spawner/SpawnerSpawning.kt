@@ -24,6 +24,9 @@ import java.util.concurrent.ConcurrentHashMap
  * [stackSize] above one spawns the mob already standing for that many, which is how a
  * cycle's worth of mobs goes in as one entity while mob stacking is on.
  *
+ * [natural] marks the mob as coming from a spawner no player has placed, which is what
+ * `stacking.natural-spawner-mobs` goes by.
+ *
  * The one place [EcoMobSpawnerSpawnEvent] is called from.
  */
 fun spawnFromSpawner(
@@ -31,7 +34,8 @@ fun spawnFromSpawner(
     location: Location,
     mobId: String,
     noAI: Boolean = false,
-    stackSize: Int = 1
+    stackSize: Int = 1,
+    natural: Boolean = false
 ) {
     val spawnEvent = EcoMobSpawnerSpawnEvent(spawnerLocation, mobId, location)
     Bukkit.getPluginManager().callEvent(spawnEvent)
@@ -49,6 +53,10 @@ fun spawnFromSpawner(
     }
 
     entity?.persistentDataContainer?.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+
+    if (natural) {
+        entity?.persistentDataContainer?.set(entityFromNaturalSpawnerKey, PersistentDataType.BYTE, 1)
+    }
 
     // Before the stack size goes on, so a cycle's worth of mobs never lands on a baby.
     if (!SpawnerSettings.allowBabies) {

@@ -56,6 +56,10 @@ object SpawnerStacks {
         }
 
         state.spawner.stackSize = current + taken
+
+        // Stacking onto a natural spawner makes it the player's own: it stops dropping
+        // natural spawner XP, and its mobs stack like any placed spawner's.
+        state.spawner.isPlaced = true
         state.update()
 
         PlacedSpawners.sync(state)

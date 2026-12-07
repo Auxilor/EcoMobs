@@ -4,11 +4,14 @@ import com.willfp.ecomobs.event.EcoMobStackMergeEvent
 import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.mob.impl.ecoMobId
 import com.willfp.ecomobs.scheduled.scheduledPoint
+import com.willfp.ecomobs.spawner.entityFromNaturalSpawnerKey
+import com.willfp.ecomobs.spawner.entityFromSpawnerKey
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Ageable
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Tameable
+import org.bukkit.persistence.PersistentDataType
 
 object MobStacks {
     /**
@@ -34,6 +37,10 @@ object MobStacks {
             return false
         }
 
+        if (!isStackableSource(mob)) {
+            return false
+        }
+
         if (StackSettings.excludeTamed && (mob as? Tameable)?.isTamed == true) {
             return false
         }
@@ -54,6 +61,24 @@ object MobStacks {
         // The String form rather than Paper's customName(), which Spigot doesn't have.
         @Suppress("DEPRECATION")
         if (StackSettings.excludeNamed && mob.ecoMob == null && mob.customName != null) {
+            return false
+        }
+
+        return true
+    }
+
+    /**
+     * Whether where [mob] came from lets it stack: from any spawner, or only from one a
+     * player placed, as the config says.
+     */
+    private fun isStackableSource(mob: Mob): Boolean {
+        val pdc = mob.persistentDataContainer
+
+        if (StackSettings.spawnerMobsOnly && !pdc.has(entityFromSpawnerKey, PersistentDataType.BYTE)) {
+            return false
+        }
+
+        if (!StackSettings.naturalSpawnerMobs && pdc.has(entityFromNaturalSpawnerKey, PersistentDataType.BYTE)) {
             return false
         }
 
