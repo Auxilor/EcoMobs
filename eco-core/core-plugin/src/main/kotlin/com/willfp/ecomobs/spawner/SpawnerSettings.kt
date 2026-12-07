@@ -132,6 +132,14 @@ object SpawnerSettings {
         private set
 
     /**
+     * Whether a spawner mob can come out as a baby from vanilla's spawn randomisation,
+     * as some zombies, piglins and the like do. With stacking on, one baby can carry a
+     * whole cycle's worth of mobs, and the stack stays a baby until it is gone.
+     */
+    var allowBabies = true
+        private set
+
+    /**
      * Whether a powered spawner stops spawning.
      */
     var redstoneDeactivates = true
@@ -190,6 +198,7 @@ object SpawnerSettings {
 
         redstoneDeactivates = config.getBool("spawners.redstone-deactivates")
         allowJockeys = config.getBool("spawners.allow-jockeys")
+        allowBabies = config.getBool("spawners.allow-babies")
         maxMobsPerChunk = config.getInt("spawners.max-mobs-per-chunk").coerceAtLeast(0)
         adoptVanillaSpawners = config.getBool("spawners.adopt-vanilla-spawners")
 

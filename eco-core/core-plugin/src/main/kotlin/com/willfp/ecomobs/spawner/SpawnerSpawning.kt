@@ -4,10 +4,12 @@ import com.willfp.eco.core.entities.Entities
 import com.willfp.ecomobs.event.EcoMobSpawnerSpawnEvent
 import com.willfp.ecomobs.mob.EcoMobs
 import com.willfp.ecomobs.mob.SpawnReason
+import com.willfp.ecomobs.mob.impl.ConfigDrivenEcoMob
 import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.stacking.stack
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.entity.Ageable
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Mob
 import org.bukkit.persistence.PersistentDataType
@@ -47,6 +49,16 @@ fun spawnFromSpawner(
     }
 
     entity?.persistentDataContainer?.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+
+    // Before the stack size goes on, so a cycle's worth of mobs never lands on a baby.
+    if (!SpawnerSettings.allowBabies) {
+        val askedForBaby = (ecoMob as? ConfigDrivenEcoMob)?.isBabyByConfig
+            ?: mobId.split(" ").any { it.equals("baby", ignoreCase = true) }
+
+        if (!askedForBaby) {
+            (entity as? Ageable)?.setAdult()
+        }
+    }
 
     if (stackSize > 1) {
         (entity as? Mob)?.let { it.stack.size = stackSize }

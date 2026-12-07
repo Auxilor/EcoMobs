@@ -106,6 +106,12 @@ spawners:
   # jockey). Vanilla spawners do make these; false spawns the mob on its own.
   allow-jockeys: false
 
+  # Whether spawner mobs can spawn as babies, as vanilla sometimes makes zombies,
+  # piglins and the like. With mob stacking on, a baby can carry a whole spawn cycle,
+  # and the stack stays a baby until it's gone; false always spawns adults. A mob
+  # explicitly set as a baby (e.g. "zombie baby") is left alone.
+  allow-babies: true
+
   # Whether a spawner the world generated - a dungeon spawner, or one from /setblock or
   # a world edit - has its own settings written into it, so it can be stacked, show a
   # hologram and be picked up like any EcoMobs spawner.
