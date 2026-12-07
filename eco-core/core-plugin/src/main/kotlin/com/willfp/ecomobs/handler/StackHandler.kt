@@ -8,6 +8,8 @@ import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.stacking.MobStacks
 import com.willfp.ecomobs.stacking.StackSettings
 import com.willfp.ecomobs.spawner.entityFromNaturalSpawnerKey
+import com.willfp.ecomobs.spawner.SpawnerSettings
+import com.willfp.ecomobs.spawner.applySpawnerOneHit
 import com.willfp.ecomobs.spawner.entityFromSpawnerKey
 import com.willfp.ecomobs.stacking.stack
 import org.bukkit.Bukkit
@@ -195,6 +197,11 @@ object StackHandler : Listener {
 
                 if (fromNaturalSpawner) {
                     spawned.persistentDataContainer.set(entityFromNaturalSpawnerKey, PersistentDataType.BYTE, 1)
+                }
+
+                // The rest of a placed spawner's stack stays one hit, not back to full health.
+                if (fromSpawner && !fromNaturalSpawner && SpawnerSettings.spawnOneHit) {
+                    spawned.applySpawnerOneHit()
                 }
 
                 spawned.stack.size = left

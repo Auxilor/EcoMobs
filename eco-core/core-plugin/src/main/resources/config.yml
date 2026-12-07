@@ -121,6 +121,11 @@ spawners:
   # explicitly set as a baby (e.g. "zombie baby") is left alone.
   allow-babies: true
 
+  # Whether mobs from placed spawners spawn with one heart, so a single hit kills them.
+  # Natural spawners (dungeon spawners and the like) are left alone until mined and
+  # placed again, after which they follow this too.
+  spawn-one-hit: false
+
   # Whether a spawner the world generated - a dungeon spawner, or one from /setblock or
   # a world edit - has its own settings written into it, so it can be stacked, show a
   # hologram and be picked up like any EcoMobs spawner.

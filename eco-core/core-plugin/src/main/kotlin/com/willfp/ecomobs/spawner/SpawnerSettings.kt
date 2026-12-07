@@ -140,6 +140,13 @@ object SpawnerSettings {
         private set
 
     /**
+     * Whether mobs from placed spawners spawn with one heart, so a single hit kills them.
+     * Natural spawners keep their mobs' health until mined and placed again.
+     */
+    var spawnOneHit = false
+        private set
+
+    /**
      * Whether a powered spawner stops spawning.
      */
     var redstoneDeactivates = true
@@ -200,6 +207,7 @@ object SpawnerSettings {
         redstoneDeactivates = config.getBool("spawners.redstone-deactivates")
         allowJockeys = config.getBool("spawners.allow-jockeys")
         allowBabies = config.getBool("spawners.allow-babies")
+        spawnOneHit = config.getBool("spawners.spawn-one-hit")
         maxMobsPerChunk = config.getInt("spawners.max-mobs-per-chunk").coerceAtLeast(0)
         adoptVanillaSpawners = config.getBool("spawners.adopt-vanilla-spawners")
 

@@ -9,8 +9,10 @@ import com.willfp.ecomobs.plugin
 import com.willfp.ecomobs.stacking.stack
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.attribute.Attribute
 import org.bukkit.entity.Ageable
 import org.bukkit.entity.Entity
+import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.persistence.PersistentDataType
 import java.util.concurrent.ConcurrentHashMap
@@ -82,8 +84,23 @@ fun spawnFromSpawner(
         entity?.removeJockeyParts()
     }
 
+    if (SpawnerSettings.spawnOneHit && !natural) {
+        (entity as? LivingEntity)?.applySpawnerOneHit()
+    }
+
     return entity
 }
+
+/**
+ * Brings a placed spawner's mob down to one heart, so any hit kills it. After the mob
+ * has spawned, so it wins over whatever health an EcoMob's config gave it.
+ */
+fun LivingEntity.applySpawnerOneHit() {
+    getAttribute(Attribute.MAX_HEALTH)?.baseValue = ONE_HEART
+    health = ONE_HEART.coerceAtMost(getAttribute(Attribute.MAX_HEALTH)?.value ?: ONE_HEART)
+}
+
+private const val ONE_HEART = 2.0
 
 private val warnedUnknownMobs = ConcurrentHashMap.newKeySet<String>()
 
