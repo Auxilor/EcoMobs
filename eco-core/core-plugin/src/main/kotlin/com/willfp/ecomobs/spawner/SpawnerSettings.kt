@@ -195,6 +195,7 @@ object SpawnerSettings {
         redstoneParticles = config.cycleParticles("spawners.cycle-particles.redstone")
 
         VanillaSpawnerDefaults.reload(config)
+        SpawnerHitboxes.clear()
 
         redstoneDeactivates = config.getBool("spawners.redstone-deactivates")
         allowJockeys = config.getBool("spawners.allow-jockeys")

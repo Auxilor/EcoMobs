@@ -28,6 +28,8 @@ import java.util.concurrent.ConcurrentHashMap
  * `stacking.natural-spawner-mobs` goes by.
  *
  * The one place [EcoMobSpawnerSpawnEvent] is called from.
+ *
+ * Returns the mob spawned, or null if nothing was.
  */
 fun spawnFromSpawner(
     spawnerLocation: Location,
@@ -36,12 +38,12 @@ fun spawnFromSpawner(
     noAI: Boolean = false,
     stackSize: Int = 1,
     natural: Boolean = false
-) {
+): Entity? {
     val spawnEvent = EcoMobSpawnerSpawnEvent(spawnerLocation, mobId, location)
     Bukkit.getPluginManager().callEvent(spawnEvent)
 
     if (spawnEvent.isCancelled) {
-        return
+        return null
     }
 
     val ecoMob = EcoMobs[mobId]
@@ -79,6 +81,8 @@ fun spawnFromSpawner(
     if (!SpawnerSettings.allowJockeys) {
         entity?.removeJockeyParts()
     }
+
+    return entity
 }
 
 private val warnedUnknownMobs = ConcurrentHashMap.newKeySet<String>()

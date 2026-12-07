@@ -219,6 +219,8 @@ spawners:
   # alone leaves spawners feeling like vanilla spawners.
   checks:
     # Whether a mob needs room where it would spawn, instead of appearing inside blocks.
+    # The whole of the mob has to fit, so a wide or tall mob - an iron golem, an
+    # enderman - doesn't spawn with its sides in a wall or its head in the ceiling.
     spawn-space: true
 
     # Whether a mob needs solid ground under it.

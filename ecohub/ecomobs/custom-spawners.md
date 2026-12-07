@@ -123,7 +123,7 @@ Growing a stack this way spawns nothing, so no merge event is fired for it.
 
 | Check | Default | What it does |
 | --- | --- | --- |
-| `spawn-space` | `true` | A mob needs room where it would spawn, rather than appearing inside blocks. |
+| `spawn-space` | `true` | A mob needs room where it would spawn, rather than appearing inside blocks. The whole of the mob has to fit, so iron golems and endermen don't spawn into walls or ceilings. |
 | `solid-ground` | `false` | A mob needs solid ground under it. Vanilla spawners do **not** require this — unlike natural spawning, they let mobs appear mid-air and fall. Turn it on to keep spawns on the floor. |
 | `max-nearby` | `true` | The `max-nearby` cap applies. A stacked mob counts as every mob it stands in for, so a stack of sixty reads as sixty. |
 | `player-range` | `true` | A player has to be within `player-radius` for the spawner to count down. Off makes spawners run whether anyone is there or not. |
