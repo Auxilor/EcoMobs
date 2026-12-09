@@ -2,8 +2,8 @@ package com.willfp.ecomobs.spawners.service
 
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.particle.Particles
-import wiki.ecohub.modules.particles.ParticleAnimations
-import wiki.ecohub.modules.particles.ParticleData
+import wiki.ecohub.modules.particles.animation.ParticleAnimations
+import wiki.ecohub.modules.particles.animation.ParticleData
 
 /** The particle animations placed spawners play, from `spawner-animations` in config.yml. */
 class SpawnerAnimations(

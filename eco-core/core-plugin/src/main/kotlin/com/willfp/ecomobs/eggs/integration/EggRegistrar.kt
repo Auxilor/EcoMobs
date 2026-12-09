@@ -5,7 +5,7 @@ import com.willfp.ecomobs.mobs.service.EcoMob
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.fast
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /** Registers each mob's spawn egg as a custom item, and its recipe if it can be crafted. */
 class EggRegistrar(
