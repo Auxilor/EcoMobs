@@ -4,6 +4,8 @@ import com.willfp.ecomobs.mobs.service.LivingMob
 import com.willfp.ecomobs.stages.service.DamageStageModeFactory
 import wiki.ecohub.core.stdlib.toNiceString
 
+private const val PERCENT = 100
+
 /**
  * The progress placeholders a mode gets from its
  * [placeholder name][DamageStageModeFactory.placeholderName]: `%<name>%` for what is
@@ -24,7 +26,7 @@ internal fun DamageStageModeFactory.progressPlaceholders(): List<MobPlaceholder>
             amount
         },
         ModeProgressPlaceholder("${name}_percent", this, fallback = "100") { mob, amount ->
-            mob.stageRemaining / amount * 100
+            mob.stageRemaining / amount * PERCENT
         }
     )
 }
@@ -41,12 +43,8 @@ private class ModeProgressPlaceholder(
     private val read: (LivingMob, Double) -> Double
 ) : MobPlaceholder(id) {
     override fun getValue(mob: LivingMob): String {
-        val mode = mob.damageStage?.mode ?: return fallback
+        val mode = mob.damageStage?.run { mode.takeIf { it.factory === factory } }
 
-        if (mode.factory !== factory) {
-            return fallback
-        }
-
-        return read(mob, mode.amount).toNiceString()
+        return mode?.let { read(mob, it.amount).toNiceString() } ?: fallback
     }
 }

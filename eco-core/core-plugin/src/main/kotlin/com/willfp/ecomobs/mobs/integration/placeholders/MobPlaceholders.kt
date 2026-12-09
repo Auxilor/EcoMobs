@@ -20,6 +20,6 @@ class MobPlaceholders {
     /** [text] with every `%<id>%` replaced by its value for [mob]. */
     fun format(text: String, mob: LivingMob): String =
         placeholders.fold(text) { formatted, placeholder ->
-            formatted.replace("%${placeholder.id}%", placeholder.getValue(mob))
+            formatted.replace(oldValue = "%${placeholder.id}%", newValue = placeholder.getValue(mob))
         }
 }

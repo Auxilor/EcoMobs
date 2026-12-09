@@ -11,7 +11,18 @@ import org.bukkit.entity.Ageable
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Tameable
 
-/** Merges mobs into stacks, and pays stacks out into the world. */
+/**
+ * Merges mobs into stacks, and pays stacks out into the world.
+ *
+ * `isKind`: Whether [mob] is what a spawner set to [mobId] spawns, for both EcoMobs and plain
+ * entity types. Babies are left out while babies keep their own stacks, as the mobs
+ * a spawner makes are adults.
+ *
+ * `isAdult`: Whether [mob] counts as grown. Anything that was never a baby is one.
+ *
+ * `remove`: Removes an absorbed mob, going through EcoMobs' own despawn so its tracking and
+ * tick handlers are torn down with it.
+ */
 class MobStacks(
     val settings: StackSettings,
     private val budget: MergeBudget,
@@ -28,62 +39,29 @@ class MobStacks(
      *
      * Only mobs get this far: players, armour stands, items, projectiles and every
      * other entity are ruled out by the type itself.
+     *
+     * EcoMobs paint their names clientside, so a real one always came from elsewhere.
+     * The String form rather than Paper's customName(), which Spigot doesn't have.
      */
     fun canStack(mob: Mob): Boolean {
-        if (!settings.enabled) {
-            return false
-        }
+        val isFree = settings.enabled && mob.isValid && mob.scheduledPoint == null
 
-        if (!mob.isValid) {
-            return false
-        }
-
-        if (isBlacklisted(mob)) {
-            return false
-        }
-
-        if (mob.scheduledPoint != null) {
-            return false
-        }
-
-        if (settings.excludeTamed && (mob as? Tameable)?.isTamed == true) {
-            return false
-        }
-
-        if (settings.excludeLeashed && mob.isLeashed) {
-            return false
-        }
-
-        if (settings.excludeMounted && mob.vehicle != null) {
-            return false
-        }
-
-        if (settings.excludeRidden && mob.passengers.isNotEmpty()) {
-            return false
-        }
-
-        // EcoMobs paint their names clientside, so a real one always came from elsewhere.
-        // The String form rather than Paper's customName(), which Spigot doesn't have.
-        @Suppress("DEPRECATION")
-        if (settings.excludeNamed && mob.ecoMobId == null && mob.customName != null) {
-            return false
-        }
-
-        return true
+        return isFree && !isBlacklisted(mob) && !isExcluded(mob)
     }
 
-    private fun isBlacklisted(mob: Mob): Boolean {
-        if (settings.blacklist.isEmpty()) {
-            return false
-        }
+    @Suppress("DEPRECATION")
+    private fun isExcluded(mob: Mob): Boolean = when {
+        settings.excludeTamed && (mob as? Tameable)?.isTamed == true -> true
+        settings.excludeLeashed && mob.isLeashed -> true
+        settings.excludeMounted && mob.vehicle != null -> true
+        settings.excludeRidden && mob.passengers.isNotEmpty() -> true
+        else -> settings.excludeNamed && mob.ecoMobId == null && mob.customName != null
+    }
 
-        if (mob.type in settings.blacklistTypes) {
-            return true
-        }
-
-        val ecoMobId = mob.ecoMobId?.lowercase() ?: return false
-
-        return ecoMobId in settings.blacklist
+    private fun isBlacklisted(mob: Mob): Boolean = when {
+        settings.blacklist.isEmpty() -> false
+        mob.type in settings.blacklistTypes -> true
+        else -> mob.ecoMobId?.run { lowercase() in settings.blacklist } == true
     }
 
     /**
@@ -100,7 +78,7 @@ class MobStacks(
             return id
         }
 
-        val isAdult = (mob as? Ageable)?.isAdult ?: true
+        val isAdult = (mob as? Ageable)?.isAdult != false
 
         return "$id:$isAdult"
     }
@@ -111,54 +89,44 @@ class MobStacks(
      *
      * Costs one of the tick's merges from [MergeBudget], so a flood of mobs is stacked
      * over several ticks rather than all at once.
+     *
+     * Taken before the search, as the search is the expensive part and the whole
+     * point of the budget is to not do it a hundred thousand times in one tick.
+     *
+     * The first stack that fits rather than the nearest one, as picking the nearest
+     * means running every check against every mob standing nearby - which is how a
+     * wall of spawners used to hold the server thread for a minute at a time.
      */
     fun tryMerge(mob: Mob): Boolean {
-        if (!canStack(mob)) {
-            return false
-        }
-
         val size = mob.stack.size
-        val maxSize = settings.maxSize
+        val target = if (canStack(mob) && size < settings.maxSize && budget.take()) findMergeTarget(mob, size) else null
 
-        if (size >= maxSize) {
-            return false
+        return if (target != null && events.dispatch(EcoMobStackMergeEvent(mob, target, target.stack.size + size))) {
+            target.stack.size += size
+            remove(mob)
+            true
+        } else {
+            false
         }
+    }
 
-        // Taken before the search, as the search is the expensive part and the whole
-        // point of the budget is to not do it a hundred thousand times in one tick.
-        if (!budget.take()) {
-            return false
-        }
-
+    private fun findMergeTarget(mob: Mob, size: Int): Mob? {
         val radius = settings.radius
+        val maxSize = settings.maxSize
         val type = mob.type
         val ecoMobId = mob.ecoMobId
         val isAdult = isAdult(mob)
 
-        // The first stack that fits rather than the nearest one, as picking the nearest
-        // means running every check against every mob standing nearby - which is how a
-        // wall of spawners used to hold the server thread for a minute at a time.
-        val target = mob.getNearbyEntities(radius, radius, radius)
-            .firstOrNull {
-                it is Mob &&
-                        it.type == type &&
-                        it.uniqueId != mob.uniqueId &&
-                        it.stack.size + size <= maxSize &&
-                        (!settings.matchAge || isAdult(it) == isAdult) &&
-                        it.ecoMobId == ecoMobId &&
-                        canStack(it)
+        return mob.getNearbyEntities(radius, radius, radius)
+            .firstOrNull { entity ->
+                entity is Mob &&
+                    entity.type == type &&
+                    entity.uniqueId != mob.uniqueId &&
+                    entity.stack.size + size <= maxSize &&
+                    (!settings.matchAge || isAdult(entity) == isAdult) &&
+                    entity.ecoMobId == ecoMobId &&
+                    canStack(entity)
             } as? Mob
-            ?: return false
-
-        val mergeEvent = EcoMobStackMergeEvent(mob, target, target.stack.size + size)
-        if (!events.dispatch(mergeEvent)) {
-            return false
-        }
-
-        target.stack.size += size
-        remove(mob)
-
-        return true
     }
 
     /**
@@ -172,59 +140,44 @@ class MobStacks(
      * into another.
      */
     fun addToNearbyStack(location: Location, mobId: String, amount: Int): Int {
-        if (!settings.enabled || amount <= 0) {
-            return 0
-        }
-
-        val world = location.world ?: return 0
+        val world = location.world
         val radius = settings.radius
         val maxSize = settings.maxSize
 
-        val target = world.getNearbyEntities(location, radius, radius, radius)
-            .firstOrNull {
-                it is Mob &&
-                        it.stack.size < maxSize &&
-                        isKind(it, mobId) &&
-                        canStack(it)
-            } as? Mob
-            ?: return 0
+        val target = if (settings.enabled && amount > 0 && world != null) {
+            world.getNearbyEntities(location, radius, radius, radius)
+                .firstOrNull { entity ->
+                    entity is Mob &&
+                        entity.stack.size < maxSize &&
+                        isKind(entity, mobId) &&
+                        canStack(entity)
+                } as? Mob
+        } else {
+            null
+        }
 
-        val taken = minOf(amount, maxSize - target.stack.size)
+        val taken = if (target != null) minOf(a = amount, b = maxSize - target.stack.size) else 0
 
-        target.stack.size += taken
+        if (target != null) {
+            target.stack.size += taken
+        }
 
         return taken
     }
 
-    /**
-     * Whether [mob] is what a spawner set to [mobId] spawns, for both EcoMobs and plain
-     * entity types. Babies are left out while babies keep their own stacks, as the mobs
-     * a spawner makes are adults.
-     */
     private fun isKind(mob: Mob, mobId: String): Boolean {
-        if (settings.matchAge && !isAdult(mob)) {
-            return false
-        }
-
         val ecoMobId = mob.ecoMobId
 
-        if (ecoMobId != null) {
-            return ecoMobId.equals(mobId, ignoreCase = true)
+        return when {
+            settings.matchAge && !isAdult(mob) -> false
+            ecoMobId != null -> ecoMobId.equals(mobId, ignoreCase = true)
+            else -> mob.type.name.equals(mobId, ignoreCase = true)
         }
-
-        return mob.type.name.equals(mobId, ignoreCase = true)
     }
 
-    /**
-     * Whether [mob] counts as grown. Anything that was never a baby is one.
-     */
     private fun isAdult(mob: Mob): Boolean =
-        (mob as? Ageable)?.isAdult ?: true
+        (mob as? Ageable)?.isAdult != false
 
-    /**
-     * Removes an absorbed mob, going through EcoMobs' own despawn so its tracking and
-     * tick handlers are torn down with it.
-     */
     private fun remove(mob: Mob) {
         val living = mobs.getLivingMob(mob)
 

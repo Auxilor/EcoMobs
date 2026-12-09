@@ -177,7 +177,7 @@ class MobLoader(
         )
     }
 
-    private fun EquipmentSlot.configKey(): String = name.lowercase().replace("_", "-")
+    private fun EquipmentSlot.configKey(): String = name.lowercase().replace(oldValue = "_", newValue = "-")
 
     private companion object {
         const val TICKS_PER_SECOND = 20

@@ -23,7 +23,41 @@ import org.bukkit.loot.Lootable
 import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.core.plugin.EcoPlugin
 
-/** Merges mobs as they spawn, and splits or pays out stacks as they die. */
+/**
+ * Merges mobs as they spawn, and splits or pays out stacks as they die.
+ *
+ * In `multiplyRewards`: EcoMobs clear the vanilla drops and spawn their own, so the rest of the stack
+ * is paid out by rolling their drop table again rather than by copying the list.
+ *
+ * In `multiplyRewards`: Each mob in the stack is paid out by rolling its loot table for itself, so a
+ * one-in-a-hundred drop is one in a hundred sixty-four times over rather than
+ * sixty-four of whatever the one mob that died happened to roll.
+ *
+ * In `multiplyRewards`: Nothing to roll: a mob without a loot table, or one whose drops another
+ * plugin has already written. The list it left is the only guide there is.
+ *
+ * In `multiplyRewards`: Experience isn't rolled - vanilla hands out a fixed amount per mob - so the
+ * stack's worth is that amount per mob in it.
+ *
+ * In `respawnRemainder`: Read off the dying mob, as it is gone by the time the replacement is spawned.
+ * Without this the rest of a no-ai stack comes back with its AI, and the rest of
+ * a spawner's stack comes back looking like it was never from a spawner.
+ *
+ * `hideCorpse`: Takes the corpse away a tick after the kill, so the twenty-tick death animation
+ * never plays out next to what's left of the stack.
+ *
+ * Deferred rather than removed here, as taking the entity out during its own death
+ * event loses the XP it was about to drop.
+ *
+ * `rollLoot`: Rolls [mob]'s own loot table [times] over, or null when it hasn't got one.
+ *
+ * Equipment the dead mob was wearing isn't part of a loot table, so it isn't handed
+ * out again - each mob in the stack would have rolled its own gear, and there is no
+ * way to know what the rest of them had.
+ *
+ * `respawnRemainder`: Drops and XP for the dead mob are left alone, and what's left of the stack comes
+ * back as a fresh mob at full health.
+ */
 class StackHandler(
     private val plugin: EcoPlugin,
     private val settings: StackSettings,
@@ -33,13 +67,14 @@ class StackHandler(
 ) : Listener {
     /**
      * Every spawn method ends up here, so stacking doesn't need wiring per method.
+     *
+     * A tick later, so whatever spawned the mob has finished setting it up. EcoMobs
+     * in particular are only marked as such after the spawn event has been called.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handleSpawn(event: CreatureSpawnEvent) {
         val mob = event.entity as? Mob ?: return
 
-        // A tick later, so whatever spawned the mob has finished setting it up. EcoMobs
-        // in particular are only marked as such after the spawn event has been called.
         plugin.scheduler.on(mob).run {
             stacks.tryMerge(mob)
         }
@@ -68,13 +103,6 @@ class StackHandler(
         }
     }
 
-    /**
-     * Takes the corpse away a tick after the kill, so the twenty-tick death animation
-     * never plays out next to what's left of the stack.
-     *
-     * Deferred rather than removed here, as taking the entity out during its own death
-     * event loses the XP it was about to drop.
-     */
     private fun hideCorpse(mob: Mob) {
         plugin.scheduler.at(mob.location).run {
             mob.remove()
@@ -84,8 +112,6 @@ class StackHandler(
     private fun multiplyRewards(event: EntityDeathEvent, mob: Mob, size: Int) {
         val ecoMob = mobs.getMob(mob)
 
-        // EcoMobs clear the vanilla drops and spawn their own, so the rest of the stack
-        // is paid out by rolling their drop table again rather than by copying the list.
         if (ecoMob != null) {
             val location = mob.location
             val killer = mob.killer
@@ -99,71 +125,58 @@ class StackHandler(
 
         val extra = size - 1
 
-        // Each mob in the stack is paid out by rolling its loot table for itself, so a
-        // one-in-a-hundred drop is one in a hundred sixty-four times over rather than
-        // sixty-four of whatever the one mob that died happened to roll.
         val rolled = rollLoot(mob, extra)
 
         if (rolled != null) {
             event.drops.addAll(rolled)
         } else {
-            // Nothing to roll: a mob without a loot table, or one whose drops another
-            // plugin has already written. The list it left is the only guide there is.
             val single = event.drops.map { it.clone() }
 
             repeat(extra) {
-                event.drops.addAll(single.map { it.clone() })
+                event.drops.addAll(single.map { drop -> drop.clone() })
             }
         }
 
-        // Experience isn't rolled - vanilla hands out a fixed amount per mob - so the
-        // stack's worth is that amount per mob in it.
         event.droppedExp *= size
     }
 
-    /**
-     * Rolls [mob]'s own loot table [times] over, or null when it hasn't got one.
-     *
-     * Equipment the dead mob was wearing isn't part of a loot table, so it isn't handed
-     * out again - each mob in the stack would have rolled its own gear, and there is no
-     * way to know what the rest of them had.
-     */
     private fun rollLoot(mob: Mob, times: Int): List<ItemStack>? {
-        if (times <= 0) {
-            return emptyList()
+        val table = if (times > 0) (mob as? Lootable)?.lootTable else null
+
+        return when {
+            times <= 0 -> {
+                emptyList()
+            }
+
+            table == null -> {
+                null
+            }
+
+            else -> {
+                val context = LootContext.Builder(mob.location)
+                    .lootedEntity(mob)
+                    .killer(mob.killer)
+                    .build()
+
+                val random = Random()
+                val rolled = mutableListOf<ItemStack>()
+
+                repeat(times) {
+                    rolled += table.populateLoot(random, context)
+                }
+
+                rolled
+            }
         }
-
-        val table = (mob as? Lootable)?.lootTable ?: return null
-
-        val context = LootContext.Builder(mob.location)
-            .lootedEntity(mob)
-            .killer(mob.killer)
-            .build()
-
-        val random = Random()
-        val rolled = mutableListOf<ItemStack>()
-
-        repeat(times) {
-            rolled += table.populateLoot(random, context)
-        }
-
-        return rolled
     }
 
-    /**
-     * Drops and XP for the dead mob are left alone, and what's left of the stack comes
-     * back as a fresh mob at full health.
-     */
     private fun respawnRemainder(mob: Mob, remaining: Int) {
         val location = mob.location
         val ecoMob = mobs.getMob(mob)
         val type = mob.type
 
-        // Read off the dying mob, as it is gone by the time the replacement is spawned.
-        // Without this the rest of a no-ai stack comes back with its AI, and the rest of
-        // a spawner's stack comes back looking like it was never from a spawner.
         val wasAware = mob.isAware
-        val wasAdult = (mob as? Ageable)?.isAdult ?: true
+        val wasAdult = (mob as? Ageable)?.isAdult != false
         val fromSpawner = mob.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
 
         val splitEvent = EcoMobStackSplitEvent(mob, location, remaining)

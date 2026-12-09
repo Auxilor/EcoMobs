@@ -4,7 +4,7 @@ import org.bukkit.entity.Mob
 import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.core.platform.namespacedKeyOf
 
-private val mobKey = namespacedKeyOf("ecomobs", "mob")
+private val mobKey = namespacedKeyOf(namespace = "ecomobs", key = "mob")
 
 /**
  * The ID of the EcoMob this mob is, without looking it up.

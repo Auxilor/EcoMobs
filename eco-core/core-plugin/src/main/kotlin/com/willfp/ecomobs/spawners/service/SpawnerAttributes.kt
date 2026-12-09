@@ -5,6 +5,19 @@ import org.bukkit.entity.EntityType
 
 val PICKUP_VALUES = listOf("allow", "silk_touch", "deny")
 
+private val INT_ATTRIBUTES: Map<String, (SpawnerData, Int) -> Unit> = mapOf(
+    "radius" to { data, value -> data.spawnRange = value },
+    "player-radius" to { data, value -> data.playerRange = value },
+    "count" to { data, value -> data.spawnCount = value },
+    "max-nearby" to { data, value -> data.maxNearby = value },
+    "stack-size" to { data, value -> data.stackSize = value }
+)
+
+private val BOOLEAN_ATTRIBUTES: Map<String, (SpawnerData, Boolean) -> Unit> = mapOf(
+    "explosion-proof" to { data, value -> data.explosionProof = value },
+    "no-ai" to { data, value -> data.noAI = value }
+)
+
 /** The attributes a spawner exposes to commands. */
 val SPAWNER_ATTRIBUTES = setOf(
     "mob",
@@ -48,63 +61,62 @@ class SpawnerAttributes(
         mobs.getMob(mobId) != null || entityTypeOrNull(mobId) != null
 
     fun apply(data: SpawnerData, attribute: String, args: List<String>): Boolean {
-        when (attribute) {
+        val first = args.getOrNull(0)
+
+        return when (attribute) {
             "mob" -> {
-                val mobId = args.getOrNull(0) ?: return false
-                if (!isValidMob(mobId)) return false
-                data.mob = mobId
+                setIfValid(first?.takeIf { isValidMob(it) }) { data.mob = it }
             }
+
             "delay" -> {
-                val min = args.getOrNull(0)?.toIntOrNull()
+                val min = first?.toIntOrNull()
                 val max = args.getOrNull(1)?.toIntOrNull()
-                if (min == null || max == null || min < 0 || min > max) return false
-                data.delayMin = min
-                data.delayMax = max
+                val delay = if (min != null && max != null && min in 0..max) min to max else null
+
+                setIfValid(delay) { (delayMin, delayMax) ->
+                    data.delayMin = delayMin
+                    data.delayMax = delayMax
+                }
             }
-            "radius" -> {
-                val value = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 1 } ?: return false
-                data.spawnRange = value
+
+            in INT_ATTRIBUTES -> {
+                setIfValid(positiveInt(first)) { INT_ATTRIBUTES.getValue(attribute)(data, it) }
             }
-            "player-radius" -> {
-                val value = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 1 } ?: return false
-                data.playerRange = value
-            }
-            "count" -> {
-                val value = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 1 } ?: return false
-                data.spawnCount = value
-            }
-            "max-nearby" -> {
-                val value = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 1 } ?: return false
-                data.maxNearby = value
-            }
+
             "pickup" -> {
-                val raw = args.getOrNull(0)?.lowercase() ?: return false
-                val value = if (raw == "silk-touch") "silk_touch" else raw
-                if (value !in PICKUP_VALUES) return false
-                data.pickup = value
+                val value = first?.lowercase().orEmpty().replace(oldValue = "silk-touch", newValue = "silk_touch")
+                setIfValid(value.takeIf { it in PICKUP_VALUES }) { data.pickup = it }
             }
+
             "particle" -> {
-                val value = args.getOrNull(0)?.lowercase() ?: return false
-                if (value != "none" && animations[value] == null) return false
-                data.particleAnim = if (value == "none") null else value
+                val value = first?.run { lowercase().takeIf { it == "none" || animations[it] != null } }
+                setIfValid(value) { data.particleAnim = if (it == "none") null else it }
             }
-            "explosion-proof" -> {
-                val value = args.getOrNull(0)?.lowercase() ?: return false
-                if (value != "true" && value != "false") return false
-                data.explosionProof = value == "true"
+
+            in BOOLEAN_ATTRIBUTES -> {
+                setIfValid(strictBoolean(first)) { BOOLEAN_ATTRIBUTES.getValue(attribute)(data, it) }
             }
-            "no-ai" -> {
-                val value = args.getOrNull(0)?.lowercase() ?: return false
-                if (value != "true" && value != "false") return false
-                data.noAI = value == "true"
+
+            else -> {
+                false
             }
-            "stack-size" -> {
-                val value = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 1 } ?: return false
-                data.stackSize = value
-            }
-            else -> return false
         }
-        return true
+    }
+
+    private fun positiveInt(raw: String?): Int? = raw?.toIntOrNull()?.takeIf { it >= 1 }
+
+    private fun strictBoolean(raw: String?): Boolean? = when (raw?.lowercase()) {
+        "true" -> true
+        "false" -> false
+        else -> null
+    }
+
+    private inline fun <T : Any> setIfValid(value: T?, set: (T) -> Unit): Boolean {
+        if (value != null) {
+            set(value)
+        }
+
+        return value != null
     }
 
     fun tabComplete(attribute: String, valueIndex: Int): List<String> = when (attribute) {

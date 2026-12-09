@@ -13,6 +13,5 @@ interface TickHandler {
      * Called when the mob is removed, or when its chunk unloads.
      */
     fun onRemove(mob: LivingMob, tick: Int) {
-        // Override when needed
     }
 }

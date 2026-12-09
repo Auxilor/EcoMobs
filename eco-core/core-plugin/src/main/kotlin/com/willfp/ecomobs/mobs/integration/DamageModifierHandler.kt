@@ -14,6 +14,10 @@ class DamageModifierHandler(
     private val mobs: MobService,
     private val events: EventDispatcher
 ) : Listener {
+    /**
+     * Called here rather than from its own listener so it lands after the mob's own
+     * modifiers and before DamageStageHandler, which runs at HIGH.
+     */
     @EventHandler
     fun handle(event: EntityDamageEvent) {
         val bukkitMob = event.entity as? Mob ?: return
@@ -23,17 +27,16 @@ class DamageModifierHandler(
 
         event.damage *= multiplier
 
-        // Called here rather than from its own listener so it lands after the mob's own
-        // modifiers and before DamageStageHandler, which runs at HIGH.
-        val living = ecoMob.getLivingMob(bukkitMob) ?: return
+        val living = ecoMob.getLivingMob(bukkitMob)
 
-        val damageEvent = EcoMobDamageEvent(living, event.attributedPlayer(), event.cause, event.damage)
+        if (living != null) {
+            val damageEvent = EcoMobDamageEvent(living, event.attributedPlayer(), event.cause, event.damage)
 
-        if (!events.dispatch(damageEvent)) {
-            event.isCancelled = true
-            return
+            if (events.dispatch(damageEvent)) {
+                event.damage = damageEvent.damage
+            } else {
+                event.isCancelled = true
+            }
         }
-
-        event.damage = damageEvent.damage
     }
 }

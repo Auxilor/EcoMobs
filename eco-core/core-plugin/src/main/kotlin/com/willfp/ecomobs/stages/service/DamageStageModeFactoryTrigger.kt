@@ -15,12 +15,11 @@ import wiki.ecohub.rules.counter.Counters
 /**
  * A pool of counts fed by libreforge counters rather than by damage. Anything that can
  * be counted can end the stage: ores mined, mobs killed, levels gained.
+ *
+ * `DEFAULT_RADIUS`: How far the stage reaches from the player who earned a count, in blocks, when the
+ * stage doesn't set a radius of its own.
  */
 object DamageStageModeFactoryTrigger : DamageStageModeFactory("trigger") {
-    /**
-     * How far the stage reaches from the player who earned a count, in blocks, when the
-     * stage doesn't set a radius of its own.
-     */
     private const val DEFAULT_RADIUS = 32.0
 
     override val placeholderName = "count"
@@ -88,60 +87,59 @@ object DamageStageModeFactoryTrigger : DamageStageModeFactory("trigger") {
      * Counters are bound once for the whole mob type, so a count arrives knowing only
      * the player who earned it. This routes it from there to whichever mobs of that type
      * are both near the player and actually in the stage it belongs to.
+     *
+     * In `drain`: Identity, not equality: two stages configured the same way are still
+     * separate stages, and only the one this accumulator belongs to advances.
+     *
+     * In `drain`: Credited before the stage is drained, so the count that ends it still
+     * places the player who earned it. Counts are credited raw, the same way a
+     * hits stage credits one per hit: a stage is ranked in whatever it counts.
+     *
+     * In `drain`: Killed through a damage event so the player is credited as the killer, and
+     * so DamageStageHandler turns it into exactly the remaining health.
+     * Invulnerability is cleared first, since the mob was very likely being hit
+     * as the count landed. TickHandlerDamageStages catches a cancelled event.
      */
     private class StageCountAccumulator(
         private val mob: EcoMob,
         private val stage: DamageStage,
         private val radius: Double
     ) : Accumulator {
+        /**
+         * Nearby lookups belong to the player's own region.
+         *
+         * Draining the stage and running its effects belong to the mob's
+         * region, which is the region its ticker runs on too.
+         */
         override fun accept(player: Player, count: Double) {
             if (count <= 0.0) {
                 return
             }
 
-            // Nearby lookups belong to the player's own region.
             player.runOwned(mob.runtime.plugin) {
                 for (entity in player.getNearbyEntities(radius, radius, radius)) {
-                    val bukkitMob = entity as? Mob ?: continue
+                    val bukkitMob = entity as? Mob
 
-                    if (bukkitMob.ecoMobId != mob.id) {
-                        continue
-                    }
-
-                    // Draining the stage and running its effects belong to the mob's
-                    // region, which is the region its ticker runs on too.
-                    bukkitMob.runOwned(mob.runtime.plugin) {
-                        drain(bukkitMob, player, count)
+                    if (bukkitMob != null && bukkitMob.ecoMobId == mob.id) {
+                        bukkitMob.runOwned(mob.runtime.plugin) {
+                            drain(bukkitMob, player, count)
+                        }
                     }
                 }
             }
         }
 
         private fun drain(bukkitMob: Mob, player: Player, count: Double) {
-            val living = mob.getLivingMob(bukkitMob) ?: return
-            val tracker = living.stageTracker ?: return
+            val tracker = mob.getLivingMob(bukkitMob)?.stageTracker
 
-            // Identity, not equality: two stages configured the same way are still
-            // separate stages, and only the one this accumulator belongs to advances.
-            if (tracker.isFinished || tracker.stage !== stage) {
-                return
+            if (tracker != null && !tracker.isFinished && tracker.stage === stage) {
+                mob.runtime.topDamagers.credit(bukkitMob, player, count)
+
+                if (tracker.consume(count, player)) {
+                    bukkitMob.noDamageTicks = 0
+                    bukkitMob.damage(1.0, player)
+                }
             }
-
-            // Credited before the stage is drained, so the count that ends it still
-            // places the player who earned it. Counts are credited raw, the same way a
-            // hits stage credits one per hit: a stage is ranked in whatever it counts.
-            mob.runtime.topDamagers.credit(bukkitMob, player, count)
-
-            if (!tracker.consume(count, player)) {
-                return
-            }
-
-            // Killed through a damage event so the player is credited as the killer, and
-            // so DamageStageHandler turns it into exactly the remaining health.
-            // Invulnerability is cleared first, since the mob was very likely being hit
-            // as the count landed. TickHandlerDamageStages catches a cancelled event.
-            bukkitMob.noDamageTicks = 0
-            bukkitMob.damage(1.0, player)
         }
     }
 }

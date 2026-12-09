@@ -15,9 +15,7 @@ class ConfiguredGoal<T : Goal<*>>(
     /**
      * Custom goals keep state for the mob they run on, so each mob gets its own.
      */
-    fun createForMob(): T {
-        return if (goal is CustomGoal<*>) createGoal() ?: goal else goal
-    }
+    fun createForMob(): T = if (goal is CustomGoal<*>) createGoal() ?: goal else goal
 }
 
 /**

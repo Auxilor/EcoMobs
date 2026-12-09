@@ -108,11 +108,6 @@
     },
     {
       "code": "U002",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/spawners/service/PlacedSpawners.kt",
-      "message": "Unused function `inChunk`"
-    },
-    {
-      "code": "U002",
       "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/spawners/service/SpawnerService.kt",
       "message": "Unused function `getSettings`"
     },

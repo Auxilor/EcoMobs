@@ -6,7 +6,7 @@ import wiki.ecohub.core.platform.namespacedKeyOf
 import wiki.ecohub.game.item.FastItemStack
 import wiki.ecohub.game.item.fast
 
-private val spawnEggKey = namespacedKeyOf("ecomobs", "spawn_egg")
+private val spawnEggKey = namespacedKeyOf(namespace = "ecomobs", key = "spawn_egg")
 
 /** The ID of the mob this item is the spawn egg of, or null if it is not one. */
 val ItemStack.ecoMobEggId: String?

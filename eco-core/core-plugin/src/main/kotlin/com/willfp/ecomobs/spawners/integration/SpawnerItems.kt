@@ -34,10 +34,12 @@ class SpawnerItems(
         customItem(mobId).register()
     }
 
+    /**
+     * Not a spawner lookup at all, or a mob that doesn't exist.
+     */
     override fun provideForKey(key: String): TestableItem {
         val mobId = key.removeSuffix(SPAWNER_SUFFIX)
 
-        // Not a spawner lookup at all, or a mob that doesn't exist.
         if (mobId == key || !attributes.isValidMob(mobId)) {
             return EmptyTestableItem()
         }

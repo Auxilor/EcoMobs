@@ -41,7 +41,7 @@ class SpawnTotemHandler(
 
         for (totemBlocks in totemPositions) {
             val (top, middle, bottom) = totemBlocks
-            val totem = SpawnTotem(top.type, middle.type, bottom.type)
+            val totem = SpawnTotem(top = top.type, middle = middle.type, bottom = bottom.type)
 
             if (mobs.getMobs().any { it.spawnFromTotem(totem, location, player) }) {
                 plugin.scheduler.at(block.location).run {

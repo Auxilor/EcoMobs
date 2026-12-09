@@ -23,9 +23,9 @@ object SpawnTotemLoader {
         return SpawnTotemOptions(
             conditions,
             SpawnTotem(
-                Items.lookup(config.getString("spawn.totem.top")).getItem().type,
-                Items.lookup(config.getString("spawn.totem.middle")).getItem().type,
-                Items.lookup(config.getString("spawn.totem.bottom")).getItem().type
+                top = Items.lookup(config.getString("spawn.totem.top")).getItem().type,
+                middle = Items.lookup(config.getString("spawn.totem.middle")).getItem().type,
+                bottom = Items.lookup(config.getString("spawn.totem.bottom")).getItem().type
             )
         )
     }

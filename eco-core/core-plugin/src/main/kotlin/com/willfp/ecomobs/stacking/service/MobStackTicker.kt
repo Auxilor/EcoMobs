@@ -17,6 +17,17 @@ private const val SWEEP_RADIUS = 48.0
 
 /**
  * Paints stack nameplates, and sweeps for mobs that drifted together after spawning.
+ *
+ * In `tick`: Refilled from the global region, spent from whichever region does the merging.
+ *
+ * In `tick`: The work touches entities, so it runs on the player's own region rather
+ * than on the global one.
+ *
+ * In `renderNameplates`: An always-visible name renders through blocks, so it is only shown to a
+ * player who can actually see the mob, and hidden again once they can't.
+ *
+ * In `sweepAround`: Stopping here rather than letting every mob ask and be turned down, as
+ * the sweep runs over everything around the player.
  */
 class MobStackTicker(
     private val plugin: EcoPlugin,
@@ -45,7 +56,6 @@ class MobStackTicker(
     }
 
     private fun tick() {
-        // Refilled from the global region, spent from whichever region does the merging.
         budget.refill()
 
         val nameplates = tick % NAMEPLATE_RATE == 0
@@ -58,8 +68,6 @@ class MobStackTicker(
         }
 
         for (player in Bukkit.getOnlinePlayers()) {
-            // The work touches entities, so it runs on the player's own region rather
-            // than on the global one.
             player.runOwned(plugin) {
                 if (nameplates) {
                     renderNameplates(player)
@@ -78,8 +86,6 @@ class MobStackTicker(
                 continue
             }
 
-            // An always-visible name renders through blocks, so it is only shown to a
-            // player who can actually see the mob, and hidden again once they can't.
             val visible = player.hasLineOfSight(mob)
 
             mob.setClientsideDisplayName(player, nameplateFor(mob, player).toComponent(), visible)
@@ -88,8 +94,6 @@ class MobStackTicker(
 
     private fun sweepAround(player: Player) {
         for (mob in nearbyMobs(player, SWEEP_RADIUS)) {
-            // Stopping here rather than letting every mob ask and be turned down, as
-            // the sweep runs over everything around the player.
             if (!budget.hasRemaining()) {
                 return
             }
@@ -105,8 +109,8 @@ class MobStackTicker(
     // Rendered per player, so the nameplate can carry their placeholders too.
     private fun nameplateFor(mob: Mob, player: Player): String =
         settings.nameplate
-            .replace("%size%", mob.stack.size.toString())
-            .replace("%name%", displayNameOf(mob))
+            .replace(oldValue = "%size%", newValue = mob.stack.size.toString())
+            .replace(oldValue = "%name%", newValue = displayNameOf(mob))
             .formatEco(player, true)
 
     private fun displayNameOf(mob: Mob): String {

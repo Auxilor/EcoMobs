@@ -22,23 +22,36 @@ private val reductionModifiers = listOf(
     DamageModifier.BLOCKING
 )
 
-/** Turns damage on a staged mob into progress through its stages. */
+/**
+ * Turns damage on a staged mob into progress through its stages.
+ *
+ * In `drain`: Zero the reductions so exactly the remaining health lands. Never use overkill
+ * damage here - other plugins read this value.
+ *
+ * In `drain`: Not cancelled: the hurt animation, knockback, and vanilla invulnerability
+ * ticks all still apply on a zero-damage event.
+ */
 class DamageStageHandler(
     private val mobs: MobService,
     private val topDamagers: TopDamagerService
 ) : Listener {
     // HIGH, so that finalDamage already includes the plugin's own damage modifiers,
     // vanilla armour, and other plugins' edits.
+    /**
+     * A finished tracker takes the killing blow whatever its last stage's mode says,
+     * so the mode is only asked while there is still a stage left to drain.
+     *
+     * Not cancelled: the hurt animation, knockback, and vanilla
+     * invulnerability ticks all still apply on a zero-damage event.
+     */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     fun handle(event: EntityDamageEvent) {
         val bukkitMob = event.entity as? Mob ?: return
-        val living = mobs.getLivingMob(bukkitMob) ?: return
-        val tracker = living.stageTracker ?: return
+        val living = mobs.getLivingMob(bukkitMob)
+        val tracker = living?.stageTracker ?: return
 
         val player = event.attributedPlayer()
 
-        // A finished tracker takes the killing blow whatever its last stage's mode says,
-        // so the mode is only asked while there is still a stage left to drain.
         val response = if (tracker.isFinished) {
             DamageResponse.Drain(event.finalDamage)
         } else {
@@ -48,14 +61,10 @@ class DamageStageHandler(
         when (response) {
             is DamageResponse.Block -> {
                 event.isCancelled = true
-                return
             }
 
             is DamageResponse.Ignore -> {
-                // Not cancelled: the hurt animation, knockback, and vanilla
-                // invulnerability ticks all still apply on a zero-damage event.
                 event.damage = 0.0
-                return
             }
 
             is DamageResponse.Drain -> {
@@ -78,8 +87,6 @@ class DamageStageHandler(
         }
 
         if (tracker.consume(cost, player)) {
-            // Zero the reductions so exactly the remaining health lands. Never use overkill
-            // damage here - other plugins read this value.
             @Suppress("DEPRECATION")
             for (reduction in reductionModifiers) {
                 if (event.isApplicable(reduction)) {
@@ -89,8 +96,6 @@ class DamageStageHandler(
 
             event.damage = bukkitMob.health
         } else {
-            // Not cancelled: the hurt animation, knockback, and vanilla invulnerability
-            // ticks all still apply on a zero-damage event.
             event.damage = 0.0
         }
     }

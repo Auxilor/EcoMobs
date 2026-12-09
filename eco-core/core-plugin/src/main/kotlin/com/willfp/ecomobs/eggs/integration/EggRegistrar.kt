@@ -22,16 +22,18 @@ class EggRegistrar(
                 item
             ).register()
 
-            val recipe = egg.recipe ?: continue
+            val recipe = egg.recipe
 
-            Recipes.createAndRegisterRecipe(
-                plugin,
-                "${mob.id}_spawn_egg",
-                item,
-                recipe.shape,
-                recipe.permission,
-                recipe.isShapeless
-            )
+            if (recipe != null) {
+                Recipes.createAndRegisterRecipe(
+                    plugin,
+                    "${mob.id}_spawn_egg",
+                    item,
+                    recipe.shape,
+                    recipe.permission,
+                    recipe.isShapeless
+                )
+            }
         }
     }
 }

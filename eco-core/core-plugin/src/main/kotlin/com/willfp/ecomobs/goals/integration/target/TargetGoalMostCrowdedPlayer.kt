@@ -5,6 +5,8 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.serial.KeyedDeserializer
 import wiki.ecohub.core.platform.namespacedKeyOf
 
+private const val DEFAULT_CROWD_RADIUS = 5.0
+
 class TargetGoalMostCrowdedPlayer(
     range: Double,
     interval: Int,
@@ -21,13 +23,13 @@ class TargetGoalMostCrowdedPlayer(
     }
 
     object Deserializer : KeyedDeserializer<TargetGoalMostCrowdedPlayer> {
-        override fun getKey() = namespacedKeyOf("ecomobs", "most_crowded_player")
+        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "most_crowded_player")
 
         override fun deserialize(config: Config): TargetGoalMostCrowdedPlayer {
             return TargetGoalMostCrowdedPlayer(
-                (config.getDoubleOrNull("range") ?: 40.0).coerceAtLeast(1.0),
-                (config.getIntOrNull("interval") ?: 10).coerceAtLeast(1),
-                (config.getDoubleOrNull("radius") ?: 5.0).coerceAtLeast(1.0)
+                (config.getDoubleOrNull("range") ?: DEFAULT_TARGET_RANGE).coerceAtLeast(1.0),
+                (config.getIntOrNull("interval") ?: DEFAULT_TARGET_INTERVAL).coerceAtLeast(1),
+                (config.getDoubleOrNull("radius") ?: DEFAULT_CROWD_RADIUS).coerceAtLeast(1.0)
             )
         }
     }

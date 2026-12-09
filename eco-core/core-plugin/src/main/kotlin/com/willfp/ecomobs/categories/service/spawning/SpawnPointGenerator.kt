@@ -8,12 +8,19 @@ import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.World
+import org.bukkit.block.Block
 import org.bukkit.block.data.Waterlogged
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import wiki.ecohub.data.cache.EcoCache
 
-/** Finds places around players where mobs can spawn naturally. */
+private const val BLOCK_CENTRE = 0.5
+
+/**
+ * Finds places around players where mobs can spawn naturally.
+ *
+ * In `generateInBox`: Handle land with a massive boolean expression
+ */
 class SpawnPointGenerator(
     private val settings: () -> CustomSpawningSettings
 ) {
@@ -39,9 +46,8 @@ class SpawnPointGenerator(
             return points
         }
 
-        for (i in 1..current.maxPoints) {
-            val point = generateAroundLocation(location) ?: continue
-            points.add(point)
+        repeat(current.maxPoints) {
+            generateAroundLocation(location)?.let { point -> points.add(point) }
         }
 
         return points
@@ -52,18 +58,18 @@ class SpawnPointGenerator(
         val world = location.world ?: return null
 
         val bottomCorner = Int3(
-            location.x.toInt() - radius,
-            location.y.toInt() - radius,
-            location.z.toInt() - radius
+            x = location.x.toInt() - radius,
+            y = location.y.toInt() - radius,
+            z = location.z.toInt() - radius
         )
 
         val topCorner = Int3(
-            location.x.toInt() + radius,
-            location.y.toInt() + radius,
-            location.z.toInt() + radius
+            x = location.x.toInt() + radius,
+            y = location.y.toInt() + radius,
+            z = location.z.toInt() + radius
         )
 
-        return generateInBox(world, bottomCorner, topCorner)
+        return generateInBox(world = world, corner1 = bottomCorner, corner2 = topCorner)
     }
 
     private fun generateInBox(world: World, corner1: Int3, corner2: Int3): SpawnPoint? {
@@ -72,35 +78,32 @@ class SpawnPointGenerator(
 
         val maxAttempts = settings().maxAttempts
 
-        while (attempts < maxAttempts) {
+        var point: SpawnPoint? = null
+
+        while (point == null && attempts < maxAttempts) {
             attempts++
-            val (x, y, z) = iterator.next()
-
-            val block = world.getBlockAt(x, y, z)
-            val blockAbove = world.getBlockAt(x, y + 1, z)
-            val blockBelow = world.getBlockAt(x, y - 1, z)
-
-            if (blockAbove.type.isSolid) {
-                continue
-            }
-
-            // Handle land with a massive boolean expression
-            if (
-                block.isPassable &&
-                !block.isLiquid && block.blockData !is Waterlogged &&
-                blockAbove.isPassable &&
-                !blockAbove.isLiquid && blockAbove.blockData !is Waterlogged &&
-                blockBelow.type.isSolid
-            ) {
-                return SpawnPoint(block.location.add(0.5, 0.5, 0.5), SpawnPointType.LAND)
-            }
-
-            // Handle water
-            if (block.type == Material.WATER && blockAbove.type == Material.WATER) {
-                return SpawnPoint(block.location.add(0.5, 0.5, 0.5), SpawnPointType.WATER)
-            }
+            point = spawnPointAt(world, iterator.next())
         }
 
-        return null
+        return point
     }
+
+    private fun spawnPointAt(world: World, position: Int3): SpawnPoint? {
+        val (x, y, z) = position
+        val block = world.getBlockAt(x, y, z)
+        val blockAbove = world.getBlockAt(x, y + 1, z)
+        val blockBelow = world.getBlockAt(x, y - 1, z)
+
+        val type = when {
+            blockAbove.type.isSolid -> null
+            isOpen(block) && isOpen(blockAbove) && blockBelow.type.isSolid -> SpawnPointType.LAND
+            block.type == Material.WATER && blockAbove.type == Material.WATER -> SpawnPointType.WATER
+            else -> null
+        }
+
+        return type?.let { SpawnPoint(block.location.add(BLOCK_CENTRE, BLOCK_CENTRE, BLOCK_CENTRE), it) }
+    }
+
+    private fun isOpen(block: Block): Boolean =
+        block.isPassable && !block.isLiquid && block.blockData !is Waterlogged
 }

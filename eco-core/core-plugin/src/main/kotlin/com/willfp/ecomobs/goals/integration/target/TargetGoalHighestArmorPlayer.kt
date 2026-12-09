@@ -9,17 +9,15 @@ class TargetGoalHighestArmorPlayer(
     range: Double,
     interval: Int
 ) : TargetGoalPlayer(range, interval) {
-    override fun select(players: List<Player>): Player? {
-        return players.maxByOrNull { it.armor }
-    }
+    override fun select(players: List<Player>): Player? = players.maxByOrNull { it.armor }
 
     object Deserializer : KeyedDeserializer<TargetGoalHighestArmorPlayer> {
-        override fun getKey() = namespacedKeyOf("ecomobs", "highest_armor_player")
+        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "highest_armor_player")
 
         override fun deserialize(config: Config): TargetGoalHighestArmorPlayer {
             return TargetGoalHighestArmorPlayer(
-                (config.getDoubleOrNull("range") ?: 40.0).coerceAtLeast(1.0),
-                (config.getIntOrNull("interval") ?: 10).coerceAtLeast(1)
+                (config.getDoubleOrNull("range") ?: DEFAULT_TARGET_RANGE).coerceAtLeast(1.0),
+                (config.getIntOrNull("interval") ?: DEFAULT_TARGET_INTERVAL).coerceAtLeast(1)
             )
         }
     }

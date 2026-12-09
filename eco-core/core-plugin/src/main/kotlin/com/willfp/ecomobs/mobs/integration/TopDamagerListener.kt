@@ -15,21 +15,21 @@ class TopDamagerListener(
     private val mobs: MobService,
     private val topDamagers: TopDamagerService
 ) : Listener {
+    /**
+     * Only our own mobs are credited: nothing reads the damage of anything else, and
+     * crediting every mob on the server would grow the map without bound.
+     *
+     * Staged mobs zero their damage before this runs, so DamageStageHandler credits them.
+     */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun handle(event: EntityDamageByEntityEvent) {
         val player = PlayerUtils.tryAsPlayer(event.damager) ?: return
-        val victim = event.entity as? Mob ?: return
+        val victim = event.entity as? Mob
+        val ecoMob = victim?.let { mobs.getMob(it) }
 
-        // Only our own mobs are credited: nothing reads the damage of anything else, and
-        // crediting every mob on the server would grow the map without bound.
-        val ecoMob = mobs.getMob(victim) ?: return
-
-        // Staged mobs zero their damage before this runs, so DamageStageHandler credits them.
-        if (ecoMob.usesDamageStages) {
-            return
+        if (victim != null && ecoMob != null && !ecoMob.usesDamageStages) {
+            topDamagers.credit(victim, player, event.damage)
         }
-
-        topDamagers.credit(victim, player, event.damage)
     }
 
     /**

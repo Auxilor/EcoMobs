@@ -29,7 +29,7 @@ data class MobDrops(
         val rolled = mutableListOf<ItemStack>()
 
         for (drop in drops) {
-            if (randDouble(0.0, 100.0) > drop.chance) {
+            if (randDouble(min = 0.0, max = 100.0) > drop.chance) {
                 continue
             }
 
@@ -57,14 +57,12 @@ data class MobDrops(
             return
         }
 
-        val world = location.world ?: throw IllegalStateException("Location has no world")
+        val world = checkNotNull(location.world) { "Location has no world" }
 
         for (item in items) {
             world.dropItemNaturally(location, item)
         }
 
-        world.spawn(location, ExperienceOrb::class.java).apply {
-            experience = xp
-        }
+        world.spawn(location, ExperienceOrb::class.java).experience = xp
     }
 }

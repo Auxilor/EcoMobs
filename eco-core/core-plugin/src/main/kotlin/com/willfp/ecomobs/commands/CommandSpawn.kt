@@ -8,6 +8,10 @@ import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 
+private const val LAST_COORD_ARG_COUNT = 4
+private const val WORLD_ARG_COUNT = 5
+private const val QUANTITY_ARG_COUNT = 6
+
 private const val Z_INDEX = 3
 
 private const val WORLD_INDEX = 4
@@ -51,9 +55,9 @@ internal fun CommandBuilder<CommandSender>.spawnCommand(services: CommandService
     completes {
         when (args.size) {
             1 -> services.mobs.getMobs().map { it.id }
-            2, 3, 4 -> relativeCompletions
-            5 -> Bukkit.getWorlds().map { it.name }
-            6 -> quantityCompletions
+            in 2..LAST_COORD_ARG_COUNT -> relativeCompletions
+            WORLD_ARG_COUNT -> Bukkit.getWorlds().map { it.name }
+            QUANTITY_ARG_COUNT -> quantityCompletions
             else -> emptyList()
         }
     }
@@ -72,4 +76,4 @@ private fun CommandContext<*>.coordinate(index: Int): Double =
     args[index].toDoubleOrNull() ?: fail("invalid-location")
 
 private fun offset(base: Double, text: String): Double =
-    base + (text.replace("~", "").toDoubleOrNull() ?: 0.0)
+    base + (text.replace(oldValue = "~", newValue = "").toDoubleOrNull() ?: 0.0)

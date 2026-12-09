@@ -33,24 +33,18 @@ class EcoMobSpawnerUnstackEvent(
 ) : PlayerEvent(player), SpawnerEvent, Cancellable {
     private var isCancelled: Boolean = false
 
-    override fun isCancelled(): Boolean {
-        return isCancelled
-    }
+    override fun isCancelled(): Boolean = isCancelled
 
     override fun setCancelled(cancelled: Boolean) {
         isCancelled = cancelled
     }
 
-    override fun getHandlers(): HandlerList {
-        return HANDLERS
-    }
+    override fun getHandlers(): HandlerList = HANDLERS
 
     companion object {
         private val HANDLERS = HandlerList()
 
         @JvmStatic
-        fun getHandlerList(): HandlerList {
-            return HANDLERS
-        }
+        fun getHandlerList(): HandlerList = HANDLERS
     }
 }

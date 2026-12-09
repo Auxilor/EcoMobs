@@ -36,23 +36,9 @@ class MergeBudget(
 
     /**
      * Takes one merge from the budget, or returns false when this tick has had its lot.
+     *
+     * Zero is no limit at all, for anyone who would rather have the old behaviour.
      */
-    fun take(): Boolean {
-        // Zero is no limit at all, for anyone who would rather have the old behaviour.
-        if (settings.maxMergesPerTick <= 0) {
-            return true
-        }
-
-        while (true) {
-            val current = remaining.get()
-
-            if (current <= 0) {
-                return false
-            }
-
-            if (remaining.compareAndSet(current, current - 1)) {
-                return true
-            }
-        }
-    }
+    fun take(): Boolean =
+        settings.maxMergesPerTick <= 0 || remaining.getAndUpdate { if (it > 0) it - 1 else it } > 0
 }

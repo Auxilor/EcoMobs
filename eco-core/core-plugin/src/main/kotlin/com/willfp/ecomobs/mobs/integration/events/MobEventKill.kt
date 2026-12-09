@@ -14,31 +14,34 @@ class MobEventKill(
     private val mobs: MobService,
     private val events: EventDispatcher
 ) : MobEvent("kill") {
+    /**
+     * Tracking isn't removed here because it's removed in MobEventDeath, which is called after this one.
+     * Otherwise, player kills wouldn't fire the death event.
+     */
     @EventHandler
     fun handle(event: EntityDeathByEntityEvent) {
         val player = PlayerUtils.tryAsPlayer(event.killer) ?: return
-        val bukkitMob = event.victim as? Mob ?: return
-        val living = mobs.getLivingMob(bukkitMob) ?: return
+        val bukkitMob = event.victim as? Mob
+        val living = bukkitMob?.let { mobs.getLivingMob(it) }
 
-        val data = TriggerData(
-            player = player,
-            victim = bukkitMob,
-            location = bukkitMob.location,
-            event = event
-        )
+        if (bukkitMob != null && living != null) {
+            val data = TriggerData(
+                player = player,
+                victim = bukkitMob,
+                location = bukkitMob.location,
+                event = event
+            )
 
-        // Clear vanilla drops
-        event.deathEvent.drops.clear()
+            event.deathEvent.drops.clear()
 
-        events.dispatch(EcoMobKillEvent(living, player))
+            events.dispatch(EcoMobKillEvent(living, player))
 
-        living.handleEvent(this, data.dispatch(player.toDispatcher()))
+            living.handleEvent(this, data.dispatch(player.toDispatcher()))
 
-        // Tracking isn't removed here because it's removed in MobEventDeath, which is called after this one.
-        // Otherwise, player kills wouldn't fire the death event.
-        living.kill(
-            player,
-            removeTracking = false
-        )
+            living.kill(
+                player,
+                removeTracking = false
+            )
+        }
     }
 }

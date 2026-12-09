@@ -9,16 +9,12 @@ class EcoMobSpawnEvent(
     override val mob: LivingMob,
     val reason: SpawnReason,
 ) : Event(), MobEvent {
-    override fun getHandlers(): HandlerList {
-        return HANDLERS
-    }
+    override fun getHandlers(): HandlerList = HANDLERS
 
     companion object {
         private val HANDLERS = HandlerList()
 
         @JvmStatic
-        fun getHandlerList(): HandlerList {
-            return HANDLERS
-        }
+        fun getHandlerList(): HandlerList = HANDLERS
     }
 }

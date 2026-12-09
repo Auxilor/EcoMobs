@@ -9,17 +9,15 @@ class TargetGoalLowestHealthPlayer(
     range: Double,
     interval: Int
 ) : TargetGoalPlayer(range, interval) {
-    override fun select(players: List<Player>): Player? {
-        return players.minByOrNull { it.health }
-    }
+    override fun select(players: List<Player>): Player? = players.minByOrNull { it.health }
 
     object Deserializer : KeyedDeserializer<TargetGoalLowestHealthPlayer> {
-        override fun getKey() = namespacedKeyOf("ecomobs", "lowest_health_player")
+        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "lowest_health_player")
 
         override fun deserialize(config: Config): TargetGoalLowestHealthPlayer {
             return TargetGoalLowestHealthPlayer(
-                (config.getDoubleOrNull("range") ?: 40.0).coerceAtLeast(1.0),
-                (config.getIntOrNull("interval") ?: 10).coerceAtLeast(1)
+                (config.getDoubleOrNull("range") ?: DEFAULT_TARGET_RANGE).coerceAtLeast(1.0),
+                (config.getIntOrNull("interval") ?: DEFAULT_TARGET_INTERVAL).coerceAtLeast(1)
             )
         }
     }

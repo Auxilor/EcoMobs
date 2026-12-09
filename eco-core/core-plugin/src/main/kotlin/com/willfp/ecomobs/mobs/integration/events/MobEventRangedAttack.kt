@@ -13,26 +13,26 @@ class MobEventRangedAttack(
     private val mobs: MobService,
     private val anyAttack: MobEventAnyAttack
 ) : MobEvent("ranged_attack") {
+    /**
+     * If the damager is a player, it's a melee attack
+     */
     @EventHandler
     fun handle(event: EntityDamageByEntityEvent) {
         val bukkitMob = event.entity as? Mob ?: return
         val living = mobs.getLivingMob(bukkitMob) ?: return
 
-        // If the damager is a player, it's a melee attack
-        if (event.damager is Player) {
-            return
+        val player = event.damager.takeIf { it !is Player }?.let { PlayerUtils.tryAsPlayer(it) }
+
+        if (player != null) {
+            val data = TriggerData(
+                player = player,
+                victim = bukkitMob,
+                location = bukkitMob.location,
+                event = event
+            )
+
+            living.handleEvent(this, data.dispatch(player.toDispatcher()))
+            living.handleEvent(anyAttack, data.dispatch(player.toDispatcher()))
         }
-
-        val player = PlayerUtils.tryAsPlayer(event.damager) ?: return
-
-        val data = TriggerData(
-            player = player,
-            victim = bukkitMob,
-            location = bukkitMob.location,
-            event = event
-        )
-
-        living.handleEvent(this, data.dispatch(player.toDispatcher()))
-        living.handleEvent(anyAttack, data.dispatch(player.toDispatcher()))
     }
 }

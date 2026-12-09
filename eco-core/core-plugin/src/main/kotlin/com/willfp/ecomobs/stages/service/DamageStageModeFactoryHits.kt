@@ -30,13 +30,15 @@ object DamageStageModeFactoryHits : DamageStageModeFactory("hits") {
         override val amount: Double,
         private val playerOnly: Boolean
     ) : DamageStageMode(DamageStageModeFactoryHits) {
+        /**
+         * Flat 1.0 regardless of finalDamage, so a hits stage with player-only: false
+         * burns down just as fast from repeated fire/lava ticks as from player hits.
+         */
         override fun respondTo(event: EntityDamageEvent, player: Player?): DamageResponse {
             if (playerOnly && player == null) {
                 return DamageResponse.Block
             }
 
-            // Flat 1.0 regardless of finalDamage, so a hits stage with player-only: false
-            // burns down just as fast from repeated fire/lava ticks as from player hits.
             return DamageResponse.Drain(1.0)
         }
     }

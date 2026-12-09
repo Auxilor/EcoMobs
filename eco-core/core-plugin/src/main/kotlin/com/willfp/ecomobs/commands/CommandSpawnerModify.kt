@@ -11,6 +11,8 @@ import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.game.item.fast
 
+private const val DELAY_MAX_ARG_COUNT = 3
+
 private const val TARGET_RANGE_BLOCKS = 5
 
 /**
@@ -40,7 +42,7 @@ internal fun CommandBuilder<CommandSender>.spawnerModifyCommand(services: Comman
         when (args.size) {
             1 -> SPAWNER_ATTRIBUTES.filter { sender.hasPermission("ecomobs.command.spawner.modify.$it") }
             2 -> services.spawners.attributes.tabComplete(args[0].lowercase(), 0)
-            3 -> delayCompletions(services, args[0])
+            DELAY_MAX_ARG_COUNT -> delayCompletions(services, args[0])
             else -> emptyList()
         }
     }
@@ -94,8 +96,9 @@ private fun CommandContext<Player>.modifyTarget(
     }
 
     state.applyVanillaSettings(services.spawners.vanillaDefaults)
-    state.spawner.mob?.let { mobId ->
-        services.spawners.spawning.resolveEntityType(mobId)?.let { state.spawnedType = it }
+    val spawnedType = state.spawner.mob?.let { services.spawners.spawning.resolveEntityType(it) }
+    if (spawnedType != null) {
+        state.spawnedType = spawnedType
     }
     state.update()
 

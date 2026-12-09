@@ -26,7 +26,6 @@ class MobEventDeath(
             event = event
         )
 
-        // Clear default drops
         event.drops.clear()
 
         events.dispatch(EcoMobDeathEvent(living))

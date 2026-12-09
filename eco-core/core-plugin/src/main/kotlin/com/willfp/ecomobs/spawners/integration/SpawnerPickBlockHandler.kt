@@ -27,27 +27,25 @@ import wiki.ecohub.ui.display.Display
  * Null when there is nothing for EcoMobs to do. [PickResult.cancelled] is true when a
  * plugin cancelled the pick, in which case the pick shouldn't happen at all.
  */
-private fun pickSpawner(player: Player, events: EventDispatcher): PickResult? {
-    if (player.gameMode != GameMode.CREATIVE) return null
-    val target = player.getTargetBlockExact(5) ?: return null
-    if (target.type != Material.SPAWNER) return null
-    val state = target.state as? CreatureSpawner ?: return null
+internal fun pickSpawner(player: Player, events: EventDispatcher): PickResult? {
+    val target = player.takeIf { it.gameMode == GameMode.CREATIVE }
+        ?.getTargetBlockExact(5)
+        ?.takeIf { it.type == Material.SPAWNER }
+    val state = target?.state as? CreatureSpawner ?: return null
 
     val item = state.toReplicaSpawnerItem()
 
     val pickEvent = EcoMobSpawnerPickBlockEvent(player, target.location, state.spawner.mob, item)
     events.dispatch(pickEvent)
 
-    if (pickEvent.isCancelled) {
-        return PickResult(item, cancelled = true)
+    if (!pickEvent.isCancelled) {
+        Display.display(item, player)
     }
 
-    Display.display(item, player)
-
-    return PickResult(item, cancelled = false)
+    return PickResult(item, cancelled = pickEvent.isCancelled)
 }
 
-private class PickResult(val item: ItemStack, val cancelled: Boolean)
+internal class PickResult(val item: ItemStack, val cancelled: Boolean)
 
 /**
  * Creative pick-block on Paper, which has an event for it.
@@ -86,23 +84,23 @@ class PaperSpawnerPickBlockHandler(
 class SpigotSpawnerPickBlockHandler(
     private val context: SpawnerContext
 ) : Listener {
+    /**
+     * Already carrying EcoMobs data, so it is an EcoMobs spawner item, not a pick.
+     */
     @EventHandler(ignoreCancelled = true)
     fun handle(event: InventoryCreativeEvent) {
         val player = event.whoClicked as? Player ?: return
         val cursor = event.cursor
-
-        if (cursor.type != Material.SPAWNER) return
-
-        // Already carrying EcoMobs data, so it is an EcoMobs spawner item, not a pick.
-        if (cursor.fast().spawner.isCustomSpawner) return
-
-        val result = pickSpawner(player, context.events) ?: return
-
-        if (result.cancelled) {
-            event.isCancelled = true
-            return
+        val result = if (cursor.type == Material.SPAWNER && !cursor.fast().spawner.isCustomSpawner) {
+            pickSpawner(player, context.events)
+        } else {
+            null
         }
 
-        event.setCursor(result.item)
+        if (result?.cancelled == true) {
+            event.isCancelled = true
+        } else if (result != null) {
+            event.setCursor(result.item)
+        }
     }
 }

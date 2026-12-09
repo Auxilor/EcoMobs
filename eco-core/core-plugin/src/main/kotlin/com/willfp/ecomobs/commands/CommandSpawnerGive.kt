@@ -12,6 +12,8 @@ import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.item.fast
 
+private const val AMOUNT_ARG_COUNT = 3
+
 private val spawnerAmountCompletions = listOf("1", "2", "3", "4", "5")
 
 /**
@@ -48,8 +50,8 @@ internal fun CommandBuilder<CommandSender>.spawnerGiveCommand(services: CommandS
         when (args.size) {
             1 -> playerNames()
             2 -> services.spawners.attributes.tabComplete("mob", 0)
-            3 -> spawnerAmountCompletions + permittedAttributes(sender)
-            else -> attributeCompletions(services, sender, args.drop(if (args[2].toIntOrNull() != null) 3 else 2))
+            AMOUNT_ARG_COUNT -> spawnerAmountCompletions + permittedAttributes(sender)
+            else -> attributeCompletions(services, sender, args.drop(attributeStart(args)))
         }
     }
 }
@@ -64,8 +66,8 @@ internal fun CommandContext<*>.rejectAttribute(
 ): Nothing = reject { recipient ->
     recipient.sendMessage(
         services.plugin.langYml.getMessage(key)
-            .replace("%attribute%", attribute)
-            .replace("%usage%", services.spawners.attributes.usage(attribute))
+            .replace(oldValue = "%attribute%", newValue = attribute)
+            .replace(oldValue = "%usage%", newValue = services.spawners.attributes.usage(attribute))
     )
 }
 
@@ -127,3 +129,5 @@ private fun attributeCompletions(services: CommandServices, sender: CommandSende
 
     return completions.orEmpty()
 }
+
+private fun attributeStart(args: List<String>): Int = if (args[2].toIntOrNull() != null) AMOUNT_ARG_COUNT else 2

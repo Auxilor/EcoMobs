@@ -38,41 +38,44 @@ class DamageStageTracker(
      * Resume from a previously saved position, without triggering any stage effects.
      */
     fun restore(index: Int, remaining: Double) {
-        this.index = index.coerceIn(0, stages.size)
-        this.remaining = if (isFinished) 0.0 else remaining.coerceIn(0.0, stage.amount)
+        this.index = index.coerceIn(minimumValue = 0, maximumValue = stages.size)
+        this.remaining = if (isFinished) 0.0 else remaining.coerceIn(minimumValue = 0.0, maximumValue = stage.amount)
     }
 
     fun start() {
         stages.first().startEffects?.let { triggerEffects(it, null) }
     }
 
+    /**
+     * Overflow is discarded so a stage never starts partly drained.
+     *
+     * Floored, so the overshoot from a large count can't be read back as a
+     * negative amount remaining.
+     */
     fun consume(amount: Double, player: Player?): Boolean {
-        if (isFinished) {
-            return true
+        if (!isFinished) {
+            remaining -= amount
+
+            if (remaining <= 0) {
+                advance(player)
+            }
         }
 
-        remaining -= amount
+        return isFinished
+    }
 
-        if (remaining > 0) {
-            return false
-        }
-
-        // Overflow is discarded so a stage never starts partly drained.
+    private fun advance(player: Player?) {
         val finished = stages[index]
         finished.endEffects?.let { triggerEffects(it, player) }
         index++
 
         if (isFinished) {
-            // Floored, so the overshoot from a large count can't be read back as a
-            // negative amount remaining.
             remaining = 0.0
             onStageChange(finished, null, index + 1, player)
-            return true
+        } else {
+            remaining = stages[index].amount
+            onStageChange(finished, stages[index], index + 1, player)
+            stages[index].startEffects?.let { triggerEffects(it, player) }
         }
-
-        remaining = stages[index].amount
-        onStageChange(finished, stages[index], index + 1, player)
-        stages[index].startEffects?.let { triggerEffects(it, player) }
-        return false
     }
 }

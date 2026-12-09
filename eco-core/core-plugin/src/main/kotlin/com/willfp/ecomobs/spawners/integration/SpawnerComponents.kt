@@ -65,12 +65,14 @@ class SpawnerComponents(
 
     fun survivesExplosion(block: Block): Boolean = index.survivesExplosion(block)
 
+    /**
+     * Chunks loaded before the plugin enabled never fire a ChunkLoadEvent, and a
+     * config change can flip which spawners are tracked, so the index is rebuilt here.
+     */
     fun reload(config: Config) {
         animations.reload(config)
         stackSettings.reload(config)
         settings.reload(config)
-        // Chunks loaded before the plugin enabled never fire a ChunkLoadEvent, and a
-        // config change can flip which spawners are tracked, so the index is rebuilt here.
         index.indexLoadedChunks()
         display.start()
         loop.start()

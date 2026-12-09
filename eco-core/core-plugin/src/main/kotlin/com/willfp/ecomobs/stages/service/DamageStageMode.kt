@@ -53,15 +53,17 @@ abstract class DamageStageMode(
      *
      * Called once per mob type, when the mob is registered, not once per spawned mob.
      * Anything bound here must be released again in [unbind].
+     *
+     * Override when the mode has a source of progress other than damage
      */
     open fun bind(mob: EcoMob, stage: DamageStage) {
-        // Override when the mode has a source of progress other than damage
     }
 
     /**
      * Release everything [bind] set up.
+     *
+     * Override when the mode has a source of progress other than damage
      */
     open fun unbind() {
-        // Override when the mode has a source of progress other than damage
     }
 }

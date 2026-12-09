@@ -12,6 +12,12 @@ import wiki.ecohub.game.particle.Particles
  * EcoMobs ticks every spawner itself, so the requirements the server used to apply are
  * applied here instead. Each check is a toggle, and the defaults are what vanilla does,
  * so a server that never touches them keeps vanilla spawners.
+ *
+ * `warnAboutLegacyKeys`: The two keys that used to pick between the vanilla and EcoMobs spawner loops.
+ *
+ * Configs are only ever added to, so a server that has run an older version still
+ * has them sitting there doing nothing. Said out loud rather than quietly mapped
+ * onto the new checks, as `mode: ecomobs` meant a set of them the defaults don't.
  */
 class SpawnerSettings(
     private val logger: Logger
@@ -246,13 +252,6 @@ class SpawnerSettings(
             }
         }.toSet()
 
-    /**
-     * The two keys that used to pick between the vanilla and EcoMobs spawner loops.
-     *
-     * Configs are only ever added to, so a server that has run an older version still
-     * has them sitting there doing nothing. Said out loud rather than quietly mapped
-     * onto the new checks, as `mode: ecomobs` meant a set of them the defaults don't.
-     */
     private fun warnAboutLegacyKeys(config: Config) {
 
         if (!config.has("spawners.mode") && !config.has("spawners.all-spawners")) {

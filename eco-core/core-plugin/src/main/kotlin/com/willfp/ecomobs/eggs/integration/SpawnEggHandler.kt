@@ -25,23 +25,20 @@ class SpawnEggHandler(
 ) : Listener {
     @EventHandler(ignoreCancelled = true)
     fun handle(event: PlayerInteractEvent) {
-        if (event.action != Action.RIGHT_CLICK_BLOCK) {
-            return
+        val location = event.clickedBlock
+            ?.takeIf { event.action == Action.RIGHT_CLICK_BLOCK }
+            ?.run { location.add(0.0, 1.5, 0.0) }
+            ?: return
+
+        val hand = event.hand
+
+        if (this.handleSpawnEgg(event.item, location, event.player, EcoMobEggUseEvent.Source.PLAYER) && hand != null) {
+            event.isCancelled = true
+            event.setUseItemInHand(Event.Result.DENY)
+
+            val item = event.player.equipment.getItem(hand)
+            item.amount -= 1
         }
-
-        val location = event.clickedBlock?.location?.add(0.0, 1.5, 0.0) ?: return
-
-        if (!this.handleSpawnEgg(event.item, location, event.player, EcoMobEggUseEvent.Source.PLAYER)) {
-            return
-        }
-
-        val hand = event.hand ?: return
-
-        event.isCancelled = true
-        event.setUseItemInHand(Event.Result.DENY)
-
-        val item = event.player.equipment.getItem(hand)
-        item.amount -= 1
     }
 
     /**
@@ -68,9 +65,12 @@ class SpawnEggHandler(
         val dispenser = event.block.state as? Container ?: return
 
         plugin.scheduler.at(event.block.location).run {
-            val item = dispenser.inventory.find { it?.isSimilar(event.item) == true } ?: return@run
-            item.amount--
-            dispenser.update()
+            val item = dispenser.inventory.find { it?.isSimilar(event.item) == true }
+
+            if (item != null) {
+                item.amount--
+                dispenser.update()
+            }
         }
     }
 
@@ -80,16 +80,11 @@ class SpawnEggHandler(
         player: Player?,
         source: EcoMobEggUseEvent.Source
     ): Boolean {
-        val mob = item?.ecoMobEggId?.let { mobs.getMob(it) } ?: return false
-
-        val egg = mob.spawnEgg ?: return false
+        val mob = item?.ecoMobEggId?.let { mobs.getMob(it) }
+        val egg = mob?.spawnEgg ?: return false
 
         val useEvent = EcoMobEggUseEvent(mob, location, player, source)
 
-        if (!events.dispatch(useEvent)) {
-            return false
-        }
-
-        return egg.trySpawn(mob, useEvent.location, player) != null
+        return events.dispatch(useEvent) && egg.trySpawn(mob, useEvent.location, player) != null
     }
 }

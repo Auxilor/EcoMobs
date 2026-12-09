@@ -21,20 +21,23 @@ private fun FastItemStack.applySpawnerPlaceholders(
     val values = data.resolve(defaults)
 
     return text
-        .replace("%mob%", data.mob ?: "")
-        .replace("%mob_formatted%", StringUtils.toTitleCase(data.mob?.replace("_", " ").orEmpty()))
-        .replace("%delay_min%", values.delayMin.toString())
-        .replace("%delay_max%", values.delayMax.toString())
-        .replace("%radius%", values.spawnRange.toString())
-        .replace("%player_range%", values.playerRange.toString())
-        .replace("%count%", values.spawnCount.toString())
-        .replace("%max_nearby%", values.maxNearby.toString())
-        .replace("%pickup%", values.pickup)
-        .replace("%particle%", data.particleAnim ?: "none")
-        .replace("%explosion_proof%", data.explosionProof.toString())
-        .replace("%no_ai%", data.noAI.toString())
-        .replace("%size%", data.stackSize.toString())
-        .replace("%max_stack_size%", maxStackSize.toString())
+        .replace(oldValue = "%mob%", newValue = data.mob.orEmpty())
+        .replace(
+            oldValue = "%mob_formatted%",
+            newValue = StringUtils.toTitleCase(data.mob?.replace(oldValue = "_", newValue = " ").orEmpty())
+        )
+        .replace(oldValue = "%delay_min%", newValue = values.delayMin.toString())
+        .replace(oldValue = "%delay_max%", newValue = values.delayMax.toString())
+        .replace(oldValue = "%radius%", newValue = values.spawnRange.toString())
+        .replace(oldValue = "%player_range%", newValue = values.playerRange.toString())
+        .replace(oldValue = "%count%", newValue = values.spawnCount.toString())
+        .replace(oldValue = "%max_nearby%", newValue = values.maxNearby.toString())
+        .replace(oldValue = "%pickup%", newValue = values.pickup)
+        .replace(oldValue = "%particle%", newValue = data.particleAnim ?: "none")
+        .replace(oldValue = "%explosion_proof%", newValue = data.explosionProof.toString())
+        .replace(oldValue = "%no_ai%", newValue = data.noAI.toString())
+        .replace(oldValue = "%size%", newValue = data.stackSize.toString())
+        .replace(oldValue = "%max_stack_size%", newValue = maxStackSize.toString())
 }
 
 class SpawnerItemDisplay(

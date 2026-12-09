@@ -31,7 +31,11 @@ import wiki.ecohub.rules.effect.EffectList
 import wiki.ecohub.rules.holder.Holder
 import wiki.ecohub.rules.trigger.DispatchedTrigger
 
-/** A configured mob, and every mob of its type alive in the world. */
+/**
+ * A configured mob, and every mob of its type alive in the world.
+ *
+ * In `createLivingMob`: Only remove this instance, in case the mob has since been restored.
+ */
 class EcoMob(
     private val definition: MobDefinition,
     val runtime: MobRuntime
@@ -128,7 +132,7 @@ class EcoMob(
         val spawned = definition.body.baseMob.spawn(location)
         val entity = spawned as? Mob ?: run {
             spawned.remove()
-            throw IllegalStateException("Base entity must be a mob!")
+            error("Base entity must be a mob!")
         }
 
         return if (entity.isValid) {
@@ -153,33 +157,34 @@ class EcoMob(
         return livingMob
     }
 
-    /** Resume a mob whose entity was loaded back in, e.g. after its chunk unloaded. */
+    /**
+     * Resume a mob whose entity was loaded back in, e.g. after its chunk unloaded.
+     *
+     * Tracking outlived the old entity, e.g. an unload was missed.
+     *
+     * Two region threads can reach here for the same entity, e.g. a chunk load on
+     * one side of a region border and a nearby-mob lookup on the other. The loser
+     * drops its instance rather than leaving a second ticker on the same mob.
+     */
     fun restore(entity: Mob): LivingMob {
         val existing = trackedMobs[entity.uniqueId]
 
-        if (existing != null) {
-            if (existing.entity === entity) {
-                return existing
-            }
-
-            // Tracking outlived the old entity, e.g. an unload was missed.
-            existing.unload()
+        if (existing != null && existing.entity === entity) {
+            return existing
         }
+
+        existing?.unload()
 
         val livingMob = createLivingMob(entity)
         livingMob.loadState()
 
-        // Two region threads can reach here for the same entity, e.g. a chunk load on
-        // one side of a region border and a nearby-mob lookup on the other. The loser
-        // drops its instance rather than leaving a second ticker on the same mob.
         val raced = trackedMobs.putIfAbsent(entity.uniqueId, livingMob)
 
-        if (raced != null) {
-            return raced
+        if (raced == null) {
+            livingMob.startTicking()
         }
 
-        livingMob.startTicking()
-        return livingMob
+        return raced ?: livingMob
     }
 
     private fun createLivingMob(entity: Mob): LivingMob {
@@ -200,7 +205,6 @@ class EcoMob(
 
         lateinit var livingMob: LivingMob
         livingMob = LivingMob(this, entity, runtime) {
-            // Only remove this instance, in case the mob has since been restored.
             trackedMobs.remove(entity.uniqueId, livingMob)
         }
 

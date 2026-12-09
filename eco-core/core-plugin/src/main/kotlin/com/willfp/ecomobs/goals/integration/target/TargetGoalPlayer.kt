@@ -8,11 +8,19 @@ import wiki.ecohub.game.entity.ai.CustomGoal
 import wiki.ecohub.game.entity.ai.GoalFlag
 import wiki.ecohub.game.entity.getAttributeValue
 
+/** How far a player-targeting goal looks when its config sets no range. */
+internal const val DEFAULT_TARGET_RANGE = 40.0
+
+/** How often, in ticks, a player-targeting goal looks when its config sets no interval. */
+internal const val DEFAULT_TARGET_INTERVAL = 10
+
 /**
  * Periodically targets a player in range, chosen by [select].
  *
  * Ported from the EcoBosses target modes. Unlike vanilla target goals, the target is
  * kept when no player can be chosen.
+ *
+ * In `selectTarget`: The goal selector doesn't run every tick, so this counts lived ticks instead.
  */
 abstract class TargetGoalPlayer(
     private val range: Double,
@@ -33,16 +41,11 @@ abstract class TargetGoalPlayer(
         this.mob = mob
     }
 
-    override fun canUse(): Boolean {
-        return selectTarget()
-    }
+    override fun canUse(): Boolean = selectTarget()
 
-    override fun canContinueToUse(): Boolean {
-        return mob.ticksLived < nextSelectTick || selectTarget()
-    }
+    override fun canContinueToUse(): Boolean = mob.ticksLived < nextSelectTick || selectTarget()
 
     private fun selectTarget(): Boolean {
-        // The goal selector doesn't run every tick, so this counts lived ticks instead.
         if (mob.ticksLived < nextSelectTick) {
             return false
         }
@@ -50,20 +53,18 @@ abstract class TargetGoalPlayer(
         nextSelectTick = mob.ticksLived + interval
 
         val players = mob.getNearbyEntities(range, range, range)
+            .asSequence()
             .filterIsInstance<Player>()
             .filter { it.gameMode == GameMode.SURVIVAL || it.gameMode == GameMode.ADVENTURE }
-            .ifEmpty { return false }
+            .toList()
+        val target = players.takeIf { it.isNotEmpty() }?.let { select(it) }
 
-        val target = select(players) ?: return false
-
-        if (mob.target != target) {
+        if (target != null && mob.target != target) {
             mob.target = target
         }
 
-        return true
+        return target != null
     }
 
-    override fun getFlags(): EnumSet<GoalFlag> {
-        return EnumSet.of(GoalFlag.TARGET)
-    }
+    override fun getFlags(): EnumSet<GoalFlag> = EnumSet.of(GoalFlag.TARGET)
 }

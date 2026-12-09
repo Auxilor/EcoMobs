@@ -18,52 +18,42 @@ class SpawnerStacks(
      *
      * [player] is whoever is stacking them, and is only carried through to
      * [EcoMobSpawnerStackEvent].
+     *
+     * Capped again, as a listener is free to raise the amount past what fits.
      */
     fun add(state: CreatureSpawner, item: FastItemStack, amount: Int, player: Player? = null): Int {
-        if (!context.stackSettings.enabled) {
-            return 0
-        }
-
-        if (!state.spawner.isCustomSpawner || !item.spawner.isCustomSpawner) {
-            return 0
-        }
-
-        if (!state.spawner.matches(item.spawner, context.settings.vanilla)) {
-            return 0
-        }
-
+        val bothCustom = state.spawner.isCustomSpawner && item.spawner.isCustomSpawner
+        val canStack = context.stackSettings.enabled && bothCustom &&
+            state.spawner.matches(item.spawner, context.settings.vanilla)
         val current = state.spawner.stackSize
         val space = context.stackSettings.maxSize - current
 
-        if (space <= 0 || amount <= 0) {
+        if (!canStack || space <= 0 || amount <= 0) {
             return 0
         }
 
         val stackEvent = EcoMobSpawnerStackEvent(
-            state.location,
-            state.spawner.mob,
-            player,
-            current,
-            minOf(amount, space)
+            location = state.location,
+            mobId = state.spawner.mob,
+            player = player,
+            currentSize = current,
+            amount = minOf(a = amount, b = space)
         )
 
-        if (!context.events.dispatch(stackEvent)) {
-            return 0
+        val taken = if (context.events.dispatch(stackEvent)) {
+            stackEvent.amount.coerceIn(minimumValue = 0, maximumValue = space)
+        } else {
+            0
         }
 
-        // Capped again, as a listener is free to raise the amount past what fits.
-        val taken = stackEvent.amount.coerceIn(0, space)
+        if (taken > 0) {
+            state.spawner.stackSize = current + taken
+            state.update()
 
-        if (taken <= 0) {
-            return 0
+            placed.sync(state)
+
+            holograms.refresh(state.location)
         }
-
-        state.spawner.stackSize = current + taken
-        state.update()
-
-        placed.sync(state)
-
-        holograms.refresh(state.location)
 
         return taken
     }

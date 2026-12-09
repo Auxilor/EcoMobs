@@ -25,9 +25,7 @@ class EntityGoalRandomTeleport(
         this.mob = mob
     }
 
-    override fun canUse(): Boolean {
-        return true
-    }
+    override fun canUse(): Boolean = true
 
     override fun tick() {
         tick++
@@ -47,12 +45,11 @@ class EntityGoalRandomTeleport(
                         this.z += z
                     }
                     val block = location.block
+                    val below = block.getRelative(BlockFace.DOWN)
+                    val isSafe = block.type == Material.AIR && block.getRelative(BlockFace.UP).type == Material.AIR &&
+                        !(below.isLiquid || below.type == Material.AIR)
 
-                    // From old EcoBosses code
-                    if (block.type == Material.AIR && block.getRelative(BlockFace.UP).type == Material.AIR && !(block.getRelative(
-                            BlockFace.DOWN
-                        ).isLiquid || block.getRelative(BlockFace.DOWN).type == Material.AIR)
-                    ) {
+                    if (isSafe) {
                         validLocations.add(location)
                     }
                 }
@@ -69,20 +66,18 @@ class EntityGoalRandomTeleport(
         }
     }
 
-    override fun getFlags(): EnumSet<GoalFlag> {
-        return EnumSet.of(GoalFlag.MOVE)
-    }
+    override fun getFlags(): EnumSet<GoalFlag> = EnumSet.of(GoalFlag.MOVE)
 
     class Deserializer(
         private val logger: Logger
     ) : KeyedDeserializer<EntityGoalRandomTeleport> {
-        override fun getKey() = namespacedKeyOf("ecomobs", "random_teleport")
+        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "random_teleport")
 
         override fun deserialize(config: Config): EntityGoalRandomTeleport {
             return EntityGoalRandomTeleport(
-                config.getInt("interval").coerceAtLeast(1),
-                config.getInt("range").coerceAtLeast(1),
-                logger
+                interval = config.getInt("interval").coerceAtLeast(1),
+                range = config.getInt("range").coerceAtLeast(1),
+                logger = logger
             )
         }
     }

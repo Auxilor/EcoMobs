@@ -45,7 +45,7 @@ class SpawnerSpawning(
             Entities.lookup(mobId).spawn(location)
         }
 
-        entity?.persistentDataContainer?.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+        entity?.run { persistentDataContainer.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1) }
 
         if (stackSize > 1) {
             (entity as? Mob)?.let { it.stack.size = stackSize }
@@ -79,17 +79,12 @@ class SpawnerSpawning(
     }
 
     /**
- * Resolves the EntityType for a mob ID so the vanilla spawner preview spins
- * the correct entity. Handles both plain vanilla IDs (e.g. "zombie", "ZOMBIE") and EcoMob IDs,
- * which fall back to the entity their base mob is built from.
- */
-fun resolveEntityType(mobId: String): EntityType? {
-    entityTypeOrNull(mobId)?.let { return it }
-
-    val baseMobId = context.mobs.getMob(mobId)?.baseMobId ?: return null
-
-    return entityTypeOrNull(baseMobId)
-}
+     * Resolves the EntityType for a mob ID so the vanilla spawner preview spins
+     * the correct entity. Handles both plain vanilla IDs (e.g. "zombie", "ZOMBIE") and EcoMob IDs,
+     * which fall back to the entity their base mob is built from.
+     */
+    fun resolveEntityType(mobId: String): EntityType? =
+        entityTypeOrNull(mobId) ?: context.mobs.getMob(mobId)?.run { entityTypeOrNull(baseMobId) }
 }
 
 /**
@@ -105,7 +100,7 @@ fun resolveEntityType(mobId: String): EntityType? {
  * chicken that was already standing there, and that chicken is left alone, just
  * without its rider.
  */
-private fun Entity.removeJockeyParts() {
+internal fun Entity.removeJockeyParts() {
     vehicle?.let { mount ->
         leaveVehicle()
 

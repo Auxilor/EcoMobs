@@ -236,7 +236,7 @@ class EcoMobsPlugin : EcoPlugin() {
         EcoMetricsChart.SingleLine("total_mobs") { mobRegistry.all().size },
         EcoMetricsChart.SingleLine("total_mob_categories") { categoryRegistry.all().size },
         EcoMetricsChart.SingleLine("total_particle_animations") { spawners.animations.shapes.values().size },
-        EcoMetricsChart.SingleLine("placed_spawners") { spawners.placed.values().size },
+        EcoMetricsChart.SingleLine("placed_spawners") { spawners.placed.values.size },
         EcoMetricsChart.SingleLine("max_mobs_per_player") { configYml.getInt("max-mobs-per-player") }
     )
 

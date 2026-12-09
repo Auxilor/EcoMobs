@@ -30,7 +30,6 @@ class BaseItem(
             item = itemStack
         )
 
-        // Handle lore
         val lore = rawLore.map { "${Display.PREFIX}${it.formatEco(context)}" }.toMutableList()
 
         if (player != null) {
@@ -45,10 +44,8 @@ class BaseItem(
         lore.addAll(fis.getLore())
         fis.setLore(lore)
 
-        // Handle display name
         fis.setDisplayName(rawDisplayName.formatEco(context))
 
-        // Handle flags
         fis.addItemFlags(*itemFlags.toTypedArray())
 
         return fis.unwrap()

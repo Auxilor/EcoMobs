@@ -14,18 +14,19 @@ class ChunkHandler(
     @EventHandler
     fun handle(event: EntitiesUnloadEvent) {
         for (entity in event.entities) {
-            val bukkitMob = entity as? Mob ?: continue
-            val living = mobs.getMob(bukkitMob)?.getLivingMob(bukkitMob.uniqueId) ?: continue
-
-            living.unload()
+            (entity as? Mob)
+                ?.let { mobs.getMob(it)?.getLivingMob(it.uniqueId) }
+                ?.unload()
         }
     }
 
+    /**
+     * Restores the mob if it isn't already tracked.
+     */
     @EventHandler
     fun handle(event: EntitiesLoadEvent) {
         for (entity in event.entities) {
             val bukkitMob = entity as? Mob ?: continue
-            // Restores the mob if it isn't already tracked.
             mobs.getLivingMob(bukkitMob)
         }
     }

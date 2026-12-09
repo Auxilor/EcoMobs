@@ -15,14 +15,13 @@ class IntegrationLibsDisguises(
 
     @EventHandler
     fun handle(event: EcoMobSpawnEvent) {
-        val mob = mobs.getMob(event.mob.mob.id) ?: return
-        val entity = event.mob.entity
+        val disguise = mobs.getMob(event.mob.mob.id)
+            ?.run { getIntegrationConfig(integration).getStringOrNull("id") }
+            ?.let { DisguiseAPI.getCustomDisguise(it) }
 
-        val disguiseID = mob.getIntegrationConfig(integration).getStringOrNull("id") ?: return
-
-        val disguise = DisguiseAPI.getCustomDisguise(disguiseID) ?: return
-
-        DisguiseAPI.disguiseToAll(entity, disguise)
+        if (disguise != null) {
+            DisguiseAPI.disguiseToAll(event.mob.entity, disguise)
+        }
     }
 
     override fun getListeners(): Collection<Listener> = listOf(this)

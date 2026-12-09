@@ -34,18 +34,17 @@ class IntegrationModel(
     fun handle(event: EcoMobSpawnEvent) {
         val entity = event.mob.entity
         val config = mobs.getMob(event.mob.mob.id)?.getIntegrationConfig(integration) ?: return
-        val modelId = config.getStringOrNull("id")?.takeIf { it.isNotBlank() } ?: return
+        val modelId = config.getStringOrNull("id")?.takeIf { it.isNotBlank() }
 
-        if (!ExternalModelService.attachModel(entity, integration.configKey, modelId)) {
-            return
+        if (modelId != null && ExternalModelService.attachModel(entity, integration.configKey, modelId)) {
+            ExternalModelService.setBaseEntityVisible(entity, false)
+
+            for ((key, state) in STATE_ANIMATIONS) {
+                config.pickAnimation(key)?.let { ExternalModelService.setStateAnimation(entity, modelId, state, it) }
+            }
+
+            play(entity, "spawn")
         }
-        ExternalModelService.setBaseEntityVisible(entity, false)
-
-        for ((key, state) in STATE_ANIMATIONS) {
-            config.pickAnimation(key)?.let { ExternalModelService.setStateAnimation(entity, modelId, state, it) }
-        }
-
-        play(entity, "spawn")
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

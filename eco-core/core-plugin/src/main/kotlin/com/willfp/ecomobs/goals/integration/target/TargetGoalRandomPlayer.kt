@@ -9,17 +9,15 @@ class TargetGoalRandomPlayer(
     range: Double,
     interval: Int
 ) : TargetGoalPlayer(range, interval) {
-    override fun select(players: List<Player>): Player? {
-        return players.random()
-    }
+    override fun select(players: List<Player>): Player? = players.random()
 
     object Deserializer : KeyedDeserializer<TargetGoalRandomPlayer> {
-        override fun getKey() = namespacedKeyOf("ecomobs", "random_player")
+        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "random_player")
 
         override fun deserialize(config: Config): TargetGoalRandomPlayer {
             return TargetGoalRandomPlayer(
-                (config.getDoubleOrNull("range") ?: 40.0).coerceAtLeast(1.0),
-                (config.getIntOrNull("interval") ?: 10).coerceAtLeast(1)
+                (config.getDoubleOrNull("range") ?: DEFAULT_TARGET_RANGE).coerceAtLeast(1.0),
+                (config.getIntOrNull("interval") ?: DEFAULT_TARGET_INTERVAL).coerceAtLeast(1)
             )
         }
     }

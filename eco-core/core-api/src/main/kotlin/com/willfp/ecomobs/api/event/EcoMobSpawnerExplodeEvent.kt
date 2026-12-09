@@ -18,16 +18,12 @@ class EcoMobSpawnerExplodeEvent(
      */
     var isProtected: Boolean
 ) : Event(), SpawnerEvent {
-    override fun getHandlers(): HandlerList {
-        return HANDLERS
-    }
+    override fun getHandlers(): HandlerList = HANDLERS
 
     companion object {
         private val HANDLERS = HandlerList()
 
         @JvmStatic
-        fun getHandlerList(): HandlerList {
-            return HANDLERS
-        }
+        fun getHandlerList(): HandlerList = HANDLERS
     }
 }

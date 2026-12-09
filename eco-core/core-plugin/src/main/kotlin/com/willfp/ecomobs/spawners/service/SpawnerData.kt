@@ -7,26 +7,26 @@ import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.core.platform.namespacedKeyOf
 import wiki.ecohub.game.item.FastItemStack
 
-val spawnerMobKey = namespacedKeyOf("ecomobs", "spawner_mob")
-val entityFromSpawnerKey = namespacedKeyOf("ecomobs", "from_spawner")
-val spawnerDelayMinKey = namespacedKeyOf("ecomobs", "spawner_delay_min")
-val spawnerDelayMaxKey = namespacedKeyOf("ecomobs", "spawner_delay_max")
-val spawnerSpawnCountKey = namespacedKeyOf("ecomobs", "spawner_spawn_count")
-val spawnerSpawnRangeKey = namespacedKeyOf("ecomobs", "spawner_spawn_range")
-val spawnerPlayerRangeKey = namespacedKeyOf("ecomobs", "spawner_player_range")
-val spawnerMaxNearbyKey = namespacedKeyOf("ecomobs", "spawner_max_nearby")
-val spawnerPickupKey = namespacedKeyOf("ecomobs", "spawner_pickup")
-val spawnerParticleAnimKey = namespacedKeyOf("ecomobs", "spawner_particle_anim")
-val spawnerExplosionProofKey = namespacedKeyOf("ecomobs", "spawner_explosion_proof")
-val spawnerStackSizeKey = namespacedKeyOf("ecomobs", "spawner_stack_size")
-val spawnerNoAIKey = namespacedKeyOf("ecomobs", "spawner_no_ai")
-val spawnerAdoptedKey = namespacedKeyOf("ecomobs", "spawner_adopted")
+val spawnerMobKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_mob")
+val entityFromSpawnerKey = namespacedKeyOf(namespace = "ecomobs", key = "from_spawner")
+val spawnerDelayMinKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_delay_min")
+val spawnerDelayMaxKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_delay_max")
+val spawnerSpawnCountKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_spawn_count")
+val spawnerSpawnRangeKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_spawn_range")
+val spawnerPlayerRangeKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_player_range")
+val spawnerMaxNearbyKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_max_nearby")
+val spawnerPickupKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_pickup")
+val spawnerParticleAnimKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_particle_anim")
+val spawnerExplosionProofKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_explosion_proof")
+val spawnerStackSizeKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_stack_size")
+val spawnerNoAIKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_no_ai")
+val spawnerAdoptedKey = namespacedKeyOf(namespace = "ecomobs", key = "spawner_adopted")
 
 /**
  * The per-spawner settings that are numbers, which are the ones an adopted spawner can
  * leave unwritten to follow [VanillaSpawnerDefaults] instead.
  */
-private val intKeys = listOf(
+internal val intKeys = listOf(
     spawnerDelayMinKey,
     spawnerDelayMaxKey,
     spawnerSpawnCountKey,
@@ -142,6 +142,8 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
     /**
      * The settings the spawner has: what was written to it, and otherwise
      * [VanillaSpawnerDefaults] for an adopted spawner and [SpawnerDefaults] for the rest.
+     *
+     * A stack of one is just a spawner, so it carries no data at all.
      */
     fun resolve(defaults: VanillaSpawnerDefaults): SpawnerValues {
         val fallback = if (isAdopted) defaults.values() else SpawnerDefaults.values
@@ -181,7 +183,6 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
     var stackSize: Int
         get() = pdc.getInt(spawnerStackSizeKey, 1)
         set(value) {
-            // A stack of one is just a spawner, so it carries no data at all.
             if (value <= 1) {
                 pdc.remove(spawnerStackSizeKey)
             } else {
@@ -199,12 +200,14 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
                 explosionProof == other.explosionProof &&
                 noAI == other.noAI
 
+    /**
+     * Only what was written is copied, so a replica of an adopted spawner carries on
+     * following the vanilla defaults rather than freezing them at the time of copying.
+     */
     fun copyTo(other: SpawnerData) {
         other.mob = mob
         other.isAdopted = isAdopted
 
-        // Only what was written is copied, so a replica of an adopted spawner carries on
-        // following the vanilla defaults rather than freezing them at the time of copying.
         for (key in intKeys) {
             val value = pdc.get(key, PersistentDataType.INTEGER)
             if (value == null) other.pdc.remove(key) else other.pdc.setInt(key, value)

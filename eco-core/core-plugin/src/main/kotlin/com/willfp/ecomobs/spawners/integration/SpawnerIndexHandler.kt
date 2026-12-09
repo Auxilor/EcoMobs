@@ -34,6 +34,14 @@ class SpawnerIndexHandler(
      *
      * Everything previously tracked there is dropped first, so a spawner broken while the
      * chunk was unloaded, or a mid-session config change, can't leave a stale entry behind.
+     *
+     * Every spawner is tracked, not only EcoMobs' own, as the loop ticks them all.
+     *
+     * Spawners the world generated carry no EcoMobs data, so they are given
+     * their own settings as they come into reach. Written once - a spawner that
+     * has been adopted is left alone on every later chunk load.
+     *
+     * Held until the whole chunk is tracked, so columns are seen as complete.
      */
     fun indexChunk(chunk: Chunk) {
         placed.removeChunk(chunk)
@@ -41,12 +49,8 @@ class SpawnerIndexHandler(
         val loaded = mutableListOf<Location>()
 
         for (blockState in chunk.tileEntities) {
-            // Every spawner is tracked, not only EcoMobs' own, as the loop ticks them all.
             if (blockState !is CreatureSpawner) continue
 
-            // Spawners the world generated carry no EcoMobs data, so they are given
-            // their own settings as they come into reach. Written once - a spawner that
-            // has been adopted is left alone on every later chunk load.
             if (context.settings.adoptVanillaSpawners && blockState.adoptVanillaSettings()) {
                 blockState.update(true, false)
             }
@@ -59,7 +63,6 @@ class SpawnerIndexHandler(
             loaded += blockState.location
         }
 
-        // Held until the whole chunk is tracked, so columns are seen as complete.
         for (location in loaded) {
             holograms.refresh(location)
         }
@@ -73,10 +76,12 @@ class SpawnerIndexHandler(
         forEachLoadedChunk(context.plugin, ::indexChunk)
     }
 
+    /**
+     * The index deliberately survives the unload; only the holograms, which are real
+     * entities in the chunk, go away with it.
+     */
     @EventHandler
     fun handleChunkUnload(event: ChunkUnloadEvent) {
-        // The index deliberately survives the unload; only the holograms, which are real
-        // entities in the chunk, go away with it.
         holograms.removeChunk(event.chunk)
     }
 
@@ -93,7 +98,7 @@ class SpawnerIndexHandler(
     fun survivesExplosion(block: Block): Boolean {
         val state = block.state as? CreatureSpawner ?: return false
 
-        if (state.spawner.isCustomSpawner) {
+        val isProtected = if (state.spawner.isCustomSpawner) {
             val explodeEvent = EcoMobSpawnerExplodeEvent(
                 block.location,
                 state.spawner.mob,
@@ -102,14 +107,16 @@ class SpawnerIndexHandler(
             )
 
             context.events.dispatch(explodeEvent)
-
-            if (explodeEvent.isProtected) {
-                return true
-            }
+            explodeEvent.isProtected
+        } else {
+            false
         }
 
-        placed.remove(block.location)
-        holograms.refresh(block.location)
-        return false
+        if (!isProtected) {
+            placed.remove(block.location)
+            holograms.refresh(block.location)
+        }
+
+        return isProtected
     }
 }

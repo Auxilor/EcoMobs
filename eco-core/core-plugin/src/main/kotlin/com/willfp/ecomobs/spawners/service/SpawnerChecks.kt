@@ -10,6 +10,8 @@ import org.bukkit.entity.EntityType
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Monster
 
+private const val NEARBY_CHECK_HEIGHT = 4.0
+
 /**
  * The requirements a spawner spawn has to meet, which EcoMobs applies itself now that
  * it ticks every spawner in place of the server.
@@ -17,6 +19,20 @@ import org.bukkit.entity.Monster
  * A vanilla spawner runs a relaxed version of the ordinary spawn check: the mob still
  * needs room and still has to obey its own light rule, but the surface requirement that
  * natural spawning has is dropped, which is why spawner mobs can appear mid-air.
+ *
+ * In `isDarkEnoughFor`: Nether and end monsters spawn in any light, so by default only the overworld's
+ * mobs are held to darkness.
+ *
+ * In `isDarkEnoughFor`: lightLevel is the brightness vanilla's darkness check reads: sky light dimmed
+ * for the time of day, and block light, whichever is higher. lightFromSky is
+ * the raw sky light, which is 15 under open sky at midnight as well as noon, and
+ * so would hold every outdoor spawner off forever.
+ *
+ * `mobMatcher`: Whether an entity is what a spawner set to [mobId] spawns: that EcoMob, or for a
+ * plain entity type, any entity of that type. Null when [mobId] is neither.
+ *
+ * `needsDarkness`: Whether [type] is one of the mobs that only spawns in the dark. Animals, villagers
+ * and the rest ignore light entirely, as they do from a vanilla spawner.
  */
 class SpawnerChecks(
     private val context: SpawnerContext
@@ -35,21 +51,11 @@ class SpawnerChecks(
      */
     fun canSpawnAt(location: Location, type: EntityType?): Boolean {
         val block = location.block
+        val settings = context.settings
+        val hasRoom = !settings.checkSpawnSpace || hasRoomFor(block, type)
+        val hasGround = !settings.requireSolidGround || block.getRelative(BlockFace.DOWN).type.isSolid
 
-        if (context.settings.checkSpawnSpace && !hasRoomFor(block, type)) {
-            return false
-        }
-
-        if (context.settings.requireSolidGround && !block.getRelative(BlockFace.DOWN).type.isSolid) {
-            return false
-        }
-
-        if (context.settings.checkLightLevel && !isDarkEnoughFor(block, type)) {
-            return false
-        }
-
-
-        return true
+        return hasRoom && hasGround && (!settings.checkLightLevel || isDarkEnoughFor(block, type))
     }
 
     /**
@@ -60,15 +66,25 @@ class SpawnerChecks(
      * reads as one and the cap is never reached.
      */
     fun countNearby(location: Location, spawnRange: Int, mobId: String): Int {
-        val world = location.world ?: return Int.MAX_VALUE
-
+        val world = location.world
+        val matches = mobMatcher(mobId)
         val range = spawnRange.toDouble() * 2
-        val nearby = world.getNearbyEntities(location, range, 4.0, range)
 
-        val matches = mobMatcher(mobId) ?: return 0
+        return when {
+            world == null -> {
+                Int.MAX_VALUE
+            }
 
-        return nearby.filter(matches)
-            .sumOf { (it as? Mob)?.stack?.size ?: 1 }
+            matches == null -> {
+                0
+            }
+
+            else -> {
+                world.getNearbyEntities(location, range, NEARBY_CHECK_HEIGHT, range)
+                    .filter(matches)
+                    .sumOf { (it as? Mob)?.run { stack.size } ?: 1 }
+            }
+        }
     }
 
     /**
@@ -90,80 +106,56 @@ class SpawnerChecks(
      */
     fun entityBudget(location: Location, mobId: String): Int {
         val max = context.settings.maxMobsPerChunk
+        val matches = if (max > 0) mobMatcher(mobId) else null
 
-        if (max <= 0) {
-            return Int.MAX_VALUE
+        return when {
+            max <= 0 -> Int.MAX_VALUE
+            matches == null -> max
+            else -> (max - location.chunk.entities.count { it is Mob && matches(it) }).coerceAtLeast(0)
         }
-
-        val matches = mobMatcher(mobId) ?: return max
-
-        val current = location.chunk.entities.count { it is Mob && matches(it) }
-
-        return (max - current).coerceAtLeast(0)
     }
 
-    /**
-     * Whether an entity is what a spawner set to [mobId] spawns: that EcoMob, or for a
-     * plain entity type, any entity of that type. Null when [mobId] is neither.
-     */
     private fun mobMatcher(mobId: String): ((Entity) -> Boolean)? {
-        val ecoMob = context.mobs.getMob(mobId)
+        val ecoMobId = context.mobs.getMob(mobId)?.id
+        val type = if (ecoMobId == null) entityTypeOrNull(mobId) else null
+        val byEcoMob: (Entity) -> Boolean = { it is Mob && it.ecoMobId == ecoMobId }
+        val byType: (Entity) -> Boolean = { it.type == type }
 
-        if (ecoMob != null) {
-            return { it is Mob && it.ecoMobId == ecoMob.id }
+        return when {
+            ecoMobId != null -> byEcoMob
+            type != null -> byType
+            else -> null
         }
-
-        val type = entityTypeOrNull(mobId) ?: return null
-
-        return { it.type == type }
     }
 
-    private fun hasRoomFor(block: Block, type: EntityType?): Boolean {
-        if (!block.isPassable) {
-            return false
-        }
-
-        if (type in context.settings.shortMobs) {
-            return true
-        }
-
-        return block.getRelative(BlockFace.UP).isPassable
-    }
+    private fun hasRoomFor(block: Block, type: EntityType?): Boolean =
+        block.isPassable && (type in context.settings.shortMobs || block.getRelative(BlockFace.UP).isPassable)
 
     private fun isDarkEnoughFor(block: Block, type: EntityType?): Boolean {
-        if (type == null) {
-            return true
-        }
+        val settings = context.settings
 
-        if (type in context.settings.dimLightMobs) {
-            return block.lightLevel <= context.settings.dimLightMax
-        }
+        return when {
+            type == null -> {
+                true
+            }
 
-        // Nether and end monsters spawn in any light, so by default only the overworld's
-        // mobs are held to darkness.
-        if (block.world.environment !in context.settings.lightEnvironments) {
-            return true
-        }
+            type in settings.dimLightMobs -> {
+                block.lightLevel <= settings.dimLightMax
+            }
 
-        if (!needsDarkness(type)) {
-            return true
-        }
+            block.world.environment !in settings.lightEnvironments || !needsDarkness(type) -> {
+                true
+            }
 
-        // lightLevel is the brightness vanilla's darkness check reads: sky light dimmed
-        // for the time of day, and block light, whichever is higher. lightFromSky is
-        // the raw sky light, which is 15 under open sky at midnight as well as noon, and
-        // so would hold every outdoor spawner off forever.
-        return block.lightFromBlocks <= context.settings.maxLightLevel &&
-                block.lightLevel <= context.settings.maxSkyLight
+            else -> {
+                block.lightFromBlocks <= settings.maxLightLevel && block.lightLevel <= settings.maxSkyLight
+            }
+        }
     }
 
-    /**
-     * Whether [type] is one of the mobs that only spawns in the dark. Animals, villagers
-     * and the rest ignore light entirely, as they do from a vanilla spawner.
-     */
     private fun needsDarkness(type: EntityType): Boolean {
-        val entityClass = type.entityClass ?: return false
+        val entityClass = type.entityClass
 
-        return Monster::class.java.isAssignableFrom(entityClass)
+        return entityClass != null && Monster::class.java.isAssignableFrom(entityClass)
     }
 }

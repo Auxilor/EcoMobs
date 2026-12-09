@@ -14,16 +14,18 @@ class MobEventDamagePlayer(
     @EventHandler
     fun handle(event: EntityDamageByEntityEvent) {
         val player = event.entity as? Player ?: return
-        val bukkitMob = event.damager as? Mob ?: return
-        val living = mobs.getLivingMob(bukkitMob) ?: return
+        val bukkitMob = event.damager as? Mob
+        val living = bukkitMob?.let { mobs.getLivingMob(it) }
 
-        val data = TriggerData(
-            player = player,
-            victim = bukkitMob,
-            location = bukkitMob.location,
-            event = event
-        )
+        if (bukkitMob != null && living != null) {
+            val data = TriggerData(
+                player = player,
+                victim = bukkitMob,
+                location = bukkitMob.location,
+                event = event
+            )
 
-        living.handleEvent(this, data.dispatch(player.toDispatcher()))
+            living.handleEvent(this, data.dispatch(player.toDispatcher()))
+        }
     }
 }

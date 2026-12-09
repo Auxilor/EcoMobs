@@ -21,11 +21,21 @@ import wiki.ecohub.rules.trigger.DispatchedTrigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.ui.text.formatEco
 
-private val tickKey = namespacedKeyOf("ecomobs", "tick")
-private val stageIndexKey = namespacedKeyOf("ecomobs", "stage_index")
-private val stageRemainingKey = namespacedKeyOf("ecomobs", "stage_remaining")
+private const val TICKS_PER_SECOND = 20
 
-/** A spawned mob, ticking for as long as it is alive and loaded. */
+private val tickKey = namespacedKeyOf(namespace = "ecomobs", key = "tick")
+private val stageIndexKey = namespacedKeyOf(namespace = "ecomobs", key = "stage_index")
+private val stageRemainingKey = namespacedKeyOf(namespace = "ecomobs", key = "stage_remaining")
+
+/**
+ * A spawned mob, ticking for as long as it is alive and loaded.
+ *
+ * In `handleRemove`: Untracking stays outside the guard: kill(removeTracking = false) leaves the
+ * mob tracked on purpose, and a later despawn must still be able to drop it.
+ *
+ * In `handleRemove`: On Folia the entity's task can retire on one thread while another cancels it,
+ * so the handlers below can be reached twice for one removal.
+ */
 class LivingMob(
     override val mob: EcoMob,
     override val entity: Mob,
@@ -68,7 +78,9 @@ class LivingMob(
         get() = mob.lifespan - tick
 
     val stageTracker = if (mob.usesDamageStages) {
-        DamageStageTracker(mob.damageStages, ::triggerStageEffects, ::fireStageChange)
+        DamageStageTracker(mob.damageStages, ::triggerStageEffects) { previousStage, stage, stageNumber, player ->
+            runtime.events.dispatch(EcoMobStageChangeEvent(this, previousStage, stage, stageNumber, player))
+        }
     } else {
         null
     }
@@ -95,6 +107,11 @@ class LivingMob(
         tickHandlers += handler
     }
 
+    /**
+     * Dead also covers unloaded, which is handled by ChunkHandler before this runs.
+     *
+     * A freshly loaded entity may not be valid until the server starts tracking it.
+     */
     fun startTicking() {
         check(!isRunning) { "Ticking already started" }
 
@@ -106,26 +123,19 @@ class LivingMob(
                 }
             }
             .runTimer({ task ->
-                // Dead also covers unloaded, which is handled by ChunkHandler before this runs.
                 if (entity.isDead) {
                     task.cancel()
                     handleRemove()
-                    return@runTimer
-                }
+                } else if (isAlive) {
+                    for (handler in tickHandlers) {
+                        handler.tick(this, tick)
+                    }
 
-                // A freshly loaded entity may not be valid until the server starts tracking it.
-                if (!isAlive) {
-                    return@runTimer
-                }
+                    tick++
 
-                for (handler in tickHandlers) {
-                    handler.tick(this, tick)
-                }
-
-                tick++
-
-                if (tick % 20 == 0) {
-                    saveState()
+                    if (tick % TICKS_PER_SECOND == 0) {
+                        entity.saveMobState(tick, stageTracker)
+                    }
                 }
             }, 1, 1)
     }
@@ -141,20 +151,9 @@ class LivingMob(
         stageTracker?.restore(stageIndex, stageRemaining)
     }
 
-    private fun saveState() {
-        val container = entity.persistentDataContainer
-
-        container.set(tickKey, PersistentDataType.INTEGER, tick)
-
-        if (stageTracker != null) {
-            container.set(stageIndexKey, PersistentDataType.INTEGER, stageTracker.index)
-            container.set(stageRemainingKey, PersistentDataType.DOUBLE, stageTracker.remaining)
-        }
-    }
-
     /** Stop tracking the mob as its chunk unloads. It is restored when the chunk loads again. */
     fun unload() {
-        saveState()
+        entity.saveMobState(tick, stageTracker)
         isUnloaded = true
         handleRemove()
     }
@@ -166,21 +165,12 @@ class LivingMob(
 
     private fun addMobPlaceholders(trigger: DispatchedTrigger) {
         for (placeholder in runtime.placeholders.all()) {
-            trigger.addPlaceholder(NamedValue(placeholder.id, placeholder.getValue(this)))
+            trigger.addPlaceholder(NamedValue(identifier = placeholder.id, value = placeholder.getValue(this)))
         }
 
         for (placeholder in runtime.topDamagers.generatePlaceholders(entity)) {
             trigger.addPlaceholder(placeholder)
         }
-    }
-
-    private fun fireStageChange(
-        previousStage: DamageStage,
-        stage: DamageStage?,
-        stageNumber: Int,
-        player: Player?
-    ) {
-        runtime.events.dispatch(EcoMobStageChangeEvent(this, previousStage, stage, stageNumber, player))
     }
 
     private fun triggerStageEffects(effects: Chain, player: Player?) {
@@ -218,14 +208,10 @@ class LivingMob(
     private fun handleRemove(removeTracking: Boolean = true, forgetDamagers: Boolean = true) {
         ticker?.cancel()
 
-        // Untracking stays outside the guard: kill(removeTracking = false) leaves the
-        // mob tracked on purpose, and a later despawn must still be able to drop it.
         if (removeTracking) {
             trackingRemovalCallback()
         }
 
-        // On Folia the entity's task can retire on one thread while another cancels it,
-        // so the handlers below can be reached twice for one removal.
         if (hasHandledRemove) {
             return
         }
@@ -239,5 +225,16 @@ class LivingMob(
         for (handler in tickHandlers) {
             handler.onRemove(this, tick)
         }
+    }
+}
+
+private fun Mob.saveMobState(tick: Int, stageTracker: DamageStageTracker?) {
+    val container = persistentDataContainer
+
+    container.set(tickKey, PersistentDataType.INTEGER, tick)
+
+    if (stageTracker != null) {
+        container.set(stageIndexKey, PersistentDataType.INTEGER, stageTracker.index)
+        container.set(stageRemainingKey, PersistentDataType.DOUBLE, stageTracker.remaining)
     }
 }

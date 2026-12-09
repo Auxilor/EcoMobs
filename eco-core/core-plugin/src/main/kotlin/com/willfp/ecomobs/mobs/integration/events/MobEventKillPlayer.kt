@@ -17,18 +17,20 @@ class MobEventKillPlayer(
     @EventHandler
     fun handle(event: EntityDeathByEntityEvent) {
         val player = event.victim as? Player ?: return
-        val bukkitMob = event.killer as? Mob ?: return
-        val living = mobs.getLivingMob(bukkitMob) ?: return
+        val bukkitMob = event.killer as? Mob
+        val living = bukkitMob?.let { mobs.getLivingMob(it) }
 
-        val data = TriggerData(
-            player = player,
-            victim = bukkitMob,
-            location = bukkitMob.location,
-            event = event
-        )
+        if (bukkitMob != null && living != null) {
+            val data = TriggerData(
+                player = player,
+                victim = bukkitMob,
+                location = bukkitMob.location,
+                event = event
+            )
 
-        events.dispatch(EcoMobKillPlayerEvent(living, player))
+            events.dispatch(EcoMobKillPlayerEvent(living, player))
 
-        living.handleEvent(this, data.dispatch(player.toDispatcher()))
+            living.handleEvent(this, data.dispatch(player.toDispatcher()))
+        }
     }
 }

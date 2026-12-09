@@ -36,11 +36,13 @@ object TriggerMobDrops : Trigger("ecomobs_mob_drops") {
         TriggerParameter.EVENT
     )
 
+    /**
+     * The drop location stands in when the drops fall on the ground.
+     */
     @EventHandler(ignoreCancelled = true)
     fun handle(event: EcoMobDropsEvent) {
         val player = event.player
 
-        // The drop location stands in when the drops fall on the ground.
         val dispatcher: Dispatcher<*> = player?.toDispatcher() ?: event.location.toDispatcher()
 
         this.dispatch(

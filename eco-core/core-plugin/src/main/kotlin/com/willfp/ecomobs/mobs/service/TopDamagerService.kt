@@ -13,24 +13,28 @@ data class Damager(
     val uuid: UUID, var damage: Double
 )
 
-/** The damage each player has done to each mob, for top damager rankings. */
+/**
+ * The damage each player has done to each mob, for top damager rankings.
+ *
+ * `damagers`: Damage per mob, keyed by the mob's UUID.
+ *
+ * Held here rather than in Bukkit metadata, whose backing store is one server-wide
+ * HashMap that every region thread would be writing to at once. Entries are dropped
+ * in [forget] when the mob is removed.
+ *
+ * `lastDamagers`: The last player to damage each mob, keyed by the mob's UUID.
+ */
 class TopDamagerService(
     private val places: () -> Int
 ) {
-    /**
-     * Damage per mob, keyed by the mob's UUID.
-     *
-     * Held here rather than in Bukkit metadata, whose backing store is one server-wide
-     * HashMap that every region thread would be writing to at once. Entries are dropped
-     * in [forget] when the mob is removed.
-     */
     private val damagers = ConcurrentHashMap<UUID, List<Damager>>()
 
-    /**
-     * The last player to damage each mob, keyed by the mob's UUID.
-     */
     private val lastDamagers = ConcurrentHashMap<UUID, UUID>()
 
+    /**
+     * A single atomic rebuild, so two players damaging the same mob from either side
+     * of a region border can't lose each other's contribution.
+     */
     fun credit(victim: Mob, player: Player, amount: Double) {
         if (amount <= 0.0) {
             return
@@ -38,10 +42,8 @@ class TopDamagerService(
 
         val uuid = player.uniqueId
 
-        // A single atomic rebuild, so two players damaging the same mob from either side
-        // of a region border can't lose each other's contribution.
         damagers.compute(victim.uniqueId) { _, existing ->
-            val updated = (existing ?: emptyList())
+            val updated = existing.orEmpty()
                 .filter { it.uuid != uuid }
                 .toMutableList()
 
@@ -57,13 +59,9 @@ class TopDamagerService(
     /**
      * The players who have damaged a mob, most damage first.
      */
-    fun getDamagers(mob: Mob): List<Damager> {
-        return damagers[mob.uniqueId] ?: emptyList()
-    }
+    fun getDamagers(mob: Mob): List<Damager> = damagers[mob.uniqueId].orEmpty()
 
-    fun getLastDamager(mob: Mob): UUID? {
-        return lastDamagers[mob.uniqueId]
-    }
+    fun getLastDamager(mob: Mob): UUID? = lastDamagers[mob.uniqueId]
 
     /**
      * Drops the damage recorded against a mob, once it is gone.
@@ -74,7 +72,7 @@ class TopDamagerService(
     }
 
     fun generatePlaceholders(mob: Mob): List<NamedValue> {
-        val topDamagers = damagers[mob.uniqueId] ?: emptyList()
+        val topDamagers = damagers[mob.uniqueId].orEmpty()
 
         return (0 until places()).flatMap { index ->
             val damager = topDamagers.getOrNull(index)
@@ -82,16 +80,20 @@ class TopDamagerService(
 
             listOf(
                 NamedValue(
-                    "top_damager_${index + 1}_name",
-                    if (damager == null) "" else offlinePlayer?.name ?: "Unknown"
+                    identifier = "top_damager_${index + 1}_name",
+                    value = if (damager == null) "" else offlinePlayer?.name ?: "Unknown"
                 ),
                 NamedValue(
-                    "top_damager_${index + 1}_display",
-                    if (damager == null) "" else offlinePlayer?.let { PlayerUtils.getSavedDisplayName(it) } ?: "Unknown"
+                    identifier = "top_damager_${index + 1}_display",
+                    value = if (damager == null) {
+                        ""
+                    } else {
+                        offlinePlayer?.let { PlayerUtils.getSavedDisplayName(it) } ?: "Unknown"
+                    }
                 ),
                 NamedValue(
-                    "top_damager_${index + 1}_damage",
-                    damager?.damage?.toNiceString() ?: "0"
+                    identifier = "top_damager_${index + 1}_damage",
+                    value = damager?.run { damage.toNiceString() } ?: "0"
                 )
             )
         }

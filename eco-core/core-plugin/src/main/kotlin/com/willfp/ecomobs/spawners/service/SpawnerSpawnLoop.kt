@@ -9,6 +9,9 @@ import wiki.ecohub.game.world.runOwnedAt
  *
  * The requirements the server used to apply - light, room, the nearby cap - are applied
  * by [SpawnerChecks] instead, so one loop covers EcoMobs spawners and vanilla ones alike.
+ *
+ * In `tickSpawners`: Spawning reads the spawner's block state and puts mobs into the world, so each
+ * chunk's spawners are ticked on the region that owns them.
  */
 class SpawnerSpawnLoop(
     private val context: SpawnerContext,
@@ -33,8 +36,6 @@ class SpawnerSpawnLoop(
     }
 
     private fun tickSpawners(elapsed: Int) {
-        // Spawning reads the spawner's block state and puts mobs into the world, so each
-        // chunk's spawners are ticked on the region that owns them.
         placed.forEachChunk { world, chunkX, chunkZ, spawners ->
             world.runOwnedAt(chunkX = chunkX, chunkZ = chunkZ, plugin = context.plugin) {
                 for (spawner in spawners) {

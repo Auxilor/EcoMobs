@@ -28,26 +28,12 @@ class SpawnMethodReplace(
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun handle(event: CreatureSpawnEvent) {
-        // Ignore custom spawns
-        if (event.spawnReason == CreatureSpawnEvent.SpawnReason.CUSTOM) {
-            return
-        }
+        val replaceable = event.spawnReason != CreatureSpawnEvent.SpawnReason.CUSTOM &&
+            event.entityType in toReplace &&
+            !Entities.isCustomEntity(event.entity)
+        val mob = if (replaceable && randDouble(min = 0.0, max = 100.0) <= chance) mobs().randomOrNull() else null
 
-        if (event.entityType !in toReplace) {
-            return
-        }
-
-        if (Entities.isCustomEntity(event.entity)) {
-            return
-        }
-
-        if (randDouble(0.0, 100.0) > chance) {
-            return
-        }
-
-        val mob = mobs().randomOrNull() ?: return
-
-        if (mob.spawn(event.entity.location, SpawnReason.NATURAL) != null) {
+        if (mob?.spawn(event.entity.location, SpawnReason.NATURAL) != null) {
             event.entity.remove()
         }
     }

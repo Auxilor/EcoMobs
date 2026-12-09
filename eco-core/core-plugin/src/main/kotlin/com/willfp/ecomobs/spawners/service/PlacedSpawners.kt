@@ -17,17 +17,14 @@ import org.bukkit.block.CreatureSpawner
  * and coming back can't lose a spawner. Dropping entries on unload instead would leave
  * every spawner in a chunk that was already loaded when the plugin enabled untracked,
  * as no [org.bukkit.event.world.ChunkLoadEvent] is ever fired for those.
+ *
+ * `byChunk`: The tracked locations in each chunk, so a chunk can be rebuilt without walking
+ * every spawner on the server, and so the tick loops can dispatch one task per
+ * occupied chunk instead of one per spawner.
  */
 class PlacedSpawners {
-    private data class ChunkPos(val world: UUID, val x: Int, val z: Int)
-
     private val loaded = ConcurrentHashMap<Location, PlacedSpawner>()
 
-    /**
-     * The tracked locations in each chunk, so a chunk can be rebuilt without walking
-     * every spawner on the server, and so the tick loops can dispatch one task per
-     * occupied chunk instead of one per spawner.
-     */
     private val byChunk = ConcurrentHashMap<ChunkPos, MutableSet<Location>>()
 
     fun set(location: Location, spawner: PlacedSpawner) {
@@ -56,12 +53,6 @@ class PlacedSpawners {
     operator fun get(location: Location): PlacedSpawner? = loaded[location]
 
     /**
-     * Every spawner tracked in [chunk], as an unmodifiable snapshot.
-     */
-    fun inChunk(chunk: Chunk): Collection<PlacedSpawner> =
-        inChunk(chunk.world, chunk.x, chunk.z)
-
-    /**
      * Every spawner tracked in the chunk at [chunkX], [chunkZ] in [world], without
      * needing the chunk itself, and so without loading it.
      *
@@ -69,7 +60,7 @@ class PlacedSpawners {
      * through [set] and [remove], never by writing to this.
      */
     fun inChunk(world: World, chunkX: Int, chunkZ: Int): Collection<PlacedSpawner> {
-        val locations = byChunk[ChunkPos(world.uid, chunkX, chunkZ)] ?: return emptyList()
+        val locations = byChunk[ChunkPos(world = world.uid, x = chunkX, z = chunkZ)] ?: return emptyList()
 
         return Collections.unmodifiableList(locations.mapNotNull { loaded[it] })
     }
@@ -81,8 +72,10 @@ class PlacedSpawners {
         set(state.location, state.toPlacedSpawner())
     }
 
-    fun contains(location: Location): Boolean = loaded.containsKey(location)
-
+    /**
+     * Dropped wholesale once empty, so the index doesn't grow a key per chunk
+     * that ever held a spawner.
+     */
     fun remove(location: Location) {
         if (loaded.remove(location) == null) {
             return
@@ -93,8 +86,6 @@ class PlacedSpawners {
         byChunk.computeIfPresent(pos) { _, locations ->
             locations.remove(location)
 
-            // Dropped wholesale once empty, so the index doesn't grow a key per chunk
-            // that ever held a spawner.
             locations.ifEmpty { null }
         }
     }
@@ -104,27 +95,23 @@ class PlacedSpawners {
      * block entities.
      */
     fun removeChunk(chunk: Chunk) {
-        val locations = byChunk.remove(ChunkPos(chunk.world.uid, chunk.x, chunk.z)) ?: return
+        val locations = byChunk.remove(ChunkPos(world = chunk.world.uid, x = chunk.x, z = chunk.z)) ?: return
 
         for (location in locations) {
             loaded.remove(location)
         }
     }
 
+    /**
+     * Removed from the index first, so the locations are still reachable even
+     * once the world reference behind them has gone.
+     */
     fun removeWorld(world: World) {
         val uid = world.uid
 
         for (pos in byChunk.keys) {
-            if (pos.world != uid) {
-                continue
-            }
-
-            // Removed from the index first, so the locations are still reachable even
-            // once the world reference behind them has gone.
-            val locations = byChunk.remove(pos) ?: continue
-
-            for (location in locations) {
-                loaded.remove(location)
+            if (pos.world == uid) {
+                byChunk.remove(pos)?.forEach { loaded.remove(it) }
             }
         }
     }
@@ -134,7 +121,8 @@ class PlacedSpawners {
         byChunk.clear()
     }
 
-    fun values(): Collection<PlacedSpawner> = loaded.values
+    val values: Collection<PlacedSpawner>
+        get() = loaded.values
 
     /**
      * Runs [action] once per chunk holding tracked spawners, with the spawners in it.
@@ -144,13 +132,11 @@ class PlacedSpawners {
      */
     fun forEachChunk(action: (World, Int, Int, Collection<PlacedSpawner>) -> Unit) {
         for ((pos, locations) in byChunk) {
-            if (locations.isEmpty()) {
-                continue
+            val world = if (locations.isEmpty()) null else Bukkit.getWorld(pos.world)
+
+            if (world != null) {
+                action(world, pos.x, pos.z, inChunk(world = world, chunkX = pos.x, chunkZ = pos.z))
             }
-
-            val world = Bukkit.getWorld(pos.world) ?: continue
-
-            action(world, pos.x, pos.z, inChunk(world, pos.x, pos.z))
         }
     }
 
@@ -160,14 +146,12 @@ class PlacedSpawners {
         byChunk.computeIfAbsent(pos) { ConcurrentHashMap.newKeySet() }
             .add(location)
     }
-
-    private fun chunkPosOf(location: Location): ChunkPos? {
-        if (!location.isWorldLoaded) {
-            return null
-        }
-
-        val world = location.world ?: return null
-
-        return ChunkPos(world.uid, location.blockX shr 4, location.blockZ shr 4)
-    }
 }
+
+private fun chunkPosOf(location: Location): ChunkPos? {
+    val world = if (location.isWorldLoaded) location.world else null
+
+    return world?.let { ChunkPos(world = it.uid, x = location.blockX shr 4, z = location.blockZ shr 4) }
+}
+
+private data class ChunkPos(val world: UUID, val x: Int, val z: Int)
