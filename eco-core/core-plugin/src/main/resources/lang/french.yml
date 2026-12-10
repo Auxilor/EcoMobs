@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cmonde non chargé"
   schedule-reset: "&c%quantity%&f points d'apparition programmés réinitialisés !"
 
-na: "N/D"
-
 configs:
   config:
     spawner-stacking:

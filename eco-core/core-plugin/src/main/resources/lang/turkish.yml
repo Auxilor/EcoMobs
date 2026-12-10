@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cdünya yüklü değil"
   schedule-reset: "&c%quantity%&f zamanlanmış doğma noktası sıfırlandı!"
 
-na: "Yok"
-
 configs:
   config:
     spawner-stacking:

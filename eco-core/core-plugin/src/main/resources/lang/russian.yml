@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cмир не загружен"
   schedule-reset: "Сброшено запланированных точек спавна: &c%quantity%&f!"
 
-na: "Н/Д"
-
 configs:
   config:
     spawner-stacking:

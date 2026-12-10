@@ -44,5 +44,3 @@ messages:
   schedule-due: "&edue"
   schedule-no-world: "&cworld not loaded"
   schedule-reset: "Reset &c%quantity%&f scheduled spawn points!"
-
-na: "N/A"

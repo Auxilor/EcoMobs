@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&c世界未加载"
   schedule-reset: "已重置 &c%quantity%&f 个定时生成点！"
 
-na: "无"
-
 configs:
   config:
     spawner-stacking:

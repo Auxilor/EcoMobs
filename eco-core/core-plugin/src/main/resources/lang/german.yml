@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cWelt nicht geladen"
   schedule-reset: "&c%quantity%&f geplante Spawnpunkte zurückgesetzt!"
 
-na: "k. A."
-
 configs:
   config:
     spawner-stacking:

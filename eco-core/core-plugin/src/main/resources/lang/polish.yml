@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cświat niezaładowany"
   schedule-reset: "Zresetowano zaplanowane punkty spawnu: &c%quantity%&f!"
 
-na: "b.d."
-
 configs:
   config:
     spawner-stacking:

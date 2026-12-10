@@ -45,8 +45,6 @@ messages:
   schedule-no-world: "&cmundo não carregado"
   schedule-reset: "&c%quantity%&f pontos de spawn programados redefinidos!"
 
-na: "N/D"
-
 configs:
   config:
     spawner-stacking:
