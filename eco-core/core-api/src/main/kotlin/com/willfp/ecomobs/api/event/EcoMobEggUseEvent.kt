@@ -12,9 +12,21 @@ import org.bukkit.event.HandlerList
  * tested. Cancelling stops the spawn and leaves the egg in the inventory.
  */
 class EcoMobEggUseEvent(
+    /**
+     * The mob the egg spawns.
+     */
     val mob: EcoMob,
+    /**
+     * Where the mob spawns.
+     */
     val location: Location,
+    /**
+     * The player using the egg, or null if a dispenser fired it.
+     */
     val player: Player?,
+    /**
+     * What used the egg.
+     */
     val source: Source
 ) : Event(), Cancellable {
     private var isCancelled: Boolean = false
@@ -42,9 +54,17 @@ class EcoMobEggUseEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

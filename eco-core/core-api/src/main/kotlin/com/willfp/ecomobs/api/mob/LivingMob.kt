@@ -7,12 +7,24 @@ import org.bukkit.entity.Player
 
 /** A spawned mob, alive in the world. */
 interface LivingMob {
+    /**
+     * The configured mob this is a spawn of.
+     */
     val mob: EcoMob
 
+    /**
+     * The entity in the world.
+     */
     val entity: Mob
 
+    /**
+     * Whether the entity is still alive and valid.
+     */
     val isAlive: Boolean
 
+    /**
+     * The formatted display name, with placeholders filled in.
+     */
     val displayName: String
 
     /** Ticks left until removed due to lifespan. */

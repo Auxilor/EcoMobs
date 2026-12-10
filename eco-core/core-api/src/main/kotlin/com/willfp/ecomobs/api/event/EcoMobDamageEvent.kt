@@ -19,6 +19,9 @@ class EcoMobDamageEvent(
      * The player who dealt the damage, or null if it came from elsewhere.
      */
     val player: Player?,
+    /**
+     * The cause of the damage.
+     */
     val cause: DamageCause,
     /**
      * The damage dealt. Writing to it writes back to the bukkit event.
@@ -35,9 +38,17 @@ class EcoMobDamageEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

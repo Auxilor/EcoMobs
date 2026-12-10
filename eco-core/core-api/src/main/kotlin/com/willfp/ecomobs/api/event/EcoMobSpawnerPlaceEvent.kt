@@ -14,6 +14,9 @@ class EcoMobSpawnerPlaceEvent(
     player: Player,
     override val location: Location,
     override val mobId: String?,
+    /**
+     * How many spawners are stacked in the placed item.
+     */
     val stackSize: Int
 ) : PlayerEvent(player), SpawnerEvent, Cancellable {
     private var isCancelled: Boolean = false
@@ -26,9 +29,17 @@ class EcoMobSpawnerPlaceEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

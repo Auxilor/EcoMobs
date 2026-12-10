@@ -4,6 +4,9 @@ import com.willfp.ecomobs.api.mob.EcoMob
 
 /** A group of mobs that share a way of spawning naturally. */
 interface MobCategory {
+    /**
+     * The category's ID.
+     */
     val id: String
 
     /** The mobs in this category. */

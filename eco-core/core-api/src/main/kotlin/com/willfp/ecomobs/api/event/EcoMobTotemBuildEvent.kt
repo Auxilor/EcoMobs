@@ -13,8 +13,17 @@ import org.bukkit.event.player.PlayerEvent
  * mob is spawned.
  */
 class EcoMobTotemBuildEvent(
+    /**
+     * The mob the totem spawns.
+     */
     val mob: EcoMob,
+    /**
+     * The totem that was built.
+     */
     val totem: SpawnTotem,
+    /**
+     * Where the mob spawns.
+     */
     val location: Location,
     player: Player
 ) : PlayerEvent(player), Cancellable {
@@ -28,9 +37,17 @@ class EcoMobTotemBuildEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

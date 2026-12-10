@@ -17,6 +17,9 @@ class EcoMobSpawnerBreakEvent(
     player: Player,
     override val location: Location,
     override val mobId: String?,
+    /**
+     * How many spawners were stacked in the block.
+     */
     val stackSize: Int,
     /**
      * Whether the spawner drops as an item. Starts as what the spawner's pickup setting
@@ -34,9 +37,17 @@ class EcoMobSpawnerBreakEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

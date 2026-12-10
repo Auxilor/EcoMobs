@@ -12,6 +12,9 @@ import org.bukkit.inventory.ItemStack
 
 /** A configured mob. */
 interface EcoMob {
+    /**
+     * The mob's ID.
+     */
     val id: String
 
     /** The category of the mob. */

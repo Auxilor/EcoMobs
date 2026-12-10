@@ -24,6 +24,9 @@ interface EcoMobsApi {
     /** The mobs that spawn on a schedule. */
     val schedules: ScheduledSpawnsManager
 
+    /**
+     * Static access to the registered API.
+     */
     companion object {
         /** The registered API, or null while EcoMobs is not enabled. */
         @JvmStatic

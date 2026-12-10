@@ -11,6 +11,9 @@ import org.bukkit.event.HandlerList
 class EcoMobSpawnerExplodeEvent(
     override val location: Location,
     override val mobId: String?,
+    /**
+     * How many spawners are stacked in the block.
+     */
     val stackSize: Int,
     /**
      * Whether the spawner survives the explosion. Starts as the spawner's own
@@ -20,9 +23,17 @@ class EcoMobSpawnerExplodeEvent(
 ) : Event(), SpawnerEvent {
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /**
+     * Holds the handler list shared by every instance of this event.
+     */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }
