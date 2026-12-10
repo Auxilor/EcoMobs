@@ -45,7 +45,7 @@ Both the `give` and `modify` commands accept the following attributes:
 | `no-ai`            | `true` \| `false`                             | Whether spawned mobs have their AI disabled          | `ecomobs.command.spawner.modify.no-ai`             |
 | `stack-size`       | `<value>`                                      | How many spawners it stands in for (min 1, not capped by `max-size`) | `ecomobs.command.spawner.modify.stack-size`        |
 
-Leaving out an attribute's value, or giving one that isn't valid, replies with what it takes, for example `delay needs a value! Usage: delay <min ticks> <max ticks>`. The messages are `spawner-missing-value` and `spawner-invalid-value` in `lang.yml`.
+Leaving out an attribute's value, or giving one that isn't valid, replies with what it takes, for example `delay needs a value! Usage: delay <min ticks> <max ticks>`. The messages are `spawner-missing-value` and `spawner-invalid-value` in your language file.
 
 ### Additional Permissions
 

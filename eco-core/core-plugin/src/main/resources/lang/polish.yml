@@ -1,0 +1,67 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&9&lEcoMobs &8» &f"
+  no-permission: "&cNie masz do tego uprawnień!"
+  not-player: "&cTej komendy może użyć tylko gracz"
+  invalid-command: "&cNieznana podkomenda!"
+  reloaded: "Przeładowano w %time%ms! Wczytano moby: %count%."
+
+  needs-player: "&cMusisz podać gracza"
+  invalid-player: "&cNieprawidłowy gracz!"
+  specify-mob: "&cMusisz podać prawidłowego moba!"
+  invalid-location: "&cNieprawidłowa lokalizacja!"
+  spawned: "Zespawnowano &c%quantity%x %mob%&f!"
+  killed-mobs: "Zabito moby: &c%quantity%&f!"
+  gave-egg: "Dano graczowi %player%&f jajo: %mob%&f!"
+
+  spawner-give: "Dano graczowi %player% spawner: &c%mob%&f!"
+  spawner-invalid-mob: "&cNieprawidłowy mob! Podaj prawidłowe ID EcoMoba lub typ moba z vanilli."
+  spawner-no-target: "&cMusisz trzymać spawner lub patrzeć na niego z odległości do 5 bloków!"
+  spawner-modified: "&aUstawiono &c%attribute%&a na &c%value%&a!"
+  spawner-invalid-value: "&cNieprawidłowa wartość dla &c%attribute%&c! Użycie: &f%attribute% %usage%"
+  spawner-missing-value: "&c%attribute% wymaga wartości! Użycie: &f%attribute% %usage%"
+  spawner-cannot-pickup: "&cNie masz uprawnień, aby podnieść ten spawner!"
+
+  schedule-none: "&cBrak zaplanowanych punktów spawnu!"
+  schedule-invalid-mob: "&cMusisz podać moba z zaplanowanym spawnem!"
+  schedule-list-header: "&fZaplanowane punkty spawnu &8- &fstrona %page%/%pages%"
+  schedule-invalid-point: "&cMusisz podać prawidłowy punkt lub all!"
+  schedule-status: "&f%mob%:%point% &8- &fżywe &a%alive%/%max% &8- %next%"
+  schedule-next-in: "&enastępny za %time%"
+  schedule-due: "&ezaraz"
+  schedule-no-world: "&cświat niezaładowany"
+  schedule-reset: "Zresetowano zaplanowane punkty spawnu: &c%quantity%&f!"
+
+configs:
+  config:
+    spawner-stacking:
+      hologram:
+        line: "&f%size%x &7Spawner: %mob_formatted%"
+    spawner-display:
+      title: "&fSpawner: %mob%"
+      lore:
+        - "&8Mob: &f%mob%"
+        - "&8Opóźnienie: &f%delay_min%-%delay_max% ticków"
+        - "&8Promień: &f%radius%"
+        - "&8Zasięg gracza: &f%player_range%"
+        - "&8Liczba: &f%count%"
+        - "&8Maks. w pobliżu: &f%max_nearby%"
+        - "&8Podnoszenie: &f%pickup%"
+        - "&8Cząsteczka: &f%particle%"
+        - "&8Odporny na wybuchy: &f%explosion_proof%"
+        - "&8Bez SI: &f%no_ai%"
+      stacked-lore:
+        - "&8Stos: &f%size%&8/&f%max_stack_size%"

@@ -1,0 +1,67 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&9&lEcoMobs &8» &f"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% yaratık yüklendi."
+
+  needs-player: "&cBir oyuncu belirtmelisin"
+  invalid-player: "&cGeçersiz oyuncu!"
+  specify-mob: "&cGeçerli bir yaratık belirtmelisin!"
+  invalid-location: "&cGeçersiz konum!"
+  spawned: "&c%quantity%x %mob%&f çağrıldı!"
+  killed-mobs: "&c%quantity%&f yaratık öldürüldü!"
+  gave-egg: "%player%&f adlı oyuncuya %mob%&f yumurtası verildi!"
+
+  spawner-give: "%player% adlı oyuncuya &c%mob%&f spawner'ı verildi!"
+  spawner-invalid-mob: "&cGeçersiz yaratık! Geçerli bir EcoMob kimliği veya vanilla varlık türü belirt."
+  spawner-no-target: "&cBir spawner tutmalı ya da 5 blok içindeki birine bakmalısın!"
+  spawner-modified: "&a&c%attribute%&a, &c%value%&a olarak ayarlandı!"
+  spawner-invalid-value: "&c&c%attribute%&c için geçersiz değer! Kullanım: &f%attribute% %usage%"
+  spawner-missing-value: "&c%attribute% bir değer gerektiriyor! Kullanım: &f%attribute% %usage%"
+  spawner-cannot-pickup: "&cBu spawner'ı almak için iznin yok!"
+
+  schedule-none: "&cZamanlanmış doğma noktası yok!"
+  schedule-invalid-mob: "&cZamanlanmış doğması olan bir yaratık belirtmelisin!"
+  schedule-list-header: "&fZamanlanmış doğma noktaları &8- &fsayfa %page%/%pages%"
+  schedule-invalid-point: "&cGeçerli bir nokta ya da all belirtmelisin!"
+  schedule-status: "&f%mob%:%point% &8- &fcanlı &a%alive%/%max% &8- %next%"
+  schedule-next-in: "&esonraki %time% içinde"
+  schedule-due: "&ehazır"
+  schedule-no-world: "&cdünya yüklü değil"
+  schedule-reset: "&c%quantity%&f zamanlanmış doğma noktası sıfırlandı!"
+
+configs:
+  config:
+    spawner-stacking:
+      hologram:
+        line: "&f%size%x &7%mob_formatted% Spawner"
+    spawner-display:
+      title: "&f%mob% Spawner"
+      lore:
+        - "&8Yaratık: &f%mob%"
+        - "&8Gecikme: &f%delay_min%-%delay_max% tick"
+        - "&8Yarıçap: &f%radius%"
+        - "&8Oyuncu Menzili: &f%player_range%"
+        - "&8Sayı: &f%count%"
+        - "&8Maks. Yakında: &f%max_nearby%"
+        - "&8Toplama: &f%pickup%"
+        - "&8Parçacık: &f%particle%"
+        - "&8Patlamaya Dayanıklı: &f%explosion_proof%"
+        - "&8Yapay Zekâ Yok: &f%no_ai%"
+      stacked-lore:
+        - "&8Yığın: &f%size%&8/&f%max_stack_size%"
