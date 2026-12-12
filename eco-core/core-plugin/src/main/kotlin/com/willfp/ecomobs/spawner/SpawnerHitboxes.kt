@@ -1,11 +1,11 @@
 package com.willfp.ecomobs.spawner
 
 import org.bukkit.Location
+import org.bukkit.World
 import org.bukkit.entity.Entity
 import org.bukkit.util.BoundingBox
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
-import kotlin.math.max
 
 /**
  * How big a spawner mob is, so a spawn spot can be checked against the whole of the mob
@@ -18,8 +18,17 @@ import kotlin.math.max
  *
  * Without this an iron golem, 1.4 blocks wide, spawns with its sides in the blocks next
  * to it, and an enderman, near 3 blocks tall, spawns with its head in the ceiling.
+ *
+ * A box is shrunk a hair before it is checked, as vanilla does, so a mob stood exactly
+ * on a floor or flush against a wall isn't counted as inside it. The blocks below the
+ * box are checked too, as a fence or wall reaches half a block above its own cell. A
+ * block in an unloaded chunk counts as in the way, as reading it would load the chunk.
  */
 object SpawnerHitboxes {
+    private const val EPSILON = 1.0E-7
+
+    private const val CHUNK_SHIFT = 4
+
     private val sizes = ConcurrentHashMap<String, HitboxSize>()
 
     /**
@@ -32,10 +41,10 @@ object SpawnerHitboxes {
      */
     fun learn(mobId: String, entity: Entity) {
         val box = entity.boundingBox
-        val size = HitboxSize(max(box.widthX, box.widthZ), box.height)
+        val size = HitboxSize(width = box.widthX.coerceAtLeast(box.widthZ), height = box.height)
 
         sizes.merge(mobId, size) { old, new ->
-            HitboxSize(max(old.width, new.width), max(old.height, new.height))
+            HitboxSize(width = old.width.coerceAtLeast(new.width), height = old.height.coerceAtLeast(new.height))
         }
     }
 
@@ -52,7 +61,7 @@ object SpawnerHitboxes {
     fun fits(location: Location, size: HitboxSize): Boolean {
         val half = size.width / 2
 
-        return isClear(
+        return isClearOfBlocks(
             location,
             BoundingBox(
                 location.x - half, location.y, location.z - half,
@@ -62,48 +71,48 @@ object SpawnerHitboxes {
     }
 
     /**
-     * Whether [entity] is clear of every block where it stands.
+     * Whether [entity], just spawned as [mobId], can stay where it is, learning its size
+     * on the way. One that doesn't fit is removed. Null, a spawn another plugin
+     * cancelled, counts as kept, as that isn't a lack of room.
      */
-    fun fits(entity: Entity): Boolean = isClear(entity.location, entity.boundingBox)
-
-    /**
-     * Whether [box] is clear of the collision shape of every block it reaches into.
-     *
-     * Shrunk a hair first, as vanilla does, so a mob stood exactly on a floor or flush
-     * against a wall isn't counted as inside it. A block in an unloaded chunk counts as
-     * in the way, as reading it would load the chunk.
-     */
-    private fun isClear(location: Location, box: BoundingBox): Boolean {
-        val world = location.world ?: return false
-        val inner = box.clone().expand(-EPSILON)
-
-        for (x in floor(inner.minX).toInt()..floor(inner.maxX).toInt()) {
-            for (z in floor(inner.minZ).toInt()..floor(inner.maxZ).toInt()) {
-                if (!world.isChunkLoaded(x shr 4, z shr 4)) {
-                    return false
-                }
-
-                for (y in floor(inner.minY).toInt()..floor(inner.maxY).toInt()) {
-                    val block = world.getBlockAt(x, y, z)
-
-                    if (block.isPassable) {
-                        continue
-                    }
-
-                    // The shape is relative to the block's own corner.
-                    val relative = inner.clone().shift(-x.toDouble(), -y.toDouble(), -z.toDouble())
-
-                    if (block.collisionShape.overlaps(relative)) {
-                        return false
-                    }
-                }
-            }
+    fun keepIfFits(mobId: String, entity: Entity?): Boolean {
+        if (entity == null || !SpawnerSettings.checkSpawnSpace) {
+            return true
         }
 
-        return true
+        learn(mobId, entity)
+
+        return fits(entity).also { fits ->
+            if (!fits) {
+                entity.remove()
+            }
+        }
     }
 
-    private const val EPSILON = 1.0E-7
+    /**
+     * Whether [entity] is clear of every block where it stands.
+     */
+    fun fits(entity: Entity): Boolean = isClearOfBlocks(entity.location, entity.boundingBox)
+
+    private fun isClearOfBlocks(location: Location, box: BoundingBox): Boolean {
+        val world = location.world ?: return false
+        val inner = box.clone().expand(-EPSILON)
+        val zRange = floor(inner.minZ).toInt()..floor(inner.maxZ).toInt()
+
+        return (floor(inner.minX).toInt()..floor(inner.maxX).toInt()).all { x ->
+            zRange.all { z ->
+                world.isChunkLoaded(x shr CHUNK_SHIFT, z shr CHUNK_SHIFT) && isColumnClear(world, x, z, inner)
+            }
+        }
+    }
+
+    private fun isColumnClear(world: World, x: Int, z: Int, box: BoundingBox): Boolean =
+        (floor(box.minY).toInt() - 1..floor(box.maxY).toInt()).all { y ->
+            val block = world.getBlockAt(x, y, z)
+
+            block.isPassable ||
+                !block.collisionShape.overlaps(box.clone().shift(-x.toDouble(), -y.toDouble(), -z.toDouble()))
+        }
 }
 
 /**

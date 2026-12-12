@@ -4,14 +4,12 @@ import com.willfp.ecomobs.event.EcoMobStackMergeEvent
 import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.mob.impl.ecoMobId
 import com.willfp.ecomobs.scheduled.scheduledPoint
-import com.willfp.ecomobs.spawner.entityFromNaturalSpawnerKey
-import com.willfp.ecomobs.spawner.entityFromSpawnerKey
+import com.willfp.ecomobs.spawner.SpawnerOrigin
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Ageable
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Tameable
-import org.bukkit.persistence.PersistentDataType
 
 object MobStacks {
     /**
@@ -37,7 +35,7 @@ object MobStacks {
             return false
         }
 
-        if (!isStackableSource(mob)) {
+        if (!hasStackableOrigin(SpawnerOrigin.readFrom(mob))) {
             return false
         }
 
@@ -67,23 +65,9 @@ object MobStacks {
         return true
     }
 
-    /**
-     * Whether where [mob] came from lets it stack: from any spawner, or only from one a
-     * player placed, as the config says.
-     */
-    private fun isStackableSource(mob: Mob): Boolean {
-        val pdc = mob.persistentDataContainer
-
-        if (StackSettings.spawnerMobsOnly && !pdc.has(entityFromSpawnerKey, PersistentDataType.BYTE)) {
-            return false
-        }
-
-        if (!StackSettings.naturalSpawnerMobs && pdc.has(entityFromNaturalSpawnerKey, PersistentDataType.BYTE)) {
-            return false
-        }
-
-        return true
-    }
+    private fun hasStackableOrigin(origin: SpawnerOrigin): Boolean =
+        (!StackSettings.spawnerMobsOnly || origin.fromSpawner) &&
+            (StackSettings.naturalSpawnerMobs || !origin.fromNaturalSpawner)
 
     private fun isBlacklisted(mob: Mob): Boolean {
         if (StackSettings.blacklist.isEmpty()) {
@@ -147,19 +131,21 @@ object MobStacks {
         val type = mob.type
         val ecoMobId = mob.ecoMobId
         val isAdult = isAdult(mob)
+        val origin = SpawnerOrigin.readFrom(mob)
 
         // The first stack that fits rather than the nearest one, as picking the nearest
         // means running every check against every mob standing nearby - which is how a
         // wall of spawners used to hold the server thread for a minute at a time.
         val target = mob.getNearbyEntities(radius, radius, radius)
-            .firstOrNull {
-                it is Mob &&
-                        it.type == type &&
-                        it.uniqueId != mob.uniqueId &&
-                        it.stack.size + size <= maxSize &&
-                        (!StackSettings.matchAge || isAdult(it) == isAdult) &&
-                        it.ecoMobId == ecoMobId &&
-                        canStack(it)
+            .firstOrNull { candidate ->
+                candidate is Mob &&
+                        candidate.type == type &&
+                        candidate.uniqueId != mob.uniqueId &&
+                        candidate.stack.size + size <= maxSize &&
+                        (!StackSettings.matchAge || isAdult(candidate) == isAdult) &&
+                        candidate.ecoMobId == ecoMobId &&
+                        origin.canShareStackWith(SpawnerOrigin.readFrom(candidate)) &&
+                        canStack(candidate)
             } as? Mob
             ?: return false
 
@@ -184,9 +170,9 @@ object MobStacks {
      * This is how a spawner puts a whole cycle into the world without putting an entity
      * per mob into it: the mobs become stack size on something already standing there.
      * Nothing is spawned, so [EcoMobStackMergeEvent] is not called - no mob was absorbed
-     * into another.
+     * into another. Only a stack whose mobs share [origin]'s treatment is joined.
      */
-    fun addToNearbyStack(location: Location, mobId: String, amount: Int): Int {
+    fun addToNearbyStack(location: Location, mobId: String, amount: Int, origin: SpawnerOrigin): Int {
         if (!StackSettings.enabled || amount <= 0) {
             return 0
         }
@@ -196,11 +182,12 @@ object MobStacks {
         val maxSize = StackSettings.maxSize
 
         val target = world.getNearbyEntities(location, radius, radius, radius)
-            .firstOrNull {
-                it is Mob &&
-                        it.stack.size < maxSize &&
-                        isKind(it, mobId) &&
-                        canStack(it)
+            .firstOrNull { candidate ->
+                candidate is Mob &&
+                        candidate.stack.size < maxSize &&
+                        isKind(candidate, mobId) &&
+                        origin.canShareStackWith(SpawnerOrigin.readFrom(candidate)) &&
+                        canStack(candidate)
             } as? Mob
             ?: return 0
 

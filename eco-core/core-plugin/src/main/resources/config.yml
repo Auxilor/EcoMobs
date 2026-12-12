@@ -121,7 +121,7 @@ spawners:
   # explicitly set as a baby (e.g. "zombie baby") is left alone.
   allow-babies: true
 
-  # Whether mobs from placed spawners spawn with one heart, so a single hit kills them.
+  # Whether mobs from placed spawners spawn with one heart (2 health).
   # Natural spawners (dungeon spawners and the like) are left alone until mined and
   # placed again, after which they follow this too.
   spawn-one-hit: false

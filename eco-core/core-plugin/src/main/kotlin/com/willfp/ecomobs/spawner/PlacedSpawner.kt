@@ -156,13 +156,13 @@ class PlacedSpawner(
         }
 
         val type = resolveEntityType(mobId)
-        val natural = state.isNaturalSpawner
+        val mob = SpawnerMob(mobId, noAI, state.isNaturalSpawner)
 
         // With mob stacking on, the cycle goes in as stack size rather than as an entity
         // per mob, which is what keeps a wall of spawners from filling the world. A
         // natural spawner whose mobs aren't to stack spawns them one entity each.
-        if (StackSettings.enabled && (!natural || StackSettings.naturalSpawnerMobs)) {
-            return spawnStacked(mobId, toSpawn, noAI, spawnRange, type, natural)
+        if (StackSettings.enabled && (!mob.natural || StackSettings.naturalSpawnerMobs)) {
+            return spawnStacked(mob, toSpawn, spawnRange, type)
         }
 
         var spawnedAny = false
@@ -170,8 +170,8 @@ class PlacedSpawner(
         repeat(minOf(toSpawn, budget)) {
             // A mob with nowhere to go is lost rather than retried elsewhere, which is
             // what vanilla does with a failed attempt.
-            val spawned = spawnFitted(mobId, spawnRange, type) { spawnLocation ->
-                spawnFromSpawner(location, spawnLocation, mobId, noAI, natural = natural)
+            val spawned = spawnWhereItFits(mobId, spawnRange, type) { spawnLocation ->
+                spawnFromSpawner(location, spawnLocation, mob)
             }
 
             if (spawned) {
@@ -208,41 +208,28 @@ class PlacedSpawner(
      * entities.
      */
     private fun spawnStacked(
-        mobId: String,
+        mob: SpawnerMob,
         toSpawn: Int,
-        noAI: Boolean,
         spawnRange: Int,
-        type: EntityType?,
-        natural: Boolean
+        type: EntityType?
     ): CycleResult {
-        if (MobStacks.addToNearbyStack(location, mobId, toSpawn) > 0) {
+        if (MobStacks.addToNearbyStack(location, mob.mobId, toSpawn, mob.origin) > 0) {
             return CycleResult.SPAWNED
         }
 
-        val spawned = spawnFitted(mobId, spawnRange, type) { spawnLocation ->
+        val spawned = spawnWhereItFits(mob.mobId, spawnRange, type) { spawnLocation ->
             spawnFromSpawner(
                 location,
                 spawnLocation,
-                mobId,
-                noAI,
-                toSpawn.coerceAtMost(StackSettings.maxSize),
-                natural
+                mob,
+                toSpawn.coerceAtMost(StackSettings.maxSize)
             )
         }
 
         return if (spawned) CycleResult.SPAWNED else CycleResult.BLOCKED
     }
 
-    /**
-     * Finds [mobId] somewhere to stand and puts it there with [spawn], making sure the
-     * whole of the mob fits - not just its feet. False if there was nowhere to put it.
-     *
-     * Until one has spawned, how big [mobId] is isn't known, so the first one goes
-     * where only its feet were checked. If it turns out not to fit there - an iron golem
-     * with its sides in a wall, an enderman with its head in the ceiling - it's taken
-     * back out and put somewhere that fits now its size is known.
-     */
-    private fun spawnFitted(
+    private fun spawnWhereItFits(
         mobId: String,
         spawnRange: Int,
         type: EntityType?,
@@ -250,31 +237,8 @@ class PlacedSpawner(
     ): Boolean {
         val spawnLocation = findSpawnLocation(spawnRange, type, mobId) ?: return false
 
-        // Null when another plugin cancelled the spawn, which isn't a lack of room.
-        val entity = spawn(spawnLocation) ?: return true
-
-        if (!SpawnerSettings.checkSpawnSpace) {
-            return true
-        }
-
-        val checkedAgainst = SpawnerHitboxes[mobId]
-        SpawnerHitboxes.learn(mobId, entity)
-
-        // The spot was already checked against a size at least this big.
-        if (checkedAgainst != null && checkedAgainst == SpawnerHitboxes[mobId]) {
-            return true
-        }
-
-        if (SpawnerHitboxes.fits(entity)) {
-            return true
-        }
-
-        entity.remove()
-
-        val retryLocation = findSpawnLocation(spawnRange, type, mobId) ?: return false
-        spawn(retryLocation)?.let { SpawnerHitboxes.learn(mobId, it) }
-
-        return true
+        return SpawnerHitboxes.keepIfFits(mobId, spawn(spawnLocation)) ||
+            findSpawnLocation(spawnRange, type, mobId)?.let { SpawnerHitboxes.keepIfFits(mobId, spawn(it)) } == true
     }
 
     /**
