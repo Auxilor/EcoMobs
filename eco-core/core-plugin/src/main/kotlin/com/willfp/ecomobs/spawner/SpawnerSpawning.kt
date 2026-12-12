@@ -123,7 +123,7 @@ internal fun warnUnknownMob(spawnerLocation: Location, mobId: String) {
  * chicken that was already standing there, and that chicken is left alone, just
  * without its rider.
  */
-private fun Entity.removeJockeyParts() {
+internal fun Entity.removeJockeyParts() {
     vehicle?.let { mount ->
         leaveVehicle()
 

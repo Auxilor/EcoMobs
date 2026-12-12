@@ -72,8 +72,9 @@ object SpawnerHitboxes {
 
     /**
      * Whether [entity], just spawned as [mobId], can stay where it is, learning its size
-     * on the way. One that doesn't fit is removed. Null, a spawn another plugin
-     * cancelled, counts as kept, as that isn't a lack of room.
+     * on the way. One that doesn't fit is removed, along with any jockey parts spawned
+     * with it. Null, a spawn another plugin cancelled, counts as kept, as that isn't a
+     * lack of room.
      */
     fun keepIfFits(mobId: String, entity: Entity?): Boolean {
         if (entity == null || !SpawnerSettings.checkSpawnSpace) {
@@ -84,6 +85,7 @@ object SpawnerHitboxes {
 
         return fits(entity).also { fits ->
             if (!fits) {
+                entity.removeJockeyParts()
                 entity.remove()
             }
         }
