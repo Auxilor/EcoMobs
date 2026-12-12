@@ -85,7 +85,7 @@ spawners:
     spawn-range: 4
     player-range: 16
     max-nearby: 6
-    pickup: deny
+    pickup: silk_touch
   checks:
     spawn-space: true
     solid-ground: false
@@ -166,7 +166,7 @@ The settings vanilla spawners tick with — dungeon spawners, `/setblock` and wo
 | `spawn-range` | `4` | `4` |
 | `player-range` | `16` | `16` |
 | `max-nearby` | `6` | `6` |
-| `pickup` | `deny` | - |
+| `pickup` | `silk_touch` | - |
 
 The delay defaults are half vanilla's, so dungeon spawners fire twice as often. Set them to `200` and `800` for vanilla timing.
 
@@ -192,7 +192,7 @@ Vanilla's spawn randomisation sometimes gives a spawned mob a mount or a rider: 
 
 ### `spawn-one-hit`
 
-`spawn-one-hit: true` spawns mobs from placed spawners with one heart, so any hit kills them. Natural spawners, such as dungeon spawners, keep their mobs' normal health; once one is mined and placed again it counts as placed and follows the setting. With mob stacking on, each mob in a stack takes one hit.
+`spawn-one-hit: true` spawns mobs from placed spawners with one heart (2 health), so a hit of 2 damage or more kills them. Natural spawners, such as dungeon spawners, keep their mobs' normal health; once one is mined and placed again it counts as placed and follows the setting. With mob stacking on, each mob in a stack starts on one heart.
 
 ### `redstone-deactivates`
 
