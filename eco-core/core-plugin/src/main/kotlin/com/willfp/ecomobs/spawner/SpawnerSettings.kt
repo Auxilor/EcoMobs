@@ -136,13 +136,15 @@ object SpawnerSettings {
      * as some zombies, piglins and the like do. With stacking on, one baby can carry a
      * whole cycle's worth of mobs, and the stack stays a baby until it is gone.
      */
+    @Volatile
     var allowBabies = true
         private set
 
     /**
-     * Whether mobs from placed spawners spawn with one heart, so a single hit kills them.
+     * Whether mobs from placed spawners spawn with one heart (2 health).
      * Natural spawners keep their mobs' health until mined and placed again.
      */
+    @Volatile
     var spawnOneHit = false
         private set
 
@@ -324,6 +326,7 @@ object VanillaSpawnerDefaults {
      * moving a dungeon spawner turns it into a farm spawner. The spawner keeps its AI for
      * as long as it stays where the world put it.
      */
+    @Volatile
     var noAIWhenMined = true
         private set
 
@@ -331,6 +334,7 @@ object VanillaSpawnerDefaults {
      * Whether breaking a vanilla spawner a player has placed drops XP. A natural one
      * always drops it, on the one break it gets as a natural spawner, as in vanilla.
      */
+    @Volatile
     var placedXp = false
         private set
 

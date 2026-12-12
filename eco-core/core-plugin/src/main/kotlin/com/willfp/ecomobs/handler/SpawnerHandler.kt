@@ -168,12 +168,6 @@ object SpawnerHandler : Listener {
         val state = block.state as? CreatureSpawner ?: return
         val natural = state.isNaturalSpawner
 
-        // Placing and mining a spawner over and over would otherwise be an XP farm.
-        // EcoMobs' own spawners are left to drop XP as vanilla would.
-        if (state.isVanillaSpawner && !natural && !VanillaSpawnerDefaults.placedXp) {
-            event.expToDrop = 0
-        }
-
         if (!state.spawner.isCustomSpawner) {
             PlacedSpawners.remove(block.location)
             SpawnerHolograms.refresh(block.location)
@@ -218,7 +212,7 @@ object SpawnerHandler : Listener {
             PlacedSpawners.sync(state)
 
             if (unstackEvent.dropsItem) {
-                block.world.dropItemNaturally(block.location, minedItem(state, natural, taken))
+                block.world.dropItemNaturally(block.location, minedSpawnerItem(state, natural, taken))
             }
 
             SpawnerHolograms.refresh(block.location)
@@ -242,7 +236,7 @@ object SpawnerHandler : Listener {
 
         if (breakEvent.dropsItem) {
             event.isDropItems = false
-            block.world.dropItemNaturally(block.location, minedItem(state, natural, stackSize))
+            block.world.dropItemNaturally(block.location, minedSpawnerItem(state, natural, stackSize))
         }
 
         PlacedSpawners.remove(block.location)
@@ -250,19 +244,33 @@ object SpawnerHandler : Listener {
     }
 
     /**
-     * The item a mined spawner gives back. A natural spawner's comes out with no-ai when
-     * the config asks for it; a placed spawner's is exactly the spawner it was.
+     * Stops a vanilla spawner a player has placed dropping XP, as placing and mining one
+     * over and over would otherwise be an XP farm. EcoMobs' own spawners and natural
+     * ones drop XP as vanilla would.
      */
-    private fun minedItem(state: CreatureSpawner, natural: Boolean, amount: Int): ItemStack {
+    @EventHandler(ignoreCancelled = true)
+    fun handlePlacedSpawnerXp(event: BlockBreakEvent) {
+        if (event.block.type != Material.SPAWNER || VanillaSpawnerDefaults.placedXp) {
+            return
+        }
+
+        val state = event.block.state as? CreatureSpawner ?: return
+
+        if (state.isVanillaSpawner && !state.isNaturalSpawner) {
+            event.expToDrop = 0
+        }
+    }
+
+    private fun minedSpawnerItem(state: CreatureSpawner, natural: Boolean, amount: Int): ItemStack {
         val item = state.toSpawnerItem(amount)
 
         if (!natural || !VanillaSpawnerDefaults.noAIWhenMined) {
             return item
         }
 
-        val fis = item.fast()
-        fis.spawner.noAI = true
-        return fis.unwrap()
+        val fastItem = item.fast()
+        fastItem.spawner.noAI = true
+        return fastItem.unwrap()
     }
 
     /**

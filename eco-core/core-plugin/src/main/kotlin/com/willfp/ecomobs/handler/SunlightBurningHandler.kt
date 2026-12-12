@@ -28,6 +28,7 @@ object SunlightBurningSettings {
      * Whether only mobs from spawners are kept from burning, leaving every other mob of
      * the listed types to burn in daylight as normal.
      */
+    @Volatile
     var spawnerMobsOnly = false
         private set
 

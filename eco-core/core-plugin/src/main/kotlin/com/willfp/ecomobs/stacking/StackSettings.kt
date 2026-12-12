@@ -35,12 +35,14 @@ object StackSettings {
      * Whether only mobs from spawners stack, leaving natural spawns, spawn eggs and
      * every other source alone.
      */
+    @Volatile
     var spawnerMobsOnly = false
         private set
 
     /**
      * Whether mobs from a spawner the world generated, that no player has placed, stack.
      */
+    @Volatile
     var naturalSpawnerMobs = true
         private set
 
