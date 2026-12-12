@@ -27,6 +27,9 @@ val spawnerExplosionProofKey = namespacedKeyOf("ecomobs", "spawner_explosion_pro
 val spawnerStackSizeKey = namespacedKeyOf("ecomobs", "spawner_stack_size")
 val spawnerNoAIKey = namespacedKeyOf("ecomobs", "spawner_no_ai")
 val spawnerAdoptedKey = namespacedKeyOf("ecomobs", "spawner_adopted")
+val spawnerPlacedKey = namespacedKeyOf("ecomobs", "spawner_placed")
+val entityFromNaturalSpawnerKey = namespacedKeyOf("ecomobs", "from_natural_spawner")
+val entityFromPlacedSpawnerKey = namespacedKeyOf("ecomobs", "from_placed_spawner")
 
 /**
  * The per-spawner settings that are numbers, which are the ones an adopted spawner can
@@ -83,6 +86,17 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
         get() = pdc.get(spawnerAdoptedKey, PersistentDataType.BYTE) == 1.toByte()
         set(value) {
             if (value) pdc.set(spawnerAdoptedKey, PersistentDataType.BYTE, 1) else pdc.remove(spawnerAdoptedKey)
+        }
+
+    /**
+     * Whether a player put this spawner where it is, by placing it or by stacking onto
+     * it. Only ever written on a placed block, never carried by an item, so a spawner
+     * mined and placed again is marked afresh.
+     */
+    var isPlaced: Boolean
+        get() = pdc.get(spawnerPlacedKey, PersistentDataType.BYTE) == 1.toByte()
+        set(value) {
+            if (value) pdc.set(spawnerPlacedKey, PersistentDataType.BYTE, 1) else pdc.remove(spawnerPlacedKey)
         }
 
     var mob: String?
@@ -193,6 +207,23 @@ val FastItemStack.spawner: SpawnerData
 
 val CreatureSpawner.spawner: SpawnerData
     get() = SpawnerData(persistentDataContainer)
+
+/**
+ * Whether this spawner is still where the world put it: a dungeon spawner, or one from
+ * `/setblock` or a world edit, that no player has placed or stacked onto.
+ *
+ * EcoMobs spawners that were never adopted came from an item, so they count as placed
+ * even if they were put down before placements were marked.
+ */
+val CreatureSpawner.isNaturalSpawner: Boolean
+    get() = !spawner.isPlaced && isVanillaSpawner
+
+/**
+ * Whether this spawner started out as a vanilla one, wherever it is now: never given
+ * EcoMobs data, or adopted. EcoMobs' own spawners, from commands and items, are not.
+ */
+val CreatureSpawner.isVanillaSpawner: Boolean
+    get() = spawner.isAdopted || !spawner.isCustomSpawner
 
 fun CreatureSpawner.applyVanillaSettings() {
     val data = spawner

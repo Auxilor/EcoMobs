@@ -5,9 +5,11 @@ import com.willfp.ecomobs.event.EcoMobStackSplitEvent
 import com.willfp.ecomobs.mob.SpawnReason
 import com.willfp.ecomobs.mob.impl.ecoMob
 import com.willfp.ecomobs.plugin
+import com.willfp.ecomobs.spawner.SpawnerOrigin
+import com.willfp.ecomobs.spawner.SpawnerSettings
+import com.willfp.ecomobs.spawner.applySpawnerOneHit
 import com.willfp.ecomobs.stacking.MobStacks
 import com.willfp.ecomobs.stacking.StackSettings
-import com.willfp.ecomobs.spawner.entityFromSpawnerKey
 import com.willfp.ecomobs.stacking.stack
 import org.bukkit.Bukkit
 import org.bukkit.entity.Ageable
@@ -20,7 +22,6 @@ import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.loot.LootContext
 import org.bukkit.loot.Lootable
-import org.bukkit.persistence.PersistentDataType
 import java.util.Random
 
 object StackHandler : Listener {
@@ -146,7 +147,8 @@ object StackHandler : Listener {
 
     /**
      * Drops and XP for the dead mob are left alone, and what's left of the stack comes
-     * back as a fresh mob at full health.
+     * back as a fresh mob at full health. The rest of a placed spawner's stack stays one
+     * hit when `spawners.spawn-one-hit` is on.
      */
     private fun respawnRemainder(mob: Mob, remaining: Int) {
         val location = mob.location
@@ -158,7 +160,7 @@ object StackHandler : Listener {
         // a spawner's stack comes back looking like it was never from a spawner.
         val wasAware = mob.isAware
         val wasAdult = (mob as? Ageable)?.isAdult ?: true
-        val fromSpawner = mob.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
+        val origin = SpawnerOrigin.readFrom(mob)
 
         val splitEvent = EcoMobStackSplitEvent(mob, location, remaining)
         Bukkit.getPluginManager().callEvent(splitEvent)
@@ -187,8 +189,10 @@ object StackHandler : Listener {
                     (spawned as? Ageable)?.setBaby()
                 }
 
-                if (fromSpawner) {
-                    spawned.persistentDataContainer.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+                origin.markOn(spawned)
+
+                if (SpawnerSettings.spawnOneHit && origin.isOneHit) {
+                    spawned.applySpawnerOneHit()
                 }
 
                 spawned.stack.size = left

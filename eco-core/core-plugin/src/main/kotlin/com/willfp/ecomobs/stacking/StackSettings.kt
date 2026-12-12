@@ -31,6 +31,21 @@ object StackSettings {
     var nameplate = ""
         private set
 
+    /**
+     * Whether only mobs from spawners stack, leaving natural spawns, spawn eggs and
+     * every other source alone.
+     */
+    @Volatile
+    var spawnerMobsOnly = false
+        private set
+
+    /**
+     * Whether mobs from a spawner the world generated, that no player has placed, stack.
+     */
+    @Volatile
+    var naturalSpawnerMobs = true
+        private set
+
     var blacklist = emptySet<String>()
         private set
 
@@ -73,6 +88,8 @@ object StackSettings {
         hideDeathAnimation = config.getBool("stacking.hide-death-animation")
         matchAge = config.getBool("stacking.match-age")
         nameplate = config.getString("stacking.nameplate")
+        spawnerMobsOnly = config.getBool("stacking.spawner-mobs-only")
+        naturalSpawnerMobs = config.getBool("stacking.natural-spawner-mobs")
         blacklist = config.getStrings("stacking.blacklist").map { it.lowercase() }.toSet()
         blacklistTypes = EntityType.entries.filter { it.name.lowercase() in blacklist }.toSet()
         maxMergesPerTick = config.getInt("stacking.max-merges-per-tick").coerceAtLeast(0)

@@ -10,8 +10,11 @@ import com.willfp.ecomobs.spawner.PlacedSpawners
 import com.willfp.ecomobs.spawner.SpawnerHolograms
 import com.willfp.ecomobs.spawner.SpawnerSettings
 import com.willfp.ecomobs.spawner.SpawnerStackSettings
+import com.willfp.ecomobs.spawner.VanillaSpawnerDefaults
 import com.willfp.ecomobs.spawner.adoptVanillaSettings
 import com.willfp.ecomobs.spawner.applyVanillaSettings
+import com.willfp.ecomobs.spawner.isNaturalSpawner
+import com.willfp.ecomobs.spawner.isVanillaSpawner
 import com.willfp.ecomobs.spawner.resolveEntityType
 import com.willfp.ecomobs.spawner.spawner
 import com.willfp.ecomobs.spawner.toPlacedSpawner
@@ -35,6 +38,7 @@ import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.event.world.ChunkLoadEvent
 import org.bukkit.event.world.ChunkUnloadEvent
 import org.bukkit.event.world.WorldUnloadEvent
+import org.bukkit.inventory.ItemStack
 
 object SpawnerHandler : Listener {
 
@@ -48,6 +52,9 @@ object SpawnerHandler : Listener {
             // A vanilla spawner still needs tracking, as EcoMobs ticks every spawner.
             plugin.scheduler.at(location).run {
                 val state = location.block.state as? CreatureSpawner ?: return@run
+
+                state.spawner.isPlaced = true
+                state.update()
 
                 PlacedSpawners.sync(state)
                 SpawnerHolograms.refresh(location)
@@ -81,6 +88,7 @@ object SpawnerHandler : Listener {
             val state = location.block.state as? CreatureSpawner ?: return@run
 
             placed.spawner.copyTo(state.spawner)
+            state.spawner.isPlaced = true
             state.spawner.stackSize = stackSize
             state.applyVanillaSettings()
             resolveEntityType(mobId)?.let { state.spawnedType = it }
@@ -158,6 +166,8 @@ object SpawnerHandler : Listener {
         if (block.type != Material.SPAWNER) return
 
         val state = block.state as? CreatureSpawner ?: return
+        val natural = state.isNaturalSpawner
+
         if (!state.spawner.isCustomSpawner) {
             PlacedSpawners.remove(block.location)
             SpawnerHolograms.refresh(block.location)
@@ -202,7 +212,7 @@ object SpawnerHandler : Listener {
             PlacedSpawners.sync(state)
 
             if (unstackEvent.dropsItem) {
-                block.world.dropItemNaturally(block.location, state.toSpawnerItem(taken))
+                block.world.dropItemNaturally(block.location, minedSpawnerItem(state, natural, taken))
             }
 
             SpawnerHolograms.refresh(block.location)
@@ -226,11 +236,41 @@ object SpawnerHandler : Listener {
 
         if (breakEvent.dropsItem) {
             event.isDropItems = false
-            block.world.dropItemNaturally(block.location, state.toSpawnerItem())
+            block.world.dropItemNaturally(block.location, minedSpawnerItem(state, natural, stackSize))
         }
 
         PlacedSpawners.remove(block.location)
         SpawnerHolograms.refresh(block.location)
+    }
+
+    /**
+     * Stops a vanilla spawner a player has placed dropping XP, as placing and mining one
+     * over and over would otherwise be an XP farm. EcoMobs' own spawners and natural
+     * ones drop XP as vanilla would.
+     */
+    @EventHandler(ignoreCancelled = true)
+    fun handlePlacedSpawnerXp(event: BlockBreakEvent) {
+        if (event.block.type != Material.SPAWNER || VanillaSpawnerDefaults.placedXp) {
+            return
+        }
+
+        val state = event.block.state as? CreatureSpawner ?: return
+
+        if (state.isVanillaSpawner && !state.isNaturalSpawner) {
+            event.expToDrop = 0
+        }
+    }
+
+    private fun minedSpawnerItem(state: CreatureSpawner, natural: Boolean, amount: Int): ItemStack {
+        val item = state.toSpawnerItem(amount)
+
+        if (!natural || !VanillaSpawnerDefaults.noAIWhenMined) {
+            return item
+        }
+
+        val fastItem = item.fast()
+        fastItem.spawner.noAI = true
+        return fastItem.unwrap()
     }
 
     /**

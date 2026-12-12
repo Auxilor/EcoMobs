@@ -99,6 +99,9 @@ internal class ConfigDrivenEcoMob(
     /** The first token of the mob lookup string, e.g. "zombie" from "zombie attack-damage:90". */
     val baseMobId: String = config.getString("mob").split(" ").first()
 
+    /** Whether the mob lookup string asks for a baby, e.g. "zombie baby". */
+    val isBabyByConfig: Boolean = config.getString("mob").split(" ").any { it.equals("baby", ignoreCase = true) }
+
     override val category: MobCategory = if (config.has("category")) {
         MobCategories[config.getString("category")]
             .validateNotNull(

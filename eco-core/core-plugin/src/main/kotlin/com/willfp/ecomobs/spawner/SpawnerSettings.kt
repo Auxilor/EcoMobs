@@ -132,6 +132,23 @@ object SpawnerSettings {
         private set
 
     /**
+     * Whether a spawner mob can come out as a baby from vanilla's spawn randomisation,
+     * as some zombies, piglins and the like do. With stacking on, one baby can carry a
+     * whole cycle's worth of mobs, and the stack stays a baby until it is gone.
+     */
+    @Volatile
+    var allowBabies = true
+        private set
+
+    /**
+     * Whether mobs from placed spawners spawn with one heart (2 health).
+     * Natural spawners keep their mobs' health until mined and placed again.
+     */
+    @Volatile
+    var spawnOneHit = false
+        private set
+
+    /**
      * Whether a powered spawner stops spawning.
      */
     var redstoneDeactivates = true
@@ -187,9 +204,12 @@ object SpawnerSettings {
         redstoneParticles = config.cycleParticles("spawners.cycle-particles.redstone")
 
         VanillaSpawnerDefaults.reload(config)
+        SpawnerHitboxes.clear()
 
         redstoneDeactivates = config.getBool("spawners.redstone-deactivates")
         allowJockeys = config.getBool("spawners.allow-jockeys")
+        allowBabies = config.getBool("spawners.allow-babies")
+        spawnOneHit = config.getBool("spawners.spawn-one-hit")
         maxMobsPerChunk = config.getInt("spawners.max-mobs-per-chunk").coerceAtLeast(0)
         adoptVanillaSpawners = config.getBool("spawners.adopt-vanilla-spawners")
 
@@ -301,6 +321,23 @@ object VanillaSpawnerDefaults {
     var pickup = SpawnerDefaults.PICKUP
         private set
 
+    /**
+     * Whether the item a natural spawner gives back when mined has no-ai turned on, so
+     * moving a dungeon spawner turns it into a farm spawner. The spawner keeps its AI for
+     * as long as it stays where the world put it.
+     */
+    @Volatile
+    var noAIWhenMined = true
+        private set
+
+    /**
+     * Whether breaking a vanilla spawner a player has placed drops XP. A natural one
+     * always drops it, on the one break it gets as a natural spawner, as in vanilla.
+     */
+    @Volatile
+    var placedXp = false
+        private set
+
     internal fun reload(config: Config) {
         delayMin = config.getInt("spawners.vanilla-spawners.delay-min").coerceAtLeast(1)
         delayMax = config.getInt("spawners.vanilla-spawners.delay-max").coerceAtLeast(delayMin)
@@ -312,5 +349,7 @@ object VanillaSpawnerDefaults {
             .lowercase()
             .takeIf { it in PICKUP_VALUES }
             ?: SpawnerDefaults.PICKUP
+        noAIWhenMined = config.getBool("spawners.vanilla-spawners.no-ai-when-mined")
+        placedXp = config.getBool("spawners.vanilla-spawners.placed-xp")
     }
 }

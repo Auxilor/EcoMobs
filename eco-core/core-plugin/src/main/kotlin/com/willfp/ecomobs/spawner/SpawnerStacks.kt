@@ -13,6 +13,9 @@ object SpawnerStacks {
      *
      * [player] is whoever is stacking them, and is only carried through to
      * [EcoMobSpawnerStackEvent].
+     *
+     * Stacking onto a natural spawner makes it the player's own: it stops dropping
+     * natural spawner XP, and its mobs stack like any placed spawner's.
      */
     fun add(state: CreatureSpawner, item: FastItemStack, amount: Int, player: Player? = null): Int {
         if (!SpawnerStackSettings.enabled) {
@@ -56,6 +59,7 @@ object SpawnerStacks {
         }
 
         state.spawner.stackSize = current + taken
+        state.spawner.isPlaced = true
         state.update()
 
         PlacedSpawners.sync(state)

@@ -6,6 +6,7 @@ import com.willfp.ecomobs.stacking.StackSettings
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.block.CreatureSpawner
+import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 import kotlin.random.Random
@@ -155,11 +156,13 @@ class PlacedSpawner(
         }
 
         val type = resolveEntityType(mobId)
+        val mob = SpawnerMob(mobId, noAI, state.isNaturalSpawner)
 
         // With mob stacking on, the cycle goes in as stack size rather than as an entity
-        // per mob, which is what keeps a wall of spawners from filling the world.
-        if (StackSettings.enabled) {
-            return spawnStacked(mobId, toSpawn, noAI, spawnRange, type)
+        // per mob, which is what keeps a wall of spawners from filling the world. A
+        // natural spawner whose mobs aren't to stack spawns them one entity each.
+        if (StackSettings.enabled && (!mob.natural || StackSettings.naturalSpawnerMobs)) {
+            return spawnStacked(mob, toSpawn, spawnRange, type)
         }
 
         var spawnedAny = false
@@ -167,10 +170,13 @@ class PlacedSpawner(
         repeat(minOf(toSpawn, budget)) {
             // A mob with nowhere to go is lost rather than retried elsewhere, which is
             // what vanilla does with a failed attempt.
-            val spawnLocation = findSpawnLocation(spawnRange, type) ?: return@repeat
+            val spawned = spawnWhereItFits(mobId, spawnRange, type) { spawnLocation ->
+                spawnFromSpawner(location, spawnLocation, mob)
+            }
 
-            spawnFromSpawner(location, spawnLocation, mobId, noAI)
-            spawnedAny = true
+            if (spawned) {
+                spawnedAny = true
+            }
         }
 
         return if (spawnedAny) CycleResult.SPAWNED else CycleResult.BLOCKED
@@ -202,34 +208,45 @@ class PlacedSpawner(
      * entities.
      */
     private fun spawnStacked(
-        mobId: String,
+        mob: SpawnerMob,
         toSpawn: Int,
-        noAI: Boolean,
         spawnRange: Int,
         type: EntityType?
     ): CycleResult {
-        if (MobStacks.addToNearbyStack(location, mobId, toSpawn) > 0) {
+        if (MobStacks.addToNearbyStack(location, mob.mobId, toSpawn, mob.origin) > 0) {
             return CycleResult.SPAWNED
         }
 
-        val spawnLocation = findSpawnLocation(spawnRange, type) ?: return CycleResult.BLOCKED
+        val spawned = spawnWhereItFits(mob.mobId, spawnRange, type) { spawnLocation ->
+            spawnFromSpawner(
+                location,
+                spawnLocation,
+                mob,
+                toSpawn.coerceAtMost(StackSettings.maxSize)
+            )
+        }
 
-        spawnFromSpawner(
-            location,
-            spawnLocation,
-            mobId,
-            noAI,
-            toSpawn.coerceAtMost(StackSettings.maxSize)
-        )
+        return if (spawned) CycleResult.SPAWNED else CycleResult.BLOCKED
+    }
 
-        return CycleResult.SPAWNED
+    private fun spawnWhereItFits(
+        mobId: String,
+        spawnRange: Int,
+        type: EntityType?,
+        spawn: (Location) -> Entity?
+    ): Boolean {
+        val spawnLocation = findSpawnLocation(spawnRange, type, mobId) ?: return false
+
+        return SpawnerHitboxes.keepIfFits(mobId, spawn(spawnLocation)) ||
+            findSpawnLocation(spawnRange, type, mobId)?.let { SpawnerHitboxes.keepIfFits(mobId, spawn(it)) } == true
     }
 
     /**
      * Somewhere within [spawnRange] that [type] can spawn, or null if nothing tried works.
      */
-    private fun findSpawnLocation(spawnRange: Int, type: EntityType?): Location? {
+    private fun findSpawnLocation(spawnRange: Int, type: EntityType?, mobId: String): Location? {
         val world = location.world ?: return null
+        val size = SpawnerHitboxes[mobId]
 
         repeat(SpawnerSettings.spawnAttempts) {
             val candidate = randomSpawnLocation(spawnRange)
@@ -240,7 +257,7 @@ class PlacedSpawner(
                 return@repeat
             }
 
-            if (SpawnerChecks.canSpawnAt(candidate, type)) {
+            if (SpawnerChecks.canSpawnAt(candidate, type, size)) {
                 return candidate
             }
         }
