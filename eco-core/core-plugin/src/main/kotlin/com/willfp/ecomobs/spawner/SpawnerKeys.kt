@@ -29,6 +29,7 @@ val spawnerNoAIKey = namespacedKeyOf("ecomobs", "spawner_no_ai")
 val spawnerAdoptedKey = namespacedKeyOf("ecomobs", "spawner_adopted")
 val spawnerPlacedKey = namespacedKeyOf("ecomobs", "spawner_placed")
 val entityFromNaturalSpawnerKey = namespacedKeyOf("ecomobs", "from_natural_spawner")
+val entityFromPlacedSpawnerKey = namespacedKeyOf("ecomobs", "from_placed_spawner")
 
 /**
  * The per-spawner settings that are numbers, which are the ones an adopted spawner can

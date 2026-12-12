@@ -14,5 +14,5 @@ data class SpawnerMob(
      * Where the mobs this spawns come from.
      */
     val origin: SpawnerOrigin
-        get() = SpawnerOrigin(fromSpawner = true, fromNaturalSpawner = natural)
+        get() = SpawnerOrigin(fromSpawner = true, fromNaturalSpawner = natural, fromPlacedSpawner = !natural)
 }

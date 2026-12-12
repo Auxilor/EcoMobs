@@ -6,17 +6,22 @@ import org.bukkit.persistence.PersistentDataType
 
 /**
  * Where a mob came from, as far as the settings that treat spawner mobs differently go:
- * [fromSpawner] for any spawner, and [fromNaturalSpawner] for one no player has placed.
+ * [fromSpawner] for any spawner, [fromNaturalSpawner] for one no player has placed, and
+ * [fromPlacedSpawner] for one a player has.
+ *
+ * Mobs spawned before placed and natural spawners were told apart carry only
+ * [fromSpawner], so they count as neither.
  */
 data class SpawnerOrigin(
     val fromSpawner: Boolean,
-    val fromNaturalSpawner: Boolean = false
+    val fromNaturalSpawner: Boolean = false,
+    val fromPlacedSpawner: Boolean = false
 ) {
     /**
      * Whether `spawners.spawn-one-hit` covers the mob: it came from a placed spawner.
      */
     val isOneHit: Boolean
-        get() = fromSpawner && !fromNaturalSpawner
+        get() = fromPlacedSpawner
 
     /**
      * Whether a mob from here and a mob from [other] can share a stack. A stack carries
@@ -44,6 +49,10 @@ data class SpawnerOrigin(
         if (fromNaturalSpawner) {
             dataContainer.set(entityFromNaturalSpawnerKey, PersistentDataType.BYTE, 1)
         }
+
+        if (fromPlacedSpawner) {
+            dataContainer.set(entityFromPlacedSpawnerKey, PersistentDataType.BYTE, 1)
+        }
     }
 
     companion object {
@@ -55,7 +64,8 @@ data class SpawnerOrigin(
 
             return SpawnerOrigin(
                 fromSpawner = dataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE),
-                fromNaturalSpawner = dataContainer.has(entityFromNaturalSpawnerKey, PersistentDataType.BYTE)
+                fromNaturalSpawner = dataContainer.has(entityFromNaturalSpawnerKey, PersistentDataType.BYTE),
+                fromPlacedSpawner = dataContainer.has(entityFromPlacedSpawnerKey, PersistentDataType.BYTE)
             )
         }
     }
