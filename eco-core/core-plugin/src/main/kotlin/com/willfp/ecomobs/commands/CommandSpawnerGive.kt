@@ -1,155 +1,133 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.eco.core.drops.DropQueue
-import com.willfp.eco.core.fast.fast
-import com.willfp.ecomobs.plugin
-import com.willfp.ecomobs.spawner.SpawnerAttributes
-import com.willfp.ecomobs.spawner.spawner
-import org.bukkit.Bukkit
+import com.willfp.ecomobs.spawners.service.SPAWNER_ATTRIBUTES
+import com.willfp.ecomobs.spawners.service.SpawnerData
+import com.willfp.ecomobs.spawners.service.spawner
 import org.bukkit.Material
 import org.bukkit.command.CommandSender
 import org.bukkit.inventory.ItemStack
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.game.entity.player.giveOrDrop
+import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.game.item.fast
 
-object CommandSpawnerGive : Subcommand(
-    plugin, "give", "ecomobs.command.spawner.give", false
+private const val AMOUNT_ARG_COUNT = 3
+
+private val spawnerAmountCompletions = listOf("1", "2", "3", "4", "5")
+
+/**
+ * `/ecomobs spawner give <player> <mob> [amount] [attribute values...]`.
+ *
+ * Gives on the recipient's region, as the console runs off it on Folia.
+ */
+internal fun CommandBuilder<CommandSender>.spawnerGiveCommand(services: CommandServices) = subcommand(
+    name = "give",
+    permission = "ecomobs.command.spawner.give"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("needs-player"))
-            return
-        }
-        if (args.size == 1) {
-            sender.sendMessage(plugin.langYml.getMessage("spawner-invalid-mob"))
-            return
-        }
-
-        val recipient = Bukkit.getPlayer(args[0]) ?: run {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
-        }
-
-        val mobId = args[1]
-
-        if (!SpawnerAttributes.isValidMob(mobId)) {
-            sender.sendMessage(plugin.langYml.getMessage("spawner-invalid-mob"))
-            return
+    executes {
+        val recipient = player(0, "needs-player")
+        val mobId = argument(1, "spawner-invalid-mob", "spawner-invalid-mob") { id ->
+            id.takeIf { services.spawners.attributes.isValidMob(it) }
         }
 
         val amount = args.getOrNull(2)?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-        val tailStart = if (args.getOrNull(2)?.toIntOrNull() != null) 3 else 2
-        val tail = args.drop(tailStart)
+        val tail = args.drop(if (args.getOrNull(2)?.toIntOrNull() != null) 3 else 2)
 
-        val item = ItemStack(Material.SPAWNER, amount)
-        val fis = item.fast()
-        fis.spawner.mob = mobId
+        val item = ItemStack(Material.SPAWNER).fast()
+        item.spawner.mob = mobId
 
-        var i = 0
-        while (i < tail.size) {
-            val attribute = tail[i].lowercase()
-            if (attribute == "mob" || attribute !in SpawnerAttributes.ATTRIBUTES) {
-                sender.sendMessage(plugin.langYml.getMessage("invalid-command"))
-                return
-            }
-            if (!sender.hasPermission("ecomobs.command.spawner.modify.$attribute")) {
-                sender.sendMessage(plugin.langYml.getMessage("no-permission"))
-                return
-            }
-            val value = SpawnerAttributes.valueCount(attribute)
-            val valueArgs = tail.subList(i + 1, minOf(i + 1 + value, tail.size))
-            if (valueArgs.size < value) {
-                sender.sendMessage(
-                    plugin.langYml.getMessage("spawner-missing-value")
-                        .replace("%attribute%", attribute)
-                        .replace("%usage%", SpawnerAttributes.usage(attribute))
-                )
-                return
-            }
-            if (!SpawnerAttributes.apply(fis.spawner, attribute, valueArgs)) {
-                sender.sendMessage(
-                    plugin.langYml.getMessage("spawner-invalid-value")
-                        .replace("%attribute%", attribute)
-                        .replace("%usage%", SpawnerAttributes.usage(attribute))
-                )
-                return
-            }
-            i += 1 + value
+        applyAttributes(services, item.spawner, tail)
+
+        recipient.runOwned(services.plugin) {
+            recipient.giveOrDrop(item.unwrap(), amount)
         }
 
-        DropQueue(recipient)
-            .addItem(fis.unwrap())
-            .giveDirectly()
-            .push()
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("spawner-give")
-                .replace("%player%", recipient.name)
-                .replace("%mob%", mobId)
-        )
+        reply("spawner-give", "player" to recipient.name, "mob" to mobId)
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1)
-            StringUtil.copyPartialMatches(args[0], Bukkit.getOnlinePlayers().map { it.name }, completions)
-
-        if (args.size == 2)
-            StringUtil.copyPartialMatches(
-                args[1],
-                SpawnerAttributes.tabComplete("mob", 0),
-                completions
-            )
-
-        if (args.size == 3)
-            StringUtil.copyPartialMatches(
-                args[2],
-                listOf("1", "2", "3", "4", "5") + SpawnerAttributes.ATTRIBUTES
-                    .filter { it != "mob" && sender.hasPermission("ecomobs.command.spawner.modify.$it") },
-                completions
-            )
-
-        if (args.size >= 4) {
-            val tailStart = if (args[2].toIntOrNull() != null) 3 else 2
-            val tail = args.drop(tailStart)
-            val cursorIndex = tail.size - 1
-            val usedAttributes = mutableSetOf<String>()
-
-            var i = 0
-            while (i <= cursorIndex) {
-                val token = tail[i].lowercase()
-                if (i == cursorIndex) {
-                    StringUtil.copyPartialMatches(
-                        token,
-                        SpawnerAttributes.ATTRIBUTES.filter { attr ->
-                            attr != "mob" && attr !in usedAttributes &&
-                                sender.hasPermission("ecomobs.command.spawner.modify.$attr")
-                        },
-                        completions
-                    )
-                    break
-                }
-                if (token !in SpawnerAttributes.ATTRIBUTES || token == "mob") {
-                    i++
-                    continue
-                }
-                val value = SpawnerAttributes.valueCount(token)
-                usedAttributes.add(token)
-                if (i + value >= cursorIndex) {
-                    val valueIndex = cursorIndex - i - 1
-                    StringUtil.copyPartialMatches(
-                        tail[cursorIndex],
-                        SpawnerAttributes.tabComplete(token, valueIndex),
-                        completions
-                    )
-                    break
-                }
-                i += 1 + value
-            }
+    completes {
+        when (args.size) {
+            1 -> playerNames()
+            2 -> services.spawners.attributes.tabComplete("mob", 0)
+            AMOUNT_ARG_COUNT -> spawnerAmountCompletions + permittedAttributes(sender)
+            else -> attributeCompletions(services, sender, args.drop(attributeStart(args)))
         }
-
-        completions.sort()
-        return completions
     }
 }
+
+/**
+ * Stop the command with the lang.yml message [key] for [attribute] and its usage.
+ */
+internal fun CommandContext<*>.rejectAttribute(
+    services: CommandServices,
+    key: String,
+    attribute: String
+): Nothing = reject { recipient ->
+    recipient.sendMessage(
+        services.plugin.langYml.getMessage(key)
+            .replace(oldValue = "%attribute%", newValue = attribute)
+            .replace(oldValue = "%usage%", newValue = services.spawners.attributes.usage(attribute))
+    )
+}
+
+private fun permittedAttributes(sender: CommandSender, used: Set<String> = emptySet()): List<String> =
+    SPAWNER_ATTRIBUTES.filter {
+        it != "mob" && it !in used && sender.hasPermission("ecomobs.command.spawner.modify.$it")
+    }
+
+private fun CommandContext<*>.applyAttributes(services: CommandServices, data: SpawnerData, tail: List<String>) {
+    var index = 0
+    while (index < tail.size) {
+        val attribute = tail[index].lowercase()
+        if (attribute == "mob" || attribute !in SPAWNER_ATTRIBUTES) {
+            fail("invalid-command")
+        }
+        if (!sender.hasPermission("ecomobs.command.spawner.modify.$attribute")) {
+            fail("no-permission")
+        }
+
+        val valueCount = services.spawners.attributes.valueCount(attribute)
+        val values = tail.subList(fromIndex = index + 1, toIndex = (index + 1 + valueCount).coerceAtMost(tail.size))
+        if (values.size < valueCount) {
+            rejectAttribute(services, "spawner-missing-value", attribute)
+        }
+        if (!services.spawners.attributes.apply(data, attribute, values)) {
+            rejectAttribute(services, "spawner-invalid-value", attribute)
+        }
+
+        index += 1 + valueCount
+    }
+}
+
+// Completions for the attribute or value under the cursor, the last of [tail].
+private fun attributeCompletions(services: CommandServices, sender: CommandSender, tail: List<String>): List<String> {
+    val cursorIndex = tail.size - 1
+    val usedAttributes = mutableSetOf<String>()
+
+    var index = 0
+    var completions: List<String>? = null
+    while (completions == null && index <= cursorIndex) {
+        val token = tail[index].lowercase()
+        when {
+            index == cursorIndex -> {
+                completions = permittedAttributes(sender, usedAttributes)
+            }
+            token !in SPAWNER_ATTRIBUTES || token == "mob" -> {
+                index++
+            }
+            else -> {
+                val valueCount = services.spawners.attributes.valueCount(token)
+                usedAttributes.add(token)
+                if (index + valueCount >= cursorIndex) {
+                    completions = services.spawners.attributes.tabComplete(token, cursorIndex - index - 1)
+                }
+                index += 1 + valueCount
+            }
+        }
+    }
+
+    return completions.orEmpty()
+}
+
+private fun attributeStart(args: List<String>): Int = if (args[2].toIntOrNull() != null) AMOUNT_ARG_COUNT else 2

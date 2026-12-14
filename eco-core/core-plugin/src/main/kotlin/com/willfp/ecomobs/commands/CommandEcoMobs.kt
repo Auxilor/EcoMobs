@@ -1,28 +1,22 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.eco.core.command.impl.PluginCommand
-import com.willfp.ecomobs.plugin
-import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.command.command
+import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-object CommandEcoMobs : PluginCommand(
-    plugin,
-    "ecomobs",
-    "ecomobs.command.ecomobs",
-    false
-) {
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
-        sender.sendMessage(plugin.langYml.getMessage("invalid-command"))
+internal fun EcoPlugin.ecoMobsCommand(services: CommandServices): EcoCommand =
+    command(name = "ecomobs", permission = "ecomobs.command.ecomobs") {
+        reloadSubcommand("ecomobs.command.reload", "count" to { services.mobs.getMobs().size })
+        spawnCommand(services)
+        giveCommand(services)
+        killAllCommand(services)
+        subcommand(name = "spawner", permission = "ecomobs.command.spawner") {
+            spawnerGiveCommand(services)
+            spawnerModifyCommand(services)
+        }
+        subcommand(name = "schedule", permission = "ecomobs.command.schedule") {
+            scheduleListCommand(services)
+            scheduleResetCommand(services)
+        }
     }
-
-    init {
-        this.addSubcommand(CommandReload)
-            .addSubcommand(CommandSpawn)
-            .addSubcommand(CommandGive)
-            .addSubcommand(CommandKillAll)
-            .addSubcommand(CommandSpawner)
-            .addSubcommand(CommandSchedule)
-    }
-}

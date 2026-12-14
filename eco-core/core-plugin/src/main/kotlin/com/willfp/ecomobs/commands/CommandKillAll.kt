@@ -1,73 +1,43 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.ecomobs.folia.onEntity
-import com.willfp.ecomobs.mob.EcoMobs
-import com.willfp.ecomobs.plugin
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.runOwned
 
-object CommandKillAll : Subcommand(
-    plugin,
-    "killall",
-    "ecomobs.command.killall",
-    false
+/**
+ * Kills every mob of ours, or only those of the mob given.
+ *
+ * Walked over what EcoMobs tracks rather than over world.entities: no thread owns every region,
+ * so there is no thread that can iterate a whole world. Mobs loaded before the plugin enabled are
+ * picked up by ChunkHandler, so a loaded mob of ours is a tracked mob of ours.
+ */
+internal fun CommandBuilder<CommandSender>.killAllCommand(services: CommandServices) = subcommand(
+    name = "killall",
+    permission = "ecomobs.command.killall"
 ) {
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
-        // If a mob is specified, only mobs of that type are killed.
-        var filter: String? = null
+    executes {
+        val filter = args.firstOrNull()?.let { id -> services.mobs.getMob(id.lowercase())?.id ?: fail("specify-mob") }
 
-        if (args.isNotEmpty()) {
-            val mob = EcoMobs.getByID(args[0].lowercase())
-
-            if (mob == null) {
-                sender.sendMessage(plugin.langYml.getMessage("specify-mob"))
-                return
-            }
-
-            filter = mob.id
-        }
-
-        var killed = 0
-
-        // Walked over what EcoMobs tracks rather than over world.entities: no thread
-        // owns every region, so there is no thread that can iterate a whole world.
-        // Mobs loaded before the plugin enabled are picked up by ChunkHandler, so a
-        // loaded mob of ours is a tracked mob of ours.
-        for (ecoMob in EcoMobs.values()) {
-            if (filter != null && ecoMob.id != filter) {
-                continue
-            }
-
-            for (living in ecoMob.livingMobs.toList()) {
-                onEntity(living.entity) {
-                    living.despawn()
-                }
-
-                killed++
-            }
-        }
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("killed-mobs")
-                .replace("%quantity%", killed.toString())
-        )
+        reply("killed-mobs", "quantity" to killMobs(services, filter))
     }
 
-    override fun tabComplete(
-        sender: CommandSender,
-        args: List<String>
-    ): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(args[0], EcoMobs.values().map { it.id }, completions)
-        }
-
-        completions.sort()
-        return completions
+    completes {
+        if (args.size == 1) services.mobs.getMobs().map { it.id } else emptyList()
     }
+}
+
+private fun killMobs(services: CommandServices, filter: String?): Int {
+    var killed = 0
+
+    for (ecoMob in services.mobs.getMobs().filter { filter == null || it.id == filter }) {
+        for (living in ecoMob.livingMobs.toList()) {
+            living.entity.runOwned(services.plugin) {
+                living.despawn()
+            }
+
+            killed++
+        }
+    }
+
+    return killed
 }

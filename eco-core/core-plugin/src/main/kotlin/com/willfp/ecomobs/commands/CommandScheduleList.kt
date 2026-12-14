@@ -1,115 +1,77 @@
 package com.willfp.ecomobs.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.eco.util.StringUtils
-import com.willfp.ecomobs.mob.EcoMobs
-import com.willfp.ecomobs.plugin
-import com.willfp.ecomobs.scheduled.ScheduledPoint
-import com.willfp.ecomobs.scheduled.ScheduledSpawnState
-import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
-import java.time.Duration
+import com.willfp.ecomobs.mobs.service.EcoMob
+import com.willfp.ecomobs.scheduled.service.ScheduledPoint
 import java.util.concurrent.TimeUnit
+import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.ui.text.formatCompactDuration
 
-object CommandScheduleList : Subcommand(
-    plugin,
-    "list",
-    "ecomobs.command.schedule.list",
-    false
+private const val POINTS_PER_PAGE = 10
+
+internal fun CommandBuilder<CommandSender>.scheduleListCommand(services: CommandServices) = subcommand(
+    name = "list",
+    permission = "ecomobs.command.schedule.list"
 ) {
-    private const val POINTS_PER_PAGE = 10
-
-    override fun onExecute(
-        sender: CommandSender,
-        args: List<String>
-    ) {
+    executes {
         val mobArgument = args.getOrNull(0)?.takeIf { it.toIntOrNull() == null }
         val pageArgument = args.getOrNull(if (mobArgument == null) 0 else 1)
 
-        val mobs = if (mobArgument == null) {
-            EcoMobs.scheduled
-        } else {
-            val mob = EcoMobs[mobArgument.lowercase()]
-
-            if (mob?.scheduledSpawn == null) {
-                sender.sendMessage(plugin.langYml.getMessage("schedule-invalid-mob"))
-                return
-            }
-
-            listOf(mob)
-        }
-
-        val points = mobs.flatMap { it.scheduledSpawn?.points.orEmpty() }
+        val points = scheduledMobs(services, mobArgument).flatMap { it.scheduledSpawn?.points.orEmpty() }
 
         if (points.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("schedule-none"))
-            return
+            fail("schedule-none")
         }
 
         val pages = points.chunked(POINTS_PER_PAGE)
         val page = (pageArgument?.toIntOrNull() ?: 1).coerceIn(minimumValue = 1, maximumValue = pages.size)
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("schedule-list-header")
-                .replace(oldValue = "%page%", newValue = page.toString())
-                .replace(oldValue = "%pages%", newValue = pages.size.toString())
-        )
+        reply("schedule-list-header", "page" to page, "pages" to pages.size)
 
         for (point in pages[page - 1]) {
-            val state = ScheduledSpawnState[point.key]
+            replyStatus(services, point)
+        }
+    }
 
-            sender.sendMessage(
-                plugin.langYml.getMessage("schedule-status", StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-                    .replace(oldValue = "%mob%", newValue = point.mobId)
-                    .replace(oldValue = "%point%", newValue = point.id)
-                    .replace(oldValue = "%alive%", newValue = state.mobs.size.toString())
-                    .replace(oldValue = "%max%", newValue = point.maxAlive.toString())
-                    .replace(oldValue = "%next%", newValue = next(point, state.nextDue))
+    completes {
+        if (args.size == 1) services.mobs.scheduled().map { it.id } else emptyList()
+    }
+}
+
+private fun CommandContext<*>.scheduledMobs(services: CommandServices, mobArgument: String?): List<EcoMob> =
+    if (mobArgument == null) {
+        services.mobs.scheduled()
+    } else {
+        listOf(
+            services.mobs.getMob(mobArgument.lowercase())?.takeIf { it.scheduledSpawn != null }
+                ?: fail("schedule-invalid-mob")
+        )
+    }
+
+private fun CommandContext<*>.replyStatus(services: CommandServices, point: ScheduledPoint) {
+    val state = services.schedules[point.key]
+
+    replyWithoutPlaceholders(
+        "schedule-status",
+        "mob" to point.mobId,
+        "point" to point.id,
+        "alive" to state.mobs.size,
+        "max" to point.maxAlive,
+        "next" to nextSpawnText(services, point, state.nextDue)
+    )
+}
+
+private fun nextSpawnText(services: CommandServices, point: ScheduledPoint, nextDue: Long): String {
+    val remaining = nextDue - System.currentTimeMillis()
+
+    return when {
+        point.world == null -> services.plugin.langYml.getFormattedString("messages.schedule-no-world")
+        remaining <= 0 -> services.plugin.langYml.getFormattedString("messages.schedule-due")
+        else -> services.plugin.langYml.getFormattedString("messages.schedule-next-in")
+            .replace(
+                oldValue = "%time%",
+                newValue = formatCompactDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1, maxParts = 2)
             )
-        }
-    }
-
-    private fun next(point: ScheduledPoint, nextDue: Long): String {
-        val remaining = nextDue - System.currentTimeMillis()
-
-        return when {
-            point.world == null -> plugin.langYml.getFormattedString("messages.schedule-no-world")
-            remaining <= 0 -> plugin.langYml.getFormattedString("messages.schedule-due")
-            else -> plugin.langYml.getFormattedString("messages.schedule-next-in")
-                .replace(
-                    oldValue = "%time%",
-                    newValue = formatDuration(TimeUnit.MILLISECONDS.toSeconds(remaining) + 1)
-                )
-        }
-    }
-
-    private fun formatDuration(seconds: Long): String {
-        val duration = Duration.ofSeconds(seconds)
-        val hours = duration.toHours()
-        val minutes = duration.toMinutesPart()
-
-        return when {
-            hours > 0 -> "${hours}h ${minutes}m"
-            minutes > 0 -> "${minutes}m ${duration.toSecondsPart()}s"
-            else -> "${seconds}s"
-        }
-    }
-
-    override fun tabComplete(
-        sender: CommandSender,
-        args: List<String>
-    ): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                EcoMobs.scheduled.map { it.id },
-                completions
-            )
-        }
-
-        completions.sort()
-        return completions
     }
 }
