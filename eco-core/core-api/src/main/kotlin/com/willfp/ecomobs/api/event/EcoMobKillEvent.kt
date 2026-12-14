@@ -8,6 +8,7 @@ import org.bukkit.event.player.PlayerEvent
 /**
  * Called when a player kills an EcoMob.
  *
+ * @property mob The mob that was killed.
  * @param player The player who killed the mob.
  */
 class EcoMobKillEvent(

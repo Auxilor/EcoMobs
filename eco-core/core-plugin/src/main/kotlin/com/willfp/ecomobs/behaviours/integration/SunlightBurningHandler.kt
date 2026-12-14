@@ -22,20 +22,13 @@ class SunlightBurningHandler(
 ) : Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     fun handle(event: EntityCombustEvent) {
-        if (event.javaClass != EntityCombustEvent::class.java) {
-            return
-        }
+        val isSunlight = event.javaClass == EntityCombustEvent::class.java
+        val isCovered = isSunlight && settings.sunlightBurning.appliesTo(event.entityType) &&
+            (!settings.sunlightSpawnerMobsOnly ||
+                event.entity.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE))
 
-        if (!settings.sunlightBurning.appliesTo(event.entityType)) {
-            return
+        if (isCovered) {
+            event.isCancelled = true
         }
-
-        if (settings.sunlightSpawnerMobsOnly &&
-            !event.entity.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
-        ) {
-            return
-        }
-
-        event.isCancelled = true
     }
 }

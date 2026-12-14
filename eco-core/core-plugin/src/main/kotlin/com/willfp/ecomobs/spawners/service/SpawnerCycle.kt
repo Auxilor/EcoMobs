@@ -5,12 +5,9 @@ import com.willfp.ecomobs.stacking.service.MobStacks
 import kotlin.random.Random
 import org.bukkit.Location
 import org.bukkit.block.CreatureSpawner
-import org.bukkit.entity.Entity
-import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 
 private const val BLOCK_CENTRE = 0.5
-private const val CHUNK_SHIFT = 4
 
 /**
  * Runs the spawn cycles and particle animations of placed spawners.
@@ -30,9 +27,6 @@ private const val CHUNK_SHIFT = 4
  * In `spawnCycle`: A mob with nowhere to go is lost rather than retried elsewhere, which is
  * what vanilla does with a failed attempt.
  *
- * In `findSpawnLocation`: A spawner on a chunk border can pick a spot in the unloaded chunk next
- * door, and reading its block would load it on the spot.
- *
  * `spawnCycle`: Runs one spawn cycle. BLOCKED is a cycle the spawn requirements stopped - the
  * nearby cap, the chunk's budget, nowhere to stand - and SKIPPED one that had
  * nothing to spawn or was cancelled by another plugin, which isn't a failure.
@@ -49,14 +43,6 @@ private const val CHUNK_SHIFT = 4
  * Whatever doesn't fit is dropped: a full stack next to the spawner holds it up the
  * same way the nearby cap does, rather than the spawner working around it with more
  * entities.
- *
- * `spawnWhereItFits`: Spawns where [findSpawnLocation] picks, and gives a mob that turns out not to
- * fit one more spot before the attempt counts as blocked.
- *
- * `findSpawnLocation`: Somewhere within [spawnRange] that [type] can spawn, or null if nothing tried works.
- *
- * `randomSpawnLocation`: Vanilla's spawn offset: anywhere in the spawn range horizontally, and up to
- * [SpawnerSettings.verticalRange] blocks either side of the spawner vertically.
  */
 class SpawnerCycle(
     private val context: SpawnerContext,
@@ -65,6 +51,8 @@ class SpawnerCycle(
     private val spawning: SpawnerSpawning,
     private val mobStacks: MobStacks
 ) {
+    private val placement = SpawnerPlacement(context, checks)
+
     /** Plays the spawner's particle animation. */
     fun tickAnimation(spawner: PlacedSpawner, tick: Int) {
         val location = spawner.location
@@ -156,7 +144,7 @@ class SpawnerCycle(
 
     private fun fireTick(location: Location, state: CreatureSpawner, mobId: String, spawnRange: Int): CycleResult {
         val stackSize = if (context.stackSettings.enabled) state.spawner.stackSize else 1
-        val mob = SpawnerMob(mobId, state.spawner.noAI, state.isNaturalSpawner)
+        val mob = SpawnerMob(mobId = mobId, noAI = state.spawner.noAI, natural = state.isNaturalSpawner)
 
         val tickEvent = EcoMobSpawnerTickEvent(
             location,
@@ -190,7 +178,7 @@ class SpawnerCycle(
                 var spawnedAny = false
 
                 repeat(minOf(a = toSpawn, b = budget)) {
-                    val spawned = spawnWhereItFits(location, mobId, spawnRange, type) { spawnLocation ->
+                    val spawned = placement.spawnWhereItFits(location, mobId, spawnRange, type) { spawnLocation ->
                         spawning.spawnFromSpawner(spawnerLocation = location, location = spawnLocation, mob = mob)
                     }
 
@@ -224,59 +212,17 @@ class SpawnerCycle(
             return CycleResult.SPAWNED
         }
 
-        val spawned = spawnWhereItFits(location, mob.mobId, spawnRange, spawning.resolveEntityType(mob.mobId)) {
+        val type = spawning.resolveEntityType(mob.mobId)
+        val spawned = placement.spawnWhereItFits(location, mob.mobId, spawnRange, type) { spawnLocation ->
             spawning.spawnFromSpawner(
                 spawnerLocation = location,
-                location = it,
+                location = spawnLocation,
                 mob = mob,
                 stackSize = toSpawn.coerceAtMost(mobStacks.settings.maxSize)
             )
         }
 
         return if (spawned) CycleResult.SPAWNED else CycleResult.BLOCKED
-    }
-
-    private fun spawnWhereItFits(
-        location: Location,
-        mobId: String,
-        spawnRange: Int,
-        type: EntityType?,
-        spawn: (Location) -> Entity?
-    ): Boolean {
-        val hitboxes = context.hitboxes
-        val first = findSpawnLocation(location, spawnRange, type, mobId) ?: return false
-
-        return hitboxes.keepIfFits(mobId, spawn(first)) ||
-            findSpawnLocation(location, spawnRange, type, mobId)?.let { hitboxes.keepIfFits(mobId, spawn(it)) } == true
-    }
-
-    private fun findSpawnLocation(location: Location, spawnRange: Int, type: EntityType?, mobId: String): Location? {
-        val world = location.world ?: return null
-        val size = context.hitboxes[mobId]
-        var found: Location? = null
-        var attempts = 0
-
-        while (found == null && attempts < context.settings.spawnAttempts) {
-            attempts++
-            val candidate = randomSpawnLocation(location, spawnRange)
-            val isLoaded = world.isChunkLoaded(candidate.blockX shr CHUNK_SHIFT, candidate.blockZ shr CHUNK_SHIFT)
-
-            if (isLoaded && checks.canSpawnAt(candidate, type, size)) {
-                found = candidate
-            }
-        }
-
-        return found
-    }
-
-    private fun randomSpawnLocation(location: Location, spawnRange: Int): Location {
-        val vertical = context.settings.verticalRange
-
-        val x = location.x + 0.5 + (Random.nextDouble() - Random.nextDouble()) * spawnRange
-        val y = location.y + Random.nextInt(from = -vertical, until = vertical + 1)
-        val z = location.z + 0.5 + (Random.nextDouble() - Random.nextDouble()) * spawnRange
-
-        return Location(location.world, x, y, z)
     }
 }
 

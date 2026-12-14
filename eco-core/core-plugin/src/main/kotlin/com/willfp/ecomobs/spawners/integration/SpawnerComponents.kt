@@ -28,11 +28,11 @@ import wiki.ecohub.core.plugin.startup.Prerequisite
 /** Wires the spawner slice, so the composition root only has to start and stop it. */
 class SpawnerComponents(
     plugin: EcoPlugin,
+    private val settings: SpawnerSettings,
     mobs: MobService,
     events: EventDispatcher,
     mobStacks: MobStacks
 ) {
-    private val settings = SpawnerSettings(plugin.logger)
     private val stackSettings = SpawnerStackSettings()
     val animations = SpawnerAnimations { plugin.configYml }
     val context = SpawnerContext(plugin, mobs, events, settings, stackSettings, animations)
@@ -47,10 +47,6 @@ class SpawnerComponents(
     val service = SpawnerService(settings.vanilla)
     val items = SpawnerItems(plugin, attributes, service)
     val itemDisplay = SpawnerItemDisplay(plugin, stackSettings, settings.vanilla)
-
-    /** Whether mobs from placed spawners spawn with one heart. */
-    val spawnOneHit: Boolean
-        get() = settings.spawnOneHit
 
     /** The defaults vanilla spawners tick with. */
     val vanillaDefaults: VanillaSpawnerDefaults

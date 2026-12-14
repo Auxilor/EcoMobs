@@ -52,12 +52,12 @@ class MobStacks(
     fun canStack(mob: Mob): Boolean {
         val isFree = settings.enabled && mob.isValid && mob.scheduledPoint == null
 
-        return isFree && hasStackableOrigin(SpawnerOrigin.readFrom(mob)) && !isBlacklisted(mob) && !isExcluded(mob)
-    }
-
-    private fun hasStackableOrigin(origin: SpawnerOrigin): Boolean =
-        (!settings.spawnerMobsOnly || origin.fromSpawner) &&
+        val origin = SpawnerOrigin.readFrom(mob)
+        val hasStackableOrigin = (!settings.spawnerMobsOnly || origin.fromSpawner) &&
             (settings.naturalSpawnerMobs || !origin.fromNaturalSpawner)
+
+        return isFree && hasStackableOrigin && !isBlacklisted(mob) && !isExcluded(mob)
+    }
 
     @Suppress("DEPRECATION")
     private fun isExcluded(mob: Mob): Boolean = when {

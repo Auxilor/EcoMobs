@@ -51,6 +51,7 @@ import com.willfp.ecomobs.scheduled.service.ScheduledSpawner
 import com.willfp.ecomobs.spawners.integration.IntegrationCoreProtect
 import com.willfp.ecomobs.spawners.integration.SpawnerComponents
 import com.willfp.ecomobs.spawners.service.SpawnerOriginRules
+import com.willfp.ecomobs.spawners.service.SpawnerSettings
 import com.willfp.ecomobs.stacking.integration.StackHandler
 import com.willfp.ecomobs.stacking.service.MergeBudget
 import com.willfp.ecomobs.stacking.service.MobStackTicker
@@ -118,16 +119,17 @@ class EcoMobsPlugin : EcoPlugin() {
 
     private val stackSettings = StackSettings()
     private val mergeBudget = MergeBudget(stackSettings)
-    private val mobStacks: MobStacks = MobStacks(stackSettings, mergeBudget, mobs, events) {
+    private val spawnerSettings = SpawnerSettings(logger)
+    private val mobStacks = MobStacks(stackSettings, mergeBudget, mobs, events) {
         SpawnerOriginRules(
             sunlightSpawnerMobsOnly = behaviourSettings.sunlightBurning.enabled &&
                 behaviourSettings.sunlightSpawnerMobsOnly,
-            spawnOneHit = spawners.spawnOneHit
+            spawnOneHit = spawnerSettings.spawnOneHit
         )
     }
     private val stackTicker = MobStackTicker(this, stackSettings, mergeBudget, mobStacks, mobs)
 
-    private val spawners: SpawnerComponents = SpawnerComponents(this, mobs, events, mobStacks)
+    private val spawners = SpawnerComponents(this, spawnerSettings, mobs, events, mobStacks)
 
     private val schedules = ScheduledSpawnState(ScheduledSpawnStore(this))
     private val scheduledSpawner = ScheduledSpawner(this, mobs, schedules, events)
