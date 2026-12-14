@@ -5,10 +5,12 @@ import com.willfp.ecomobs.api.mob.SpawnReason
 import com.willfp.ecomobs.stacking.service.stack
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Location
+import org.bukkit.attribute.Attribute
+import org.bukkit.entity.Ageable
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
+import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
-import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.game.entity.Entities
 
 /** Puts spawner mobs into the world. */
@@ -16,25 +18,28 @@ class SpawnerSpawning(
     private val context: SpawnerContext
 ) {
     /**
-     * Spawns [mobId] at [location] as the spawner at [spawnerLocation] would, marking the
+     * Spawns [mob] at [location] as the spawner at [spawnerLocation] would, marking the
      * entity so the rest of the plugin can tell it came from a spawner.
      *
-     * With [noAI], the mob is spawned inert, exactly as vanilla's NoAI does.
-     *
      * [stackSize] above one spawns the mob already standing for that many, which is how a
-     * cycle's worth of mobs goes in as one entity while mob stacking is on.
+     * cycle's worth of mobs goes in as one entity while mob stacking is on. A mob that
+     * isn't to be a baby is grown up before the stack size goes on, so a cycle's worth of
+     * mobs never lands on a baby.
      *
      * The one place [EcoMobSpawnerSpawnEvent] is called from.
+     *
+     * Returns the mob spawned, or null if nothing was.
      */
     fun spawnFromSpawner(
         spawnerLocation: Location,
         location: Location,
-        mobId: String,
-        noAI: Boolean = false,
+        mob: SpawnerMob,
         stackSize: Int = 1
-    ) {
+    ): Entity? {
+        val mobId = mob.mobId
+
         if (!context.events.dispatch(EcoMobSpawnerSpawnEvent(spawnerLocation, mobId, location))) {
-            return
+            return null
         }
 
         val ecoMob = context.mobs.getMob(mobId)
@@ -45,19 +50,34 @@ class SpawnerSpawning(
             Entities.lookup(mobId).spawn(location)
         }
 
-        entity?.run { persistentDataContainer.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1) }
+        entity?.let { mob.origin.markOn(it) }
+
+        if (!context.settings.allowBabies) {
+            val askedForBaby = ecoMob?.isBabyByConfig
+                ?: mobId.split(" ").any { it.equals("baby", ignoreCase = true) }
+
+            if (!askedForBaby) {
+                (entity as? Ageable)?.setAdult()
+            }
+        }
 
         if (stackSize > 1) {
             (entity as? Mob)?.let { it.stack.size = stackSize }
         }
 
-        if (noAI) {
+        if (mob.noAI) {
             (entity as? Mob)?.applySpawnerNoAI()
         }
 
         if (!context.settings.allowJockeys) {
             entity?.removeJockeyParts()
         }
+
+        if (context.settings.spawnOneHit && mob.origin.isOneHit) {
+            (entity as? LivingEntity)?.applySpawnerOneHit()
+        }
+
+        return entity
     }
 
     private val warnedUnknownMobs = ConcurrentHashMap.newKeySet<String>()
@@ -131,3 +151,15 @@ internal fun Entity.removeJockeyParts() {
 fun Mob.applySpawnerNoAI() {
     isAware = false
 }
+
+/**
+ * Brings a placed spawner's mob down to one heart (2 health), so a hit of 2 damage or
+ * more kills it. After the mob has spawned, so it wins over whatever health an EcoMob's
+ * config gave it.
+ */
+fun LivingEntity.applySpawnerOneHit() {
+    getAttribute(Attribute.MAX_HEALTH)?.baseValue = ONE_HEART
+    health = ONE_HEART.coerceAtMost(getAttribute(Attribute.MAX_HEALTH)?.value ?: ONE_HEART)
+}
+
+private const val ONE_HEART = 2.0

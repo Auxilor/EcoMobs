@@ -6,6 +6,8 @@ import com.willfp.ecomobs.core.event.EventDispatcher
 import com.willfp.ecomobs.mobs.service.MobService
 import com.willfp.ecomobs.mobs.service.ecoMobId
 import com.willfp.ecomobs.scheduled.service.scheduledPoint
+import com.willfp.ecomobs.spawners.service.SpawnerOrigin
+import com.willfp.ecomobs.spawners.service.SpawnerOriginRules
 import org.bukkit.Location
 import org.bukkit.entity.Ageable
 import org.bukkit.entity.Mob
@@ -20,6 +22,9 @@ import org.bukkit.entity.Tameable
  *
  * `isAdult`: Whether [mob] counts as grown. Anything that was never a baby is one.
  *
+ * [originRules] are the settings that keep mobs from different spawners apart, read
+ * each time so a reload reaches them.
+ *
  * `remove`: Removes an absorbed mob, going through EcoMobs' own despawn so its tracking and
  * tick handlers are torn down with it.
  */
@@ -27,7 +32,8 @@ class MobStacks(
     val settings: StackSettings,
     private val budget: MergeBudget,
     private val mobs: MobService,
-    private val events: EventDispatcher
+    private val events: EventDispatcher,
+    val originRules: () -> SpawnerOriginRules = { SpawnerOriginRules.NONE }
 ) : StacksManager {
     override val isEnabled: Boolean
         get() = settings.enabled
@@ -46,8 +52,12 @@ class MobStacks(
     fun canStack(mob: Mob): Boolean {
         val isFree = settings.enabled && mob.isValid && mob.scheduledPoint == null
 
-        return isFree && !isBlacklisted(mob) && !isExcluded(mob)
+        return isFree && hasStackableOrigin(SpawnerOrigin.readFrom(mob)) && !isBlacklisted(mob) && !isExcluded(mob)
     }
+
+    private fun hasStackableOrigin(origin: SpawnerOrigin): Boolean =
+        (!settings.spawnerMobsOnly || origin.fromSpawner) &&
+            (settings.naturalSpawnerMobs || !origin.fromNaturalSpawner)
 
     @Suppress("DEPRECATION")
     private fun isExcluded(mob: Mob): Boolean = when {
@@ -116,6 +126,8 @@ class MobStacks(
         val type = mob.type
         val ecoMobId = mob.ecoMobId
         val isAdult = isAdult(mob)
+        val origin = SpawnerOrigin.readFrom(mob)
+        val rules = originRules()
 
         return mob.getNearbyEntities(radius, radius, radius)
             .firstOrNull { entity ->
@@ -125,6 +137,7 @@ class MobStacks(
                     entity.stack.size + size <= maxSize &&
                     (!settings.matchAge || isAdult(entity) == isAdult) &&
                     entity.ecoMobId == ecoMobId &&
+                    origin.canShareStackWith(SpawnerOrigin.readFrom(entity), rules) &&
                     canStack(entity)
             } as? Mob
     }
@@ -137,10 +150,11 @@ class MobStacks(
      * This is how a spawner puts a whole cycle into the world without putting an entity
      * per mob into it: the mobs become stack size on something already standing there.
      * Nothing is spawned, so [EcoMobStackMergeEvent] is not called - no mob was absorbed
-     * into another.
+     * into another. Only a stack whose mobs share [origin]'s treatment is joined.
      */
-    fun addToNearbyStack(location: Location, mobId: String, amount: Int): Int {
+    fun addToNearbyStack(location: Location, mobId: String, amount: Int, origin: SpawnerOrigin): Int {
         val world = location.world
+        val rules = originRules()
         val radius = settings.radius
         val maxSize = settings.maxSize
 
@@ -150,6 +164,7 @@ class MobStacks(
                     entity is Mob &&
                         entity.stack.size < maxSize &&
                         isKind(entity, mobId) &&
+                        origin.canShareStackWith(SpawnerOrigin.readFrom(entity), rules) &&
                         canStack(entity)
                 } as? Mob
         } else {

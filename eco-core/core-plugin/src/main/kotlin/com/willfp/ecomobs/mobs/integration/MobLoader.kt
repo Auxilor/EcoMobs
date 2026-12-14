@@ -77,6 +77,7 @@ class MobLoader(
             MobBody(
                 baseMob = baseMob,
                 baseMobId = lookup.split(" ").first(),
+                isBabyByConfig = lookup.split(" ").any { it.equals("baby", ignoreCase = true) },
                 rawDisplayName = config.getString("display-name"),
                 equipment = EquipmentSlot.entries.associateWith { slot ->
                     config.getStringOrNull("equipment.${slot.configKey()}")?.let { Items.lookup(it) }

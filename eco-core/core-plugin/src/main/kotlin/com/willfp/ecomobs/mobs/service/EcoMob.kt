@@ -68,6 +68,10 @@ class EcoMob(
     val baseMobId: String
         get() = definition.body.baseMobId
 
+    /** Whether the mob lookup string asks for a baby, e.g. "zombie baby". */
+    val isBabyByConfig: Boolean
+        get() = definition.body.isBabyByConfig
+
     val spawnEgg: SpawnEgg?
         get() = definition.spawning.spawnEgg
 

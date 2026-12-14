@@ -48,6 +48,10 @@ class SpawnerComponents(
     val items = SpawnerItems(plugin, attributes, service)
     val itemDisplay = SpawnerItemDisplay(plugin, stackSettings, settings.vanilla)
 
+    /** Whether mobs from placed spawners spawn with one heart. */
+    val spawnOneHit: Boolean
+        get() = settings.spawnOneHit
+
     /** The defaults vanilla spawners tick with. */
     val vanillaDefaults: VanillaSpawnerDefaults
         get() = settings.vanilla
@@ -73,6 +77,7 @@ class SpawnerComponents(
         animations.reload(config)
         stackSettings.reload(config)
         settings.reload(config)
+        context.hitboxes.clear()
         index.indexLoadedChunks()
         display.start()
         loop.start()

@@ -69,6 +69,7 @@ spawners:
   tick-rate: 5 # Ticks between loop runs
   redstone-deactivates: true # Whether a powered spawner stops spawning
   allow-jockeys: false # Whether spawner mobs keep vanilla's random mounts and riders
+  spawn-one-hit: false # Whether placed spawners' mobs spawn with one heart
   adopt-vanilla-spawners: true # Whether world-generated spawners become EcoMobs spawners
   max-mobs-per-chunk: 50 # Entities of the spawner's mob a chunk can hold before its spawners stop
   spawn-attempts: 10 # Random spots tried per mob
@@ -84,7 +85,7 @@ spawners:
     spawn-range: 4
     player-range: 16
     max-nearby: 6
-    pickup: deny
+    pickup: silk_touch
   checks:
     spawn-space: true
     solid-ground: false
@@ -123,7 +124,7 @@ Growing a stack this way spawns nothing, so no merge event is fired for it.
 
 | Check | Default | What it does |
 | --- | --- | --- |
-| `spawn-space` | `true` | A mob needs room where it would spawn, rather than appearing inside blocks. |
+| `spawn-space` | `true` | A mob needs room where it would spawn, rather than appearing inside blocks. The whole of the mob has to fit, so iron golems and endermen don't spawn into walls or ceilings. |
 | `solid-ground` | `false` | A mob needs solid ground under it. Vanilla spawners do **not** require this — unlike natural spawning, they let mobs appear mid-air and fall. Turn it on to keep spawns on the floor. |
 | `max-nearby` | `true` | The `max-nearby` cap applies. A stacked mob counts as every mob it stands in for, so a stack of sixty reads as sixty. |
 | `player-range` | `true` | A player has to be within `player-radius` for the spawner to count down. Off makes spawners run whether anyone is there or not. |
@@ -165,7 +166,7 @@ The settings vanilla spawners tick with — dungeon spawners, `/setblock` and wo
 | `spawn-range` | `4` | `4` |
 | `player-range` | `16` | `16` |
 | `max-nearby` | `6` | `6` |
-| `pickup` | `deny` | - |
+| `pickup` | `silk_touch` | - |
 
 The delay defaults are half vanilla's, so dungeon spawners fire twice as often. Set them to `200` and `800` for vanilla timing.
 
@@ -188,6 +189,10 @@ A cycle cancelled by another plugin shows nothing. Puffs happen once per cycle, 
 ### `allow-jockeys`
 
 Vanilla's spawn randomisation sometimes gives a spawned mob a mount or a rider: a baby zombie on a chicken, a skeleton on a spider. Vanilla spawners do this too. `allow-jockeys: false` (the default) takes the extra mob away, so a zombie spawner only ever makes zombies. A chicken that was already standing nearby and got claimed as a mount is left alone, just without its rider.
+
+### `spawn-one-hit`
+
+`spawn-one-hit: true` spawns mobs from placed spawners with one heart (2 health), so a hit of 2 damage or more kills them. Natural spawners, such as dungeon spawners, keep their mobs' normal health; once one is mined and placed again it counts as placed and follows the setting. With mob stacking on, each mob in a stack starts on one heart.
 
 ### `redstone-deactivates`
 

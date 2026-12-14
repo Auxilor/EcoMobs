@@ -47,6 +47,7 @@ spawners: # How spawners tick; see Custom Spawners
   tick-rate: 5 # Ticks between spawner loop runs
   redstone-deactivates: true # Whether a powered spawner stops spawning
   allow-jockeys: false # Whether spawner mobs keep vanilla's random mounts/riders (chicken and spider jockeys)
+  spawn-one-hit: false # Whether mobs from placed spawners spawn with one heart; natural spawners excluded
   adopt-vanilla-spawners: true # Whether world-generated spawners get EcoMobs data, so they can stack and be picked up
   max-mobs-per-chunk: 50 # Entities of the spawner's own mob a chunk can hold before its spawners stop; same type only; counts entities, NOT summed stack sizes; 0 is off
   spawn-attempts: 10 # Random spots tried per mob before it is given up on
@@ -62,7 +63,7 @@ spawners: # How spawners tick; see Custom Spawners
     spawn-range: 4
     player-range: 16
     max-nearby: 6
-    pickup: deny # What breaking an adopted spawner gives back: allow, silk_touch or deny
+    pickup: silk_touch # What breaking an adopted spawner gives back: allow, silk_touch or deny
   checks: # The spawn requirements; every default is what vanilla does
     spawn-space: true # Whether a mob needs room where it would spawn
     solid-ground: false # Whether a mob needs solid ground; vanilla spawners do not require it
@@ -82,6 +83,7 @@ water-sensitivity: # Stops water hurting mobs and endermen teleporting from it; 
 
 sunlight-burning: # Stops mobs burning in daylight; see Mob Behaviour
   enabled: false
+  spawner-mobs-only: false # Only keep mobs from spawners from burning
   mobs: [zombie, zombie_villager, skeleton, stray, bogged, drowned, phantom]
 
 spawner-stacking: # Merges identical spawners into one block; see Spawner Stacking

@@ -60,6 +60,15 @@ stacking:
   # Set to false to let babies stack into adult stacks, and vice versa.
   match-age: true
 
+  # Whether only mobs from spawners stack. Natural spawns, spawn eggs and mobs from
+  # any other source are left as they are.
+  spawner-mobs-only: false
+
+  # Whether mobs from natural spawners stack - dungeon spawners, or ones from /setblock
+  # or a world edit, that no player has placed. A natural spawner that is mined and
+  # placed again, or that has spawners stacked onto it, counts as placed.
+  natural-spawner-mobs: true
+
   # The nameplate shown above a stack.
   # %size% is the stack size, %name% is the mob name.
   nameplate: "&f%name% &7x%size%"
@@ -105,6 +114,17 @@ spawners:
   # spawn - a baby zombie on a chicken (chicken jockey), a skeleton on a spider (spider
   # jockey). Vanilla spawners do make these; false spawns the mob on its own.
   allow-jockeys: false
+
+  # Whether spawner mobs can spawn as babies, as vanilla sometimes makes zombies,
+  # piglins and the like. With mob stacking on, a baby can carry a whole spawn cycle,
+  # and the stack stays a baby until it's gone; false always spawns adults. A mob
+  # explicitly set as a baby (e.g. "zombie baby") is left alone.
+  allow-babies: true
+
+  # Whether mobs from placed spawners spawn with one heart (2 health).
+  # Natural spawners (dungeon spawners and the like) are left alone until mined and
+  # placed again, after which they follow this too.
+  spawn-one-hit: false
 
   # Whether a spawner the world generated - a dungeon spawner, or one from /setblock or
   # a world edit - has its own settings written into it, so it can be stacked, show a
@@ -190,12 +210,22 @@ spawners:
     max-nearby: 6
     # What breaking the spawner gives back: allow, silk_touch or deny. Only adopted
     # spawners can be picked up, so this needs adopt-vanilla-spawners.
-    pickup: deny
+    pickup: silk_touch
+    # Whether the spawner item a natural spawner gives back when mined has no-ai on.
+    # The spawner keeps its AI for as long as it stays where the world put it.
+    no-ai-when-mined: true
+    # Whether breaking one of these spawners drops XP once a player has placed it.
+    # False stops players placing and mining the same spawner for XP. A natural
+    # spawner (see stacking.natural-spawner-mobs) always drops XP when first mined.
+    # EcoMobs' own spawners are not affected.
+    placed-xp: false
 
   # The spawn requirements. Every default here is what vanilla does, so leaving them
   # alone leaves spawners feeling like vanilla spawners.
   checks:
     # Whether a mob needs room where it would spawn, instead of appearing inside blocks.
+    # The whole of the mob has to fit, so a wide or tall mob - an iron golem, an
+    # enderman - doesn't spawn with its sides in a wall or its head in the ceiling.
     spawn-space: true
 
     # Whether a mob needs solid ground under it.
@@ -269,10 +299,14 @@ water-sensitivity:
     - blaze
 
 # Stops mobs catching fire in daylight. They still burn in lava, fire and from fire
-# aspect or flaming arrows. Applies to every mob of these types, not only ones from
-# spawners.
+# aspect or flaming arrows.
 sunlight-burning:
   enabled: false
+
+  # Whether only mobs from spawners are kept from burning. Off, every mob of these
+  # types is, wherever it came from.
+  spawner-mobs-only: false
+
   mobs:
     - zombie
     - zombie_villager

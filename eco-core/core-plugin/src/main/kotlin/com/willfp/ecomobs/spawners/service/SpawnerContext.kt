@@ -12,4 +12,7 @@ class SpawnerContext(
     val settings: SpawnerSettings,
     val stackSettings: SpawnerStackSettings,
     val animations: SpawnerAnimations
-)
+) {
+    /** How big each spawner mob has been seen at, for the room checks. */
+    val hitboxes = SpawnerHitboxes(settings)
+}

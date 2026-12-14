@@ -9,6 +9,13 @@ class BehaviourSettings {
     @Volatile
     var sunlightBurning: MobTypeToggle = MobTypeToggle.OFF
 
+    /**
+     * Whether only mobs from spawners are kept from burning, leaving every other mob of
+     * the listed types to burn in daylight as normal.
+     */
+    @Volatile
+    var sunlightSpawnerMobsOnly = false
+
     @Volatile
     var waterSensitivity: MobTypeToggle = MobTypeToggle.OFF
 }

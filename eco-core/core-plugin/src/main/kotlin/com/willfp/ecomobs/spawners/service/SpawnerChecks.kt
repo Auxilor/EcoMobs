@@ -48,11 +48,15 @@ class SpawnerChecks(
      *
      * [type] is null for a mob that can't be resolved to an entity type, in which case
      * only the checks that don't depend on what is spawning are applied.
+     *
+     * [size] is how big the mob is, if that's known yet. With it the room check covers
+     * the mob's whole hitbox; without it, only the block column at its feet.
      */
-    fun canSpawnAt(location: Location, type: EntityType?): Boolean {
+    fun canSpawnAt(location: Location, type: EntityType?, size: HitboxSize? = null): Boolean {
         val block = location.block
         val settings = context.settings
-        val hasRoom = !settings.checkSpawnSpace || hasRoomFor(block, type)
+        val hasRoom = !settings.checkSpawnSpace ||
+            hasRoomFor(block, type) && (size == null || context.hitboxes.fits(location, size))
         val hasGround = !settings.requireSolidGround || block.getRelative(BlockFace.DOWN).type.isSolid
 
         return hasRoom && hasGround && (!settings.checkLightLevel || isDarkEnoughFor(block, type))

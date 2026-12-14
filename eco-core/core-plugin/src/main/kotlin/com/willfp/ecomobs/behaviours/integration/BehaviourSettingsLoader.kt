@@ -12,6 +12,7 @@ class BehaviourSettingsLoader(
 ) {
     fun reload(settings: BehaviourSettings, config: Config) {
         settings.sunlightBurning = load(config, "sunlight-burning")
+        settings.sunlightSpawnerMobsOnly = config.getBool("sunlight-burning.spawner-mobs-only")
         settings.waterSensitivity = load(config, "water-sensitivity")
     }
 

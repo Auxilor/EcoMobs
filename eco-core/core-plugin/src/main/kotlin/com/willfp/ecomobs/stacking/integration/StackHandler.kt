@@ -5,7 +5,8 @@ import com.willfp.ecomobs.api.event.EcoMobStackSplitEvent
 import com.willfp.ecomobs.api.mob.SpawnReason
 import com.willfp.ecomobs.core.event.EventDispatcher
 import com.willfp.ecomobs.mobs.service.MobService
-import com.willfp.ecomobs.spawners.service.entityFromSpawnerKey
+import com.willfp.ecomobs.spawners.service.SpawnerOrigin
+import com.willfp.ecomobs.spawners.service.applySpawnerOneHit
 import com.willfp.ecomobs.stacking.service.MobStacks
 import com.willfp.ecomobs.stacking.service.StackSettings
 import com.willfp.ecomobs.stacking.service.stack
@@ -20,7 +21,6 @@ import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.loot.LootContext
 import org.bukkit.loot.Lootable
-import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.core.plugin.EcoPlugin
 
 /**
@@ -56,7 +56,8 @@ import wiki.ecohub.core.plugin.EcoPlugin
  * way to know what the rest of them had.
  *
  * `respawnRemainder`: Drops and XP for the dead mob are left alone, and what's left of the stack comes
- * back as a fresh mob at full health.
+ * back as a fresh mob at full health. The rest of a placed spawner's stack stays one
+ * hit when `spawners.spawn-one-hit` is on.
  */
 class StackHandler(
     private val plugin: EcoPlugin,
@@ -177,7 +178,7 @@ class StackHandler(
 
         val wasAware = mob.isAware
         val wasAdult = (mob as? Ageable)?.isAdult != false
-        val fromSpawner = mob.persistentDataContainer.has(entityFromSpawnerKey, PersistentDataType.BYTE)
+        val origin = SpawnerOrigin.readFrom(mob)
 
         val splitEvent = EcoMobStackSplitEvent(mob, location, remaining)
         if (!events.dispatch(splitEvent)) {
@@ -204,8 +205,10 @@ class StackHandler(
                     (spawned as? Ageable)?.setBaby()
                 }
 
-                if (fromSpawner) {
-                    spawned.persistentDataContainer.set(entityFromSpawnerKey, PersistentDataType.BYTE, 1)
+                origin.markOn(spawned)
+
+                if (stacks.originRules().spawnOneHit && origin.isOneHit) {
+                    spawned.applySpawnerOneHit()
                 }
 
                 spawned.stack.size = left

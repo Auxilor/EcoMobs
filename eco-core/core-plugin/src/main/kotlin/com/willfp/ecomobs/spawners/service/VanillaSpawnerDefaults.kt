@@ -46,6 +46,23 @@ class VanillaSpawnerDefaults {
     var pickup = SpawnerDefaults.PICKUP
         private set
 
+    /**
+     * Whether the item a natural spawner gives back when mined has no-ai turned on, so
+     * moving a dungeon spawner turns it into a farm spawner. The spawner keeps its AI for
+     * as long as it stays where the world put it.
+     */
+    @Volatile
+    var noAIWhenMined = true
+        private set
+
+    /**
+     * Whether breaking a vanilla spawner a player has placed drops XP. A natural one
+     * always drops it, on the one break it gets as a natural spawner, as in vanilla.
+     */
+    @Volatile
+    var placedXp = false
+        private set
+
     /** The current values, read together. */
     fun values(): SpawnerValues = SpawnerValues(
         delayMin = delayMin,
@@ -68,5 +85,7 @@ class VanillaSpawnerDefaults {
             .lowercase()
             .takeIf { it in PICKUP_VALUES }
             ?: SpawnerDefaults.PICKUP
+        noAIWhenMined = config.getBool("spawners.vanilla-spawners.no-ai-when-mined")
+        placedXp = config.getBool("spawners.vanilla-spawners.placed-xp")
     }
 }

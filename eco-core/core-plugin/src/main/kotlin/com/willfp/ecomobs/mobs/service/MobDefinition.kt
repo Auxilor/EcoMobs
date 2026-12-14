@@ -31,6 +31,8 @@ class MobBody(
     val baseMob: TestableEntity,
     /** The first token of the mob lookup string, e.g. "zombie" from "zombie attack-damage:90". */
     val baseMobId: String,
+    /** Whether the mob lookup string asks for a baby, e.g. "zombie baby". */
+    val isBabyByConfig: Boolean,
     val rawDisplayName: String,
     val equipment: Map<EquipmentSlot, TestableItem?>,
     val ai: MobAi
