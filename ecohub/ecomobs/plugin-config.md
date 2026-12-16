@@ -14,6 +14,8 @@ discover-recipes: true # If spawn-egg recipes are auto-unlocked in the recipe bo
 
 top-damager-places: 10 # How many %top_damager_<place>_...% placeholders to generate
 
+nearby-players-radius: 32 # How close to a mob, in blocks, a player has to be to count towards %nearby_players%
+
 custom-spawning:
   spawn-rate: 12 # Ticks between spawn attempts; 20 ticks = 1 second, higher = rarer
   radius-around-player: 32 # Radius in blocks to generate spawn points around each player

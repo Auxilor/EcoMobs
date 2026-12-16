@@ -644,11 +644,33 @@ These placeholders work in the `display-name` and in effects on this mob.
 | `%max_count%` | The count the current stage takes (`0` outside a `trigger` stage) |
 | `%count_percent%` | The percentage of the current stage's count left (`100` outside a `trigger` stage) |
 | `%time%` | The time left before the mob despawns (`minutes:seconds`) |
+| `%nearby_players%` | The number of players within `nearby-players-radius` of the mob, not counting spectators |
+| `%attackers%` | The number of players who have damaged the mob. A player counts once their first hit has landed |
 | `%top_damager_<place>_name%` | The name of the top damager in that place (empty if nobody placed there) |
 | `%top_damager_<place>_damage%` | The contribution of the top damager in that place (`0` if nobody placed there). A staged mob ranks players in whatever each stage counts: damage in `health`, one per hit in `hits`, and the count itself in `trigger` |
 | `%top_damager_<place>_display%` | The display name of the top damager in that place (empty if nobody placed there) |
 
 The number of places is set by `top-damager-places` in `config.yml`, and defaults to 10.
+
+The radius for `%nearby_players%` is set by `nearby-players-radius` in `config.yml`, and defaults to 32 blocks.
+
+### Scaling with the number of players
+
+Use `%nearby_players%` or `%attackers%` in a `damage_multiplier` effect to make a mob harder for groups. This mob deals 10% more damage and takes 5% less damage for each player nearby after the first:
+
+```yaml
+effects:
+  damage-player:
+    - id: damage_multiplier
+      args:
+        multiplier: "1 + (%nearby_players% - 1) * 0.1"
+  take-damage:
+    - id: damage_multiplier
+      args:
+        multiplier: "max(0.25, 1 - (%nearby_players% - 1) * 0.05)" # Never below a quarter
+```
+
+Both placeholders are only filled in when an effect runs from a trigger, so they do not work in `permanent-effects`.
 
 The top damager placeholders also work in effects from other libreforge plugins, such as EcoJobs, EcoSkills or EcoItems, on any trigger whose victim is an EcoMobs mob. For example, a `kill` trigger can pay the killer by their rank on the board.
 
