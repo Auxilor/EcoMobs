@@ -644,8 +644,8 @@ These placeholders work in the `display-name` and in effects on this mob.
 | `%max_count%` | The count the current stage takes (`0` outside a `trigger` stage) |
 | `%count_percent%` | The percentage of the current stage's count left (`100` outside a `trigger` stage) |
 | `%time%` | The time left before the mob despawns (`minutes:seconds`) |
-| `%nearby_players%` | The number of players within `nearby-players-radius` of the mob, not counting spectators |
-| `%attackers%` | The number of players on the mob's top damager board. A player counts once their first hit on the mob has landed. In a `trigger` stage hits do not count, and a player counts once they add to the stage's count instead. The count starts again when the mob's chunk unloads |
+| `%nearby_players%` | The number of players within `nearby-players-radius` of the mob, not counting spectators or players hidden by a vanish plugin that sets the `vanished` metadata |
+| `%attackers%` | The number of players on the mob's top damager board. A player counts once their first hit on the mob has landed. In a `trigger` stage hits do not count, and a player counts once they add to the stage's count instead. The count starts again when the mob's chunk unloads, and for the next mob in a stack. It is always `0` in `despawn` effects |
 | `%top_damager_<place>_name%` | The name of the top damager in that place (empty if nobody placed there) |
 | `%top_damager_<place>_damage%` | The contribution of the top damager in that place (`0` if nobody placed there). A staged mob ranks players in whatever each stage counts: damage in `health`, one per hit in `hits`, and the count itself in `trigger` |
 | `%top_damager_<place>_display%` | The display name of the top damager in that place (empty if nobody placed there) |
