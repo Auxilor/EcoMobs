@@ -114,6 +114,11 @@ interface EcoMob : KRegistrable {
     fun spawnDrops(location: Location, player: Player?)
 
     /**
+     * If the mob has effects to run for an event.
+     */
+    fun hasEffects(event: MobEvent): Boolean = true
+
+    /**
      * Handle an event.
      */
     fun handleEvent(event: MobEvent, trigger: DispatchedTrigger)

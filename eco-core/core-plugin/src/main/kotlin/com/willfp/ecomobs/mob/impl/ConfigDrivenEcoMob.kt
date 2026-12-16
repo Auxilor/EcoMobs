@@ -197,7 +197,7 @@ internal class ConfigDrivenEcoMob(
             config.getSubsections("effects.${it.configKey}"),
             context.with("effects").with(it.configKey)
         )
-    }.filterNotNullValues()
+    }.filterNotNullValues().filterValues { it.isNotEmpty() }
 
     override val rawDisplayName = config.getString("display-name")
 
@@ -420,6 +420,8 @@ internal class ConfigDrivenEcoMob(
 
         drops.give(location, player, dropsEvent.drops, dropsEvent.experience)
     }
+
+    override fun hasEffects(event: MobEvent) = event in eventEffects
 
     override fun handleEvent(event: MobEvent, trigger: DispatchedTrigger) {
         eventEffects[event]?.trigger(trigger)
