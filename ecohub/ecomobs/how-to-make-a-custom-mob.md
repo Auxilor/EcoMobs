@@ -645,18 +645,18 @@ These placeholders work in the `display-name` and in effects on this mob.
 | `%count_percent%` | The percentage of the current stage's count left (`100` outside a `trigger` stage) |
 | `%time%` | The time left before the mob despawns (`minutes:seconds`) |
 | `%nearby_players%` | The number of players within `nearby-players-radius` of the mob, not counting spectators |
-| `%attackers%` | The number of players on the mob's top damager board. A player counts once their first hit has landed, or once they add to the count of a `trigger` stage, even without a hit. The count starts again when the mob's chunk unloads |
+| `%attackers%` | The number of players on the mob's top damager board. A player counts once their first hit on the mob has landed. In a `trigger` stage hits do not count, and a player counts once they add to the stage's count instead. The count starts again when the mob's chunk unloads |
 | `%top_damager_<place>_name%` | The name of the top damager in that place (empty if nobody placed there) |
 | `%top_damager_<place>_damage%` | The contribution of the top damager in that place (`0` if nobody placed there). A staged mob ranks players in whatever each stage counts: damage in `health`, one per hit in `hits`, and the count itself in `trigger` |
 | `%top_damager_<place>_display%` | The display name of the top damager in that place (empty if nobody placed there) |
 
 The number of places is set by `top-damager-places` in `config.yml`, and defaults to 10.
 
-The radius for `%nearby_players%` is set by `nearby-players-radius` in `config.yml`, and defaults to 32 blocks.
+The radius for `%nearby_players%` is set by `nearby-players-radius` in `config.yml`, and defaults to 32 blocks. On Folia, players in a different region from the mob are not counted, even inside the radius.
 
 ### Scaling with the number of players
 
-Use `%nearby_players%` or `%attackers%` in a `damage_multiplier` effect to make a mob harder for groups. This mob deals 10% more damage and takes 5% less damage for each player nearby after the first. The inner `max(0, ...)` keeps the normal damage when nobody is in the radius, such as when an archer attacks from far away:
+Use `%nearby_players%` or `%attackers%` in a `damage_multiplier` effect to make a mob harder for groups. This mob deals 10% more damage with direct hits and takes 5% less damage for each player nearby after the first. The inner `max(0, ...)` keeps the normal damage when nobody is in the radius, such as when an archer attacks from far away:
 
 ```yaml
 effects:
@@ -671,6 +671,10 @@ effects:
 ```
 
 Both placeholders are only filled in when an effect runs from a trigger, so they do not work in `permanent-effects`.
+
+`damage-player` only runs when the mob itself hits a player, so the example does not change the damage of arrows or other projectiles.
+
+On a mob with `damage-stages`, the `take-damage` multiplier only slows down `health` stages. A `hits` stage loses one hit whatever the damage, and a `trigger` stage ignores damage.
 
 The top damager placeholders also work in effects from other libreforge plugins, such as EcoJobs, EcoSkills or EcoItems, on any trigger whose victim is an EcoMobs mob. For example, a `kill` trigger can pay the killer by their rank on the board.
 
