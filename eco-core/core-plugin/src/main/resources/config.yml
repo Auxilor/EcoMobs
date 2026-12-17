@@ -332,6 +332,15 @@ spawner-stacking:
   # The most spawners a single stack can hold.
   max-size: 64
 
+  # Mobs whose spawners have their own settings. EcoMob IDs and vanilla entity types
+  # are both valid, and anything left out uses the settings above. Example:
+  # mob-overrides:
+  #   - mob: zombie
+  #     max-size: 16
+  #   - mob: blaze
+  #     enabled: false
+  mob-overrides: []
+
   hologram:
     enabled: true
 

@@ -131,7 +131,7 @@ class PlacedSpawner(
         }
 
         // A stack of spawners spawns as many mobs as it holds, on the one cycle.
-        val stackSize = if (SpawnerStackSettings.enabled) state.spawner.stackSize else 1
+        val stackSize = if (SpawnerStackSettings.isEnabledFor(mobId)) state.spawner.stackSize else 1
         val noAI = state.spawner.noAI
 
         val tickEvent = EcoMobSpawnerTickEvent(location, mobId, state.effectiveSpawnCount, stackSize)

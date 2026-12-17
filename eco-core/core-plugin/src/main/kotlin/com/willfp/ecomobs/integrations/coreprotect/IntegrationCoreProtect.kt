@@ -96,7 +96,7 @@ object IntegrationCoreProtect : Listener, Integration {
     fun handleStack(event: EcoMobSpawnerStackEvent) {
         // Mirrors the cap SpawnerStacks applies after the event, as a listener is free
         // to raise the amount past what fits.
-        val space = SpawnerStackSettings.maxSize - event.currentSize
+        val space = SpawnerStackSettings.maxSizeFor(event.mobId) - event.currentSize
         val taken = event.amount.coerceIn(0, space.coerceAtLeast(0))
 
         if (taken <= 0) return
