@@ -75,6 +75,8 @@ custom-ai:
 # You can use display name placeholders in effects
 # You can also use top damager placeholders:
 # %top_damager_<place>_name%, %top_damager_<place>_damage%, %top_damager_<place>_display%
+# To make a mob harder for groups, use %nearby_players% or %attackers% in an effect, for example
+# multiplier: "1 + max(0, %nearby_players% - 1) * 0.1" in a damage_multiplier effect under damage-player
 effects:
   # Effects that are active all the time
   # Ran from the perspective of the entity

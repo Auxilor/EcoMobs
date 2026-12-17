@@ -8,6 +8,9 @@ discover-recipes: true
 # The number of places to generate %top_damager_<place>_...% placeholders for
 top-damager-places: 10
 
+# How close to a mob, in blocks, a player has to be to count towards %nearby_players%
+nearby-players-radius: 32
+
 custom-spawning:
   # The spawn rate is the number of ticks to wait between trying to spawn a mob.
   # 20 ticks = 1 second; the higher the number, the less often mobs will spawn.
