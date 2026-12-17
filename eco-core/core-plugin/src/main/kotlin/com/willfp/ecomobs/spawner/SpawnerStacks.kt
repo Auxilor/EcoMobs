@@ -18,7 +18,7 @@ object SpawnerStacks {
      * natural spawner XP, and its mobs stack like any placed spawner's.
      */
     fun add(state: CreatureSpawner, item: FastItemStack, amount: Int, player: Player? = null): Int {
-        if (!SpawnerStackSettings.enabled) {
+        if (!SpawnerStackSettings.isEnabledFor(state.spawner.mob)) {
             return 0
         }
 
@@ -31,7 +31,7 @@ object SpawnerStacks {
         }
 
         val current = state.spawner.stackSize
-        val space = SpawnerStackSettings.maxSize - current
+        val space = SpawnerStackSettings.maxSizeFor(state.spawner.mob) - current
 
         if (space <= 0 || amount <= 0) {
             return 0

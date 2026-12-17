@@ -29,7 +29,7 @@ private fun FastItemStack.applySpawnerPlaceholders(text: String): String {
         .replace("%explosion_proof%", data.explosionProof.toString())
         .replace("%no_ai%", data.noAI.toString())
         .replace("%size%", data.stackSize.toString())
-        .replace("%max_stack_size%", SpawnerStackSettings.maxSize.toString())
+        .replace("%max_stack_size%", SpawnerStackSettings.maxSizeFor(data.mob).toString())
 }
 
 object SpawnerItemDisplay : DisplayModule(plugin, DisplayPriority.LOW) {

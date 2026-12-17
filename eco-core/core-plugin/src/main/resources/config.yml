@@ -37,6 +37,13 @@ stacking:
   # The most mobs a single stack can hold.
   max-size: 64
 
+  # Mobs with their own max-size. EcoMob IDs and vanilla entity types are both valid.
+  # To stop a mob stacking at all, add it to the blacklist below. Example:
+  # mob-overrides:
+  #   - mob: zombie
+  #     max-size: 128
+  mob-overrides: []
+
   # How often (in ticks) to sweep for mobs that have drifted together since spawning.
   sweep-rate: 100
 
@@ -324,6 +331,15 @@ spawner-stacking:
 
   # The most spawners a single stack can hold.
   max-size: 64
+
+  # Mobs whose spawners have their own settings. EcoMob IDs and vanilla entity types
+  # are both valid, and anything left out uses the settings above. Example:
+  # mob-overrides:
+  #   - mob: zombie
+  #     max-size: 16
+  #   - mob: blaze
+  #     enabled: false
+  mob-overrides: []
 
   hologram:
     enabled: true

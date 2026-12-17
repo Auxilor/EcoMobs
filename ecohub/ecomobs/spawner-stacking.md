@@ -16,6 +16,7 @@ spawner-stacking:
   enabled: true
 
   max-size: 64 # The most spawners one stack can hold
+  mob-overrides: [] # Mobs whose spawners have their own settings
 
   hologram:
     enabled: true
@@ -30,6 +31,31 @@ spawner-stacking:
 ```
 
 Run `/ecomobs reload` to apply changes.
+
+## Settings per mob
+
+To give a mob's spawners their own limit, or to stop them stacking, list the mob under `mob-overrides`:
+
+```yaml
+spawner-stacking:
+  enabled: true
+  max-size: 64
+  mob-overrides:
+    - mob: hollow_king # An EcoMob ID
+      max-size: 8
+    - mob: blaze # A vanilla entity type
+      enabled: false
+```
+
+| Key | What it does |
+| --- | --- |
+| `mob` | The EcoMob ID or vanilla entity type the spawner spawns |
+| `max-size` | Optional. The most spawners of this mob one stack can hold, `2` or more |
+| `enabled` | Optional. `false` stops this mob's spawners from stacking |
+
+Anything left out uses the global setting. `spawner-stacking.enabled: false` turns stacking off for every mob, whatever is listed here.
+
+Stacks already larger than a lowered limit stay as they are, but nothing more can be added. When stacking is turned off for a mob, its existing stacks spawn as a single spawner, and breaking one takes the whole stack at once. The stack is only given back if its `pickup` setting allows a drop. See [Custom Spawners](custom-spawners#picking-spawners-back-up).
 
 ## Stacking spawners
 
@@ -81,7 +107,7 @@ header: "&8&m---------"
 | Placeholder | Value |
 | --- | --- |
 | `%size%` | The combined size of that mob in the column |
-| `%max_stack_size%` | `spawner-stacking.max-size` |
+| `%max_stack_size%` | The most spawners of that mob one stack can hold |
 | `%mob%` | The mob ID |
 | `%mob_formatted%` | The mob ID as a title, so `hollow_king` reads `Hollow King` |
 

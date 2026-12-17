@@ -67,8 +67,8 @@ object SpawnerHandler : Listener {
         val perItem = placed.spawner.stackSize.coerceAtLeast(1)
 
         // Sneaking places the whole held stack at once, mirroring sneak-break taking it all.
-        val extraItems = if (SpawnerStackSettings.enabled && event.player.isSneaking) {
-            val maxExtra = (SpawnerStackSettings.maxSize / perItem - 1).coerceAtLeast(0)
+        val extraItems = if (SpawnerStackSettings.isEnabledFor(mobId) && event.player.isSneaking) {
+            val maxExtra = (SpawnerStackSettings.maxSizeFor(mobId) / perItem - 1).coerceAtLeast(0)
             (event.itemInHand.amount - 1).coerceIn(0, maxExtra)
         } else {
             0
@@ -185,7 +185,7 @@ object SpawnerHandler : Listener {
         val stackSize = state.spawner.stackSize
 
         // A stacked spawner gives up one spawner per break, or the whole stack on sneak.
-        if (SpawnerStackSettings.enabled && stackSize > 1 && !player.isSneaking) {
+        if (SpawnerStackSettings.isEnabledFor(state.spawner.mob) && stackSize > 1 && !player.isSneaking) {
             event.isCancelled = true
 
             val unstackEvent = EcoMobSpawnerUnstackEvent(

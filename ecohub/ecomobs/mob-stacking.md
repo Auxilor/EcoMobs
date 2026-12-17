@@ -17,6 +17,7 @@ stacking:
 
   radius: 8 # How far to look for a stack to merge into
   max-size: 64 # The most mobs one stack can hold
+  mob-overrides: [] # Mobs with their own max-size
   sweep-rate: 100 # How often (in ticks) to sweep for mobs that drifted together
   max-merges-per-tick: 20 # The most merges done in one tick; 0 is no limit
 
@@ -62,16 +63,36 @@ Two mobs merge when all of this holds:
 1. They are the same kind — the same EcoMob ID, or the same vanilla entity type for plain mobs.
 2. They are both adults or both babies, unless `match-age: false`.
 3. Neither is excluded or blacklisted.
-4. The combined size fits inside `max-size`.
+4. The combined size fits inside `max-size`, or the mob's own limit under [`mob-overrides`](#limits-per-mob).
 5. They are within `radius` blocks of each other.
 
 The mob joins the **nearest** stack that fits. The absorbed entity is removed and the one it joined grows by its size, so two stacks meeting merge into one rather than resetting to a pair.
 
 Stack size is stored on the entity, so a stack survives chunk unloads, restarts, and anything else that takes it out of memory. A stack of one carries no data at all — it is simply a mob again.
 
+## Limits per mob
+
+`max-size` applies to every mob. To give a mob its own limit, list it under `mob-overrides`:
+
+```yaml
+stacking:
+  max-size: 64
+  mob-overrides:
+    - mob: zombie # A vanilla entity type
+      max-size: 128
+    - mob: hollow_king # An EcoMob ID
+      max-size: 4
+```
+
+Mobs that are not listed use the global `max-size`. The lowest limit is `2`. To stop a mob stacking at all, add it to the `blacklist` instead.
+
+An EcoMob only uses an entry with its own ID. An EcoMob built on a zombie does not use the `zombie` entry.
+
+Stacks already larger than a lowered limit stay as they are, but nothing more merges into them.
+
 ## Spawners
 
-With stacking on, spawners don't spawn a mob per mob. A cycle is added to the nearest stack within `radius`, or spawned as a single mob already standing for the whole cycle, capped at `max-size`. See [Custom Spawners](./custom-spawners.md#spawners-with-mob-stacking-on).
+With stacking on, spawners don't spawn a mob per mob. A cycle is added to the nearest stack within `radius`, or spawned as a single mob already standing for the whole cycle, capped at the mob's limit. See [Custom Spawners](./custom-spawners.md#spawners-with-mob-stacking-on).
 
 `max-nearby` on a spawner counts a stack as every mob it holds, so the vanilla default of `6` stops a stacking spawner almost at once. Raise it on any spawner meant to feed a farm.
 
