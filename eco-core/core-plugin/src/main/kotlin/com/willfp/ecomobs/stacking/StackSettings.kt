@@ -16,6 +16,8 @@ object StackSettings {
     var maxSize = 64
         private set
 
+    private var overrides = emptyMap<String, StackOverride>()
+
     var sweepRate = 100
         private set
 
@@ -77,12 +79,19 @@ object StackSettings {
     var excludeNamed = true
         private set
 
+    /**
+     * The most mobs a stack of [mobId] can hold: its own limit, or the global one.
+     */
+    fun maxSizeFor(mobId: String): Int =
+        overrides[mobId.lowercase()]?.maxSize ?: maxSize
+
     fun reload() {
         val config = plugin.configYml
 
         enabled = config.getBool("stacking.enabled")
         radius = config.getDouble("stacking.radius")
         maxSize = config.getInt("stacking.max-size").coerceAtLeast(2)
+        overrides = config.stackOverrides("stacking.mob-overrides")
         sweepRate = config.getInt("stacking.sweep-rate").coerceAtLeast(1)
         killWholeStack = config.getBool("stacking.kill-whole-stack")
         hideDeathAnimation = config.getBool("stacking.hide-death-animation")

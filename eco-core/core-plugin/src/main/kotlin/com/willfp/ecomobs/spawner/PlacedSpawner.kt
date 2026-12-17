@@ -222,7 +222,7 @@ class PlacedSpawner(
                 location,
                 spawnLocation,
                 mob,
-                toSpawn.coerceAtMost(StackSettings.maxSize)
+                toSpawn.coerceAtMost(StackSettings.maxSizeFor(mob.mobId))
             )
         }
 

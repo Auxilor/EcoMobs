@@ -91,7 +91,7 @@ object MobStacks {
      * mob it looks at, so this is for callers that want the value itself.
      */
     fun stackKey(mob: Mob): String {
-        val id = mob.ecoMobId ?: mob.type.name.lowercase()
+        val id = kindOf(mob)
 
         if (!StackSettings.matchAge) {
             return id
@@ -101,6 +101,9 @@ object MobStacks {
 
         return "$id:$isAdult"
     }
+
+    private fun kindOf(mob: Mob): String =
+        mob.ecoMobId ?: mob.type.name.lowercase()
 
     /**
      * Merges [mob] into a stack near it that has room, returning whether it was
@@ -115,7 +118,7 @@ object MobStacks {
         }
 
         val size = mob.stack.size
-        val maxSize = StackSettings.maxSize
+        val maxSize = StackSettings.maxSizeFor(kindOf(mob))
 
         if (size >= maxSize) {
             return false
@@ -179,7 +182,7 @@ object MobStacks {
 
         val world = location.world ?: return 0
         val radius = StackSettings.radius
-        val maxSize = StackSettings.maxSize
+        val maxSize = StackSettings.maxSizeFor(mobId)
 
         val target = world.getNearbyEntities(location, radius, radius, radius)
             .firstOrNull { candidate ->
