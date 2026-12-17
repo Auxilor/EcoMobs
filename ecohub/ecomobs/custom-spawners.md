@@ -111,7 +111,7 @@ What the loop does every cycle:
 While `stacking.enabled` is true, a cycle goes into the world as **stack size, not as one entity per mob**.
 
 - If there is a stack of that mob within `stacking.radius`, the cycle is added to it and nothing is spawned.
-- If there isn't, one mob is spawned already standing for the whole cycle, up to `stacking.max-size`.
+- If there isn't, one mob is spawned already standing for the whole cycle, up to `stacking.max-size` or the mob's [own limit](mob-stacking#limits-per-mob).
 - Anything that doesn't fit is dropped. A full stack beside the spawner holds it up the same way `max-nearby` does.
 
 This is what lets a wall of spawners represent hundreds of thousands of mobs without the server ticking hundreds of thousands of entities. A spawner set to `count: 200`, stacked 64 high, puts **one** entity into the world per cycle instead of 12 800.
@@ -260,7 +260,7 @@ The name and lore of a spawner item are built from `spawner-display` in `config.
 | `%explosion_proof%` | `true` or `false` |
 | `%no_ai%` | `true` or `false` |
 | `%size%` | The stack size |
-| `%max_stack_size%` | `spawner-stacking.max-size` |
+| `%max_stack_size%` | The most spawners of that mob one stack can hold |
 
 PlaceholderAPI placeholders work in these lines too.
 

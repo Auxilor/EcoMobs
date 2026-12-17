@@ -27,6 +27,7 @@ stacking: # Merges nearby mobs of the same kind into one entity; see Mob Stackin
   enabled: true
   radius: 8 # How far to look for a stack to merge into
   max-size: 64 # The most mobs one stack can hold
+  mob-overrides: [] # Mobs with their own max-size
   sweep-rate: 100 # Ticks between sweeps for mobs that drifted together after spawning
   max-merges-per-tick: 20 # The most merges done in one tick; leftovers merge on later ticks; 0 is no limit
   kill-whole-stack: false # true kills and pays out the whole stack at once
@@ -91,6 +92,7 @@ sunlight-burning: # Stops mobs burning in daylight; see Mob Behaviour
 spawner-stacking: # Merges identical spawners into one block; see Spawner Stacking
   enabled: true
   max-size: 64 # The most spawners one stack can hold
+  mob-overrides: [] # Mobs whose spawners have their own max-size or enabled
   hologram:
     enabled: true
     look-at-only: false # Show only to a player aiming at the spawner
