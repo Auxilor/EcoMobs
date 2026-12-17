@@ -200,12 +200,11 @@ class PlacedSpawner(
     }
 
     /**
-     * Puts the cycle into the nearest stack, or into one new stacked mob when there is
-     * no stack nearby to join.
+     * Puts the cycle into a nearby stack with room, or into one new stacked mob when
+     * there is none to join.
      *
-     * Whatever doesn't fit is dropped: a full stack next to the spawner holds it up the
-     * same way the nearby cap does, rather than the spawner working around it with more
-     * entities.
+     * Whatever doesn't fit is dropped. A full stack doesn't hold the spawner up: the next
+     * cycle starts a new one beside it, until the nearby cap or the chunk's budget stops it.
      */
     private fun spawnStacked(
         mob: SpawnerMob,

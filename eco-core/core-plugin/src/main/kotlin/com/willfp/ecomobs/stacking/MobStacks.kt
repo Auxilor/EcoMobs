@@ -168,7 +168,7 @@ object MobStacks {
     /**
      * Adds up to [amount] mobs of [mobId] to the nearest stack around [location] with
      * room for them, returning how many were taken. Zero means there was no stack there
-     * to join.
+     * with room, whether there was none at all or only full ones.
      *
      * This is how a spawner puts a whole cycle into the world without putting an entity
      * per mob into it: the mobs become stack size on something already standing there.

@@ -55,7 +55,7 @@ spawner-stacking:
 
 Anything left out uses the global setting. `spawner-stacking.enabled: false` turns stacking off for every mob, whatever is listed here.
 
-Stacks already larger than a lowered limit stay as they are, but nothing more can be added. When stacking is turned off for a mob, its existing stacks spawn as a single spawner, and breaking one gives back the whole stack.
+Stacks already larger than a lowered limit stay as they are, but nothing more can be added. When stacking is turned off for a mob, its existing stacks spawn as a single spawner, and breaking one takes the whole stack at once. The stack is only given back if its `pickup` setting allows a drop. See [Custom Spawners](custom-spawners#picking-spawners-back-up).
 
 ## Stacking spawners
 
