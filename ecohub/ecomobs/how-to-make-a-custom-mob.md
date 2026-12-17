@@ -672,6 +672,8 @@ effects:
 
 Both placeholders are only filled in when an effect runs from a trigger, so they do not work in `permanent-effects`.
 
+In `take-damage` effects, `%attackers%` does not include the current hit, so a player's first hit uses the count from before they joined.
+
 `damage-player` only runs when the mob itself hits a player, so the example does not change the damage of arrows or other projectiles.
 
 On a mob with `damage-stages`, the `take-damage` multiplier only slows down `health` stages. A `hits` stage loses one hit whatever the damage, and a `trigger` stage ignores damage.
