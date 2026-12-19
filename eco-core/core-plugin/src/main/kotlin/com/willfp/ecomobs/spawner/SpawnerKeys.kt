@@ -228,8 +228,13 @@ val CreatureSpawner.isVanillaSpawner: Boolean
 fun CreatureSpawner.applyVanillaSettings() {
     val data = spawner
 
-    minSpawnDelay = data.delayMin
-    maxSpawnDelay = data.delayMax
+    if (data.delayMin > maxSpawnDelay) {
+        maxSpawnDelay = data.delayMax
+        minSpawnDelay = data.delayMin
+    } else {
+        minSpawnDelay = data.delayMin
+        maxSpawnDelay = data.delayMax
+    }
     spawnCount = data.spawnCount
     spawnRange = data.spawnRange
     requiredPlayerRange = data.playerRange
