@@ -3,132 +3,132 @@
   "findings": [
     {
       "code": "U002",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/category/MobCategoriesManager.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/category/MobCategoriesManager.kt",
       "message": "Unused function `getCategories`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/mob/EcoMob.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/mob/EcoMob.kt",
       "message": "Unused property `scheduledPoints`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/mob/LivingMob.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/mob/LivingMob.kt",
       "message": "Unused property `lastDamager`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/spawner/SpawnersManager.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/spawner/SpawnersManager.kt",
       "message": "Unused function `getSettings`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stack/StacksManager.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/stack/StacksManager.kt",
       "message": "Unused function `getStackSize`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stack/StacksManager.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/stack/StacksManager.kt",
       "message": "Unused property `isEnabled`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-api/src/main/kotlin/com/willfp/ecomobs/api/stage/DamageStage.kt",
+      "path": "eco-core/core-api/src/main/kotlin/wiki/ecohub/ecomobs/api/stage/DamageStage.kt",
       "message": "Unused property `modeId`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/categories/service/CategoryService.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/categories/service/CategoryService.kt",
       "message": "Unused function `getCategories`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/entity/EntityGoalRandomTeleport.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/entity/EntityGoalRandomTeleport.kt",
       "message": "Unused class `EntityGoalRandomTeleport`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalClosestPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalClosestPlayer.kt",
       "message": "Unused class `TargetGoalClosestPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalHighestArmorPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalHighestArmorPlayer.kt",
       "message": "Unused class `TargetGoalHighestArmorPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalHighestHealthPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalHighestHealthPlayer.kt",
       "message": "Unused class `TargetGoalHighestHealthPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalLastDamagerPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalLastDamagerPlayer.kt",
       "message": "Unused class `TargetGoalLastDamagerPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalLowestArmorPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalLowestArmorPlayer.kt",
       "message": "Unused class `TargetGoalLowestArmorPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalLowestHealthPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalLowestHealthPlayer.kt",
       "message": "Unused class `TargetGoalLowestHealthPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalMostCrowdedPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalMostCrowdedPlayer.kt",
       "message": "Unused class `TargetGoalMostCrowdedPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalNotLookingPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalNotLookingPlayer.kt",
       "message": "Unused class `TargetGoalNotLookingPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalRandomPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalRandomPlayer.kt",
       "message": "Unused class `TargetGoalRandomPlayer`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/goals/integration/target/TargetGoalTopDamagerPlayer.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/goals/integration/target/TargetGoalTopDamagerPlayer.kt",
       "message": "Unused class `TargetGoalTopDamagerPlayer`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/mobs/service/EcoMob.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/mobs/service/EcoMob.kt",
       "message": "Unused property `scheduledPoints`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/mobs/service/LivingMob.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/mobs/service/LivingMob.kt",
       "message": "Unused property `lastDamager`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/spawners/service/SpawnerService.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/spawners/service/SpawnerService.kt",
       "message": "Unused function `getSettings`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/stacking/service/MobStacks.kt",
       "message": "Unused function `getStackSize`"
     },
     {
       "code": "U002",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/stacking/service/MobStacks.kt",
       "message": "Unused function `stackKey`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stacking/service/MobStacks.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/stacking/service/MobStacks.kt",
       "message": "Unused property `isEnabled`"
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecomobs/stages/service/DamageStage.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/wiki/ecohub/ecomobs/stages/service/DamageStage.kt",
       "message": "Unused property `modeId`"
     }
   ]
