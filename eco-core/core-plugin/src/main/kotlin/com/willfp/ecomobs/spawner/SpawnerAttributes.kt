@@ -39,9 +39,8 @@ object SpawnerAttributes {
                 data.mob = mobId
             }
             "delay" -> {
-                val min = args.getOrNull(0)?.toIntOrNull()
-                val max = args.getOrNull(1)?.toIntOrNull()
-                if (min == null || max == null || min < 0 || min > max) return false
+                val min = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 0 } ?: return false
+                val max = args.getOrNull(1)?.toIntOrNull()?.takeIf { it >= 1 && it >= min } ?: return false
                 data.delayMin = min
                 data.delayMax = max
             }

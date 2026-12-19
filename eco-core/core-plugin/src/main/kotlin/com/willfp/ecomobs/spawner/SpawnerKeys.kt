@@ -108,7 +108,10 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
         set(value) = pdc.setInt(spawnerDelayMinKey, value)
 
     var delayMax: Int
-        get() = pdc.getInt(spawnerDelayMaxKey, if (isAdopted) VanillaSpawnerDefaults.delayMax else SpawnerDefaults.DELAY_MAX)
+        get() = pdc.getInt(
+            spawnerDelayMaxKey,
+            if (isAdopted) VanillaSpawnerDefaults.delayMax else SpawnerDefaults.DELAY_MAX
+        ).coerceAtLeast(delayMin)
         set(value) = pdc.setInt(spawnerDelayMaxKey, value)
 
     var spawnCount: Int
@@ -228,8 +231,13 @@ val CreatureSpawner.isVanillaSpawner: Boolean
 fun CreatureSpawner.applyVanillaSettings() {
     val data = spawner
 
-    minSpawnDelay = data.delayMin
-    maxSpawnDelay = data.delayMax
+    if (data.delayMin > maxSpawnDelay) {
+        maxSpawnDelay = data.delayMax
+        minSpawnDelay = data.delayMin
+    } else {
+        minSpawnDelay = data.delayMin
+        maxSpawnDelay = data.delayMax
+    }
     spawnCount = data.spawnCount
     spawnRange = data.spawnRange
     requiredPlayerRange = data.playerRange
@@ -252,8 +260,10 @@ val CreatureSpawner.effectiveDelayMin: Int
         orVanillaDefault(minSpawnDelay, VanillaSpawnerDefaults.Stock.DELAY_MIN, VanillaSpawnerDefaults.delayMin)
 
 val CreatureSpawner.effectiveDelayMax: Int
-    get() = if (spawner.isCustomSpawner) spawner.delayMax else
-        orVanillaDefault(maxSpawnDelay, VanillaSpawnerDefaults.Stock.DELAY_MAX, VanillaSpawnerDefaults.delayMax)
+    get() = (
+        if (spawner.isCustomSpawner) spawner.delayMax else
+            orVanillaDefault(maxSpawnDelay, VanillaSpawnerDefaults.Stock.DELAY_MAX, VanillaSpawnerDefaults.delayMax)
+        ).coerceAtLeast(effectiveDelayMin)
 
 val CreatureSpawner.effectiveSpawnCount: Int
     get() = if (spawner.isCustomSpawner) spawner.spawnCount else
