@@ -28,7 +28,7 @@ Use these like any other libreforge trigger, for example in an EcoMob's `effects
 
 ## Events
 
-All events are in `com.willfp.ecomobs.event`. Most can be cancelled, and many let you change the outcome before it happens.
+All events are in `wiki.ecohub.ecomobs.event`. Most can be cancelled, and many let you change the outcome before it happens.
 
 ### Mobs
 
