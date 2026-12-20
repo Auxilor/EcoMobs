@@ -1,10 +1,11 @@
 ---
-title: ecomobs:last_damager_player
+title: "ecomobs:last_damager_player"
 ---
 
-Makes a mob target the player who damaged it last, if they are in range
+Makes a mob target the player who damaged it last, if they are in range.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:last_damager_player
   priority: 0

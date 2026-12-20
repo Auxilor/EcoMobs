@@ -3,7 +3,7 @@ title: "Commands and Permissions"
 sidebar_position: 7
 ---
 
-Every EcoMobs command and the permission that gates it. The base commands cover reloading, spawning, giving, killing, and importing or exporting mobs; the spawner commands hand out and edit spawner items and blocks. Grant the permission alongside each command you want a role to use.
+Every EcoMobs command and the permission that gates it. The base commands cover reloading, spawning, giving, killing and scheduled spawns; the spawner commands hand out and edit spawner items and blocks. Grant the permission alongside each command you want a role to use.
 
 ## Commands
 
@@ -11,12 +11,10 @@ Every EcoMobs command and the permission that gates it. The base commands cover 
 |--------------------------------------------|------------------------------------------------------|--------------------------|
 | `/ecomobs reload`                          | Reloads the plugin                                   | `ecomobs.command.reload` |
 | `/ecomobs spawn <mob> [x] [y] [z] [world] [amount]` | Spawns the EcoMobs, optionally spawning multiple at once | `ecomobs.command.spawn`  |
-| `/ecomobs give <player> <mob>`             | Give the player an EcoMob spawn egg                   | `ecomobs.command.give`   |
+| `/ecomobs give <player> <mob> [amount]`    | Give the player EcoMob spawn eggs, 1 unless an amount is given | `ecomobs.command.give`   |
 | `/ecomobs killall [mob]`                 | Kills every EcoMob in loaded chunks, or only the given mob type | `ecomobs.command.killall` |
 | `/ecomobs schedule list [mob] [page]` | Shows each scheduled spawn point's alive count and when it spawns next, 10 per page | `ecomobs.command.schedule.list` |
 | `/ecomobs schedule reset <mob> <point\|all>` | Removes the point's mobs and spawns again as soon as it can | `ecomobs.command.schedule.reset` |
-| `/ecomobs import <id>`                     | Import a mob from [lrcdb](https://lrcdb.auxilor.io/) | `ecomobs.command.import` |
-| `/ecomobs export <id>`                     | Export a mob to [lrcdb](https://lrcdb.auxilor.io/)   | `ecomobs.command.export` |
 
 ## Spawner Commands
 
@@ -64,4 +62,3 @@ These permissions are not tied to commands but control player interactions with 
 - **Spawners:** [Custom Spawners](custom-spawners) for what each attribute does and how spawners tick.
 - **Stacking:** [Spawner Stacking](spawner-stacking) for what `stack-size` does in the world.
 - **Spawner settings:** the [Plugin Config](plugin-config) reference for spawner display and animations.
-- **Import mobs:** browse community configs on [lrcdb](https://lrcdb.auxilor.io/).

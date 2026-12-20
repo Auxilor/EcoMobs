@@ -3,7 +3,7 @@ title: "How to Make a Custom Mob"
 sidebar_position: 1
 ---
 
-A custom mob is a vanilla **base entity** wrapped with your own **stats, equipment, effects, drops, and spawning**, all defined in one config file. EcoMobs reads each file in the `mobs/` folder and registers a mob you can spawn, drop loot from, and hook effects onto. This page covers building one from scratch, naming it, every part of its config, and the placeholders you can use inside it.
+A custom mob is a vanilla **base entity** wrapped with your own **stats, equipment, effects, drops, and spawning**, all defined in one config file. EcoMobs reads each file in the `mobs/` folder and registers a mob you can spawn, drop loot from, and hook effects onto. This page covers making one from scratch.
 
 ## Quick start
 
@@ -46,29 +46,29 @@ Here is a complete mob with every part in place:
 
 ```yaml
 # === Mob info: the base entity and identity ===
-mob: zombie attack-damage:90 movement-speed:1.5 follow-range:16 health:1200 # Base entity plus stat modifiers; see the Entity Lookup System
-category: common # The category ID; controls natural spawning. Optional.
-display-name: "&cNecrotic Soldier &7| &c%health%♥ &7| &e%time%" # Supports the internal placeholders below
-lifespan: 120 # Seconds before the mob despawns; set to -1 to disable
+mob: zombie attack-damage:90 movement-speed:1.5 follow-range:16 health:1200 # Base entity plus stat modifiers. See the Entity Lookup System.
+category: common # The category ID. Controls natural spawning. Optional.
+display-name: "&cNecrotic Soldier &7| &c%health%♥ &7| &e%time%" # Supports the internal placeholders below.
+lifespan: 120 # Seconds before the mob despawns. Set to -1 to disable.
 
 # === Damage stages: optional, splits the fight into phases ===
 damage-stages:
   1:
-    mode: health # This stage absorbs damage
-    health: 600 # The damage it absorbs before it ends
-    start-effects: [ ] # Effects run when the stage begins
-    end-effects: [ ] # Effects run when the stage ends
+    mode: health # This stage absorbs damage.
+    health: 600 # The damage it absorbs before it ends.
+    start-effects: [ ] # Effects run when the stage begins.
+    end-effects: [ ] # Effects run when the stage ends.
   2:
-    mode: hits # This stage takes a fixed number of hits, whatever the weapon
-    required-hits: 20 # The hits it takes before it ends
-    player-only: true # If false, fire, lava, and other mobs also cost hits
+    mode: hits # This stage takes a fixed number of hits, whatever the weapon.
+    required-hits: 20 # The hits it takes before it ends.
+    player-only: true # If false, fire, lava, and other mobs also cost hits.
     start-effects: [ ]
     end-effects: [ ]
   3:
-    mode: trigger # This stage is drained by anything you can count, not by damage
-    required-count: 30 # The count it takes before it ends
-    radius: 32 # How far from the mob a player has to be for their count to land
-    count-methods: # What counts; the same counters EcoJobs and EcoSkills use
+    mode: trigger # This stage is drained by anything you can count, not by damage.
+    required-count: 30 # The count it takes before it ends.
+    radius: 32 # How far from the mob a player has to be for their count to land.
+    count-methods: # What counts. The same counters EcoJobs and EcoSkills use.
       - trigger: mine_block
         value: 1
         filters:
@@ -79,7 +79,7 @@ damage-stages:
 
 # === Equipment: what the mob wears ===
 equipment:
-  hand: diamond_sword sharpness:2 # Remove any slots you don't want to fill
+  hand: diamond_sword sharpness:2 # Remove any slots you don't want to fill.
   off-hand: shield
   head: ""
   chest: ""
@@ -89,55 +89,55 @@ equipment:
 # === Integrations: hooks into other plugins ===
 integrations:
   levelled-mobs:
-    can-level: true # Allow LevelledMobs to level this mob
+    can-level: true # Allow LevelledMobs to level this mob.
   model-engine:
-    id: "" # ModelEngine model ID; leave blank for none
-    animations: # Optional; each takes one name or a list, picked at random each time
-      idle: [ ] # Loops while the mob stands still
-      move: [ ] # Loops while the mob moves
-      spawn: [ ] # Plays once when the mob spawns
-      melee-attack: [ ] # Plays once when the mob hits something in melee
-      ranged-attack: [ ] # Plays once when the mob shoots a projectile
-      take-damage: [ ] # Plays once when the mob is hurt
-      death: [ ] # Plays once when the mob dies
+    id: "" # ModelEngine model ID. Leave blank for none.
+    animations: # Optional. Each takes one name or a list, picked at random each time.
+      idle: [ ] # Loops while the mob stands still.
+      move: [ ] # Loops while the mob moves.
+      spawn: [ ] # Plays once when the mob spawns.
+      melee-attack: [ ] # Plays once when the mob hits something in melee.
+      ranged-attack: [ ] # Plays once when the mob shoots a projectile.
+      take-damage: [ ] # Plays once when the mob is hurt.
+      death: [ ] # Plays once when the mob dies.
   better-model:
-    id: "" # BetterModel model ID; leave blank for none
-    animations: # Optional; each takes one name or a list, picked at random each time
-      idle: [ ] # Loops while the mob stands still
-      move: [ ] # Loops while the mob moves
-      spawn: [ ] # Plays once when the mob spawns
-      melee-attack: [ ] # Plays once when the mob hits something in melee
-      ranged-attack: [ ] # Plays once when the mob shoots a projectile
-      take-damage: [ ] # Plays once when the mob is hurt
-      death: [ ] # Plays once when the mob dies
+    id: "" # BetterModel model ID. Leave blank for none.
+    animations: # Optional. Each takes one name or a list, picked at random each time.
+      idle: [ ] # Loops while the mob stands still.
+      move: [ ] # Loops while the mob moves.
+      spawn: [ ] # Plays once when the mob spawns.
+      melee-attack: [ ] # Plays once when the mob hits something in melee.
+      ranged-attack: [ ] # Plays once when the mob shoots a projectile.
+      take-damage: [ ] # Plays once when the mob is hurt.
+      death: [ ] # Plays once when the mob dies.
   libs-disguises:
-    id: "" # LibsDisguises disguise ID; leave blank for none
+    id: "" # LibsDisguises disguise ID. Leave blank for none.
 
 # === Custom AI: how the mob behaves ===
 custom-ai:
-  clear: false # If true, custom AI replaces the vanilla entity AI
-  target-goals: [ ] # How the mob decides who to attack
-  entity-goals: [ ] # How the mob moves and behaves
+  clear: false # If true, custom AI replaces the vanilla entity AI.
+  target-goals: [ ] # How the mob decides who to attack.
+  entity-goals: [ ] # How the mob moves and behaves.
 
 # === Effects: actions that fire on mob triggers ===
 effects:
-  permanent-effects: [ ] # Always active; run as the entity
-  spawn: [ ] # On spawn; run as the entity
-  despawn: [ ] # On despawn; run as the entity
-  interact: [ ] # On player interact; run as the player
-  melee-attack: [ ] # On player melee attack; run as the player
-  ranged-attack: [ ] # On player ranged attack; run as the player
-  any-attack: [ ] # On any player attack; run as the player
-  take-damage: [ ] # When the mob takes damage; run as the entity
-  damage-player: [ ] # When the mob damages a player; run as the player
-  kill-player: [ ] # When the mob kills a player; run as the player
-  death: [ ] # When the mob dies; run as the entity
-  kill: [ ] # When a player kills the mob; run as the player
+  permanent-effects: [ ] # Always active. Run as the entity.
+  spawn: [ ] # On spawn. Run as the entity.
+  despawn: [ ] # On despawn. Run as the entity.
+  interact: [ ] # On player interact. Run as the player.
+  melee-attack: [ ] # On player melee attack. Run as the player.
+  ranged-attack: [ ] # On player ranged attack. Run as the player.
+  any-attack: [ ] # On any player attack. Run as the player.
+  take-damage: [ ] # When the mob takes damage. Run as the entity.
+  damage-player: [ ] # When the mob damages a player. Run as the player.
+  kill-player: [ ] # When the mob kills a player. Run as the player.
+  death: [ ] # When the mob dies. Run as the entity.
+  kill: [ ] # When a player kills the mob. Run as the player.
 
 # === Defence: incoming damage handling ===
 defence:
   can-mount: true # If the mob can enter boats, minecarts, etc.
-  damage-modifiers: # Multiply incoming damage by cause
+  damage-modifiers: # Multiply incoming damage by cause.
     hot_floor: 1
     fire_tick: 1
     lava: 1
@@ -148,39 +148,39 @@ defence:
 
 # === Drops: rewards on death ===
 drops:
-  experience: 30 # Experience dropped on death
+  experience: 30 # Experience dropped on death.
   items:
-    - chance: 100 # Percent chance for this group to drop
+    - chance: 100 # Percent chance for this group to drop.
       items:
         - diamond_sword unbreaking:1 name:"Example Sword"
 
 # === Boss bar: on-screen health bar ===
 boss-bar:
-  enabled: true # If the mob shows a boss bar
-  color: white # blue, green, pink, purple, red, white, yellow
-  style: progress # progress, notched_20, notched_12, notched_10, notched_6
-  radius: 120 # Distance from the mob where the bar is visible
+  enabled: true # If the mob shows a boss bar.
+  color: white # blue, green, pink, purple, red, white, yellow.
+  style: progress # progress, notched_20, notched_12, notched_10, notched_6.
+  radius: 120 # Distance from the mob where the bar is visible.
 
 # === Spawn: totems, eggs, and scheduled spawning ===
 spawn:
   totem:
-    enabled: false # If a 3-block totem can summon the mob
+    enabled: false # If a 3-block totem can summon the mob.
     top: netherite_block
     middle: iron_block
     bottom: magma_block
-    conditions: [ ] # Conditions for the totem to work
+    conditions: [ ] # Conditions for the totem to work.
   egg:
-    enabled: true # If the mob has a spawn egg
-    conditions: [ ] # Conditions for the egg to work; not-met-lines show on the egg
-    item: evoker_spawn_egg unbreaking:1 hide_enchants # The spawn egg item
+    enabled: true # If the mob has a spawn egg.
+    conditions: [ ] # Conditions for the egg to work. Not-met-lines show on the egg.
+    item: evoker_spawn_egg unbreaking:1 hide_enchants # The spawn egg item.
     name: "&cNecrotic Soldier&f Spawn Egg"
     lore:
       - ""
       - "&8&oPlace on the ground to"
       - "&8&osummon a &cNecrotic Soldier"
-    craftable: true # If the spawn egg can be crafted
-    recipe-permission: "ecomobs.craft.necrotic_soldier" # Optional; permission required to craft the egg
-    shapeless: false # Optional; whether the recipe is shapeless, defaults to false
+    craftable: true # If the spawn egg can be crafted.
+    recipe-permission: "ecomobs.craft.necrotic_soldier" # Optional. Permission required to craft the egg.
+    shapeless: false # Optional. Whether the recipe is shapeless, defaults to false.
     recipe:
       - iron_block
       - netherite_block
@@ -212,10 +212,10 @@ spawn:
 The top-level fields define what the mob is and how it identifies itself.
 
 ```yaml
-mob: zombie attack-damage:90 movement-speed:1.5 follow-range:16 health:1200 # Base entity plus stat modifiers
-category: common # The category ID; controls natural spawning. Optional.
-display-name: "&cNecrotic Soldier &7| &c%health%♥ &7| &e%time%" # Supports the internal placeholders below
-lifespan: 120 # Seconds before the mob despawns; set to -1 to disable
+mob: zombie attack-damage:90 movement-speed:1.5 follow-range:16 health:1200 # Base entity plus stat modifiers.
+category: common # The category ID. Controls natural spawning. Optional.
+display-name: "&cNecrotic Soldier &7| &c%health%♥ &7| &e%time%" # Supports the internal placeholders below.
+lifespan: 120 # Seconds before the mob despawns. Set to -1 to disable.
 ```
 
 The `mob` line is a base entity with stat modifiers, read through the [Entity Lookup System](https://plugins.auxilor.io/the-entity-lookup-system).
@@ -230,7 +230,7 @@ If the base entity supports equipment, set an item per slot.
 
 ```yaml
 equipment:
-  hand: diamond_sword sharpness:2 # Remove any slot you don't want to fill
+  hand: diamond_sword sharpness:2 # Remove any slot you don't want to fill.
   off-hand: shield
   head: ""
   chest: ""
@@ -245,29 +245,29 @@ Hook the mob into other plugins you run. Remove the blocks for plugins you don't
 ```yaml
 integrations:
   levelled-mobs:
-    can-level: true # Allow LevelledMobs to level this mob
+    can-level: true # Allow LevelledMobs to level this mob.
   model-engine:
-    id: "" # ModelEngine model ID
-    animations: # Optional; each takes one name or a list, picked at random each time
-      idle: [ ] # Loops while the mob stands still
-      move: [ ] # Loops while the mob moves
-      spawn: [ ] # Plays once when the mob spawns
-      melee-attack: [ ] # Plays once when the mob hits something in melee
-      ranged-attack: [ ] # Plays once when the mob shoots a projectile
-      take-damage: [ ] # Plays once when the mob is hurt
-      death: [ ] # Plays once when the mob dies
+    id: "" # ModelEngine model ID.
+    animations: # Optional. Each takes one name or a list, picked at random each time.
+      idle: [ ] # Loops while the mob stands still.
+      move: [ ] # Loops while the mob moves.
+      spawn: [ ] # Plays once when the mob spawns.
+      melee-attack: [ ] # Plays once when the mob hits something in melee.
+      ranged-attack: [ ] # Plays once when the mob shoots a projectile.
+      take-damage: [ ] # Plays once when the mob is hurt.
+      death: [ ] # Plays once when the mob dies.
   better-model:
-    id: "" # BetterModel model ID
-    animations: # Optional; each takes one name or a list, picked at random each time
-      idle: [ ] # Loops while the mob stands still
-      move: [ ] # Loops while the mob moves
-      spawn: [ ] # Plays once when the mob spawns
-      melee-attack: [ ] # Plays once when the mob hits something in melee
-      ranged-attack: [ ] # Plays once when the mob shoots a projectile
-      take-damage: [ ] # Plays once when the mob is hurt
-      death: [ ] # Plays once when the mob dies
+    id: "" # BetterModel model ID.
+    animations: # Optional. Each takes one name or a list, picked at random each time.
+      idle: [ ] # Loops while the mob stands still.
+      move: [ ] # Loops while the mob moves.
+      spawn: [ ] # Plays once when the mob spawns.
+      melee-attack: [ ] # Plays once when the mob hits something in melee.
+      ranged-attack: [ ] # Plays once when the mob shoots a projectile.
+      take-damage: [ ] # Plays once when the mob is hurt.
+      death: [ ] # Plays once when the mob dies.
   libs-disguises:
-    id: "" # LibsDisguises disguise ID
+    id: "" # LibsDisguises disguise ID.
 ```
 
 :::tip Model animations
@@ -280,9 +280,9 @@ Replace or extend the mob's behaviour with custom goals.
 
 ```yaml
 custom-ai:
-  clear: false # If true, custom AI replaces the vanilla entity AI
-  target-goals: [ ] # How the mob decides who to attack
-  entity-goals: [ ] # How the mob moves and behaves
+  clear: false # If true, custom AI replaces the vanilla entity AI.
+  target-goals: [ ] # How the mob decides who to attack.
+  entity-goals: [ ] # How the mob moves and behaves.
 ```
 
 See the [Custom Entity AI](https://plugins.auxilor.io/all-plugins/custom-entity-ai) docs for the full list of goals.
@@ -307,13 +307,13 @@ Each key is a trigger; the effects you list under it fire when that trigger happ
 
 ```yaml
 effects:
-  permanent-effects: [ ] # Always active; run as the entity
-  spawn: [ ] # On spawn; run as the entity
-  interact: [ ] # On player interact; run as the player
-  melee-attack: [ ] # On player melee attack; run as the player
-  take-damage: [ ] # When the mob takes damage; run as the entity
-  death: [ ] # When the mob dies; run as the entity
-  kill: [ ] # When a player kills the mob; run as the player
+  permanent-effects: [ ] # Always active. Run as the entity.
+  spawn: [ ] # On spawn. Run as the entity.
+  interact: [ ] # On player interact. Run as the player.
+  melee-attack: [ ] # On player melee attack. Run as the player.
+  take-damage: [ ] # When the mob takes damage. Run as the entity.
+  death: [ ] # When the mob dies. Run as the entity.
+  kill: [ ] # When a player kills the mob. Run as the player.
 ```
 
 Display-name placeholders and the top-damager placeholders (`%top_damager_<place>_name%`, `%top_damager_<place>_damage%`, `%top_damager_<place>_display%`) work inside effects.
@@ -332,20 +332,20 @@ Optional. Splits the fight into ordered phases. Each stage is drained by one of 
 ```yaml
 damage-stages:
   1:
-    mode: health # Absorbs damage
-    health: 600 # The damage this stage absorbs before it ends
+    mode: health # Absorbs damage.
+    health: 600 # The damage this stage absorbs before it ends.
     start-effects: [ ]
     end-effects: [ ]
   2:
-    mode: hits # Takes a fixed number of hits, whatever the weapon
-    required-hits: 20 # The hits this stage takes before it ends
-    player-only: true # If false, fire, lava, and other mobs also cost hits
+    mode: hits # Takes a fixed number of hits, whatever the weapon.
+    required-hits: 20 # The hits this stage takes before it ends.
+    player-only: true # If false, fire, lava, and other mobs also cost hits.
     start-effects: [ ]
     end-effects: [ ]
   3:
-    mode: trigger # Drained by anything you can count, not by damage
-    required-count: 30 # The count this stage takes before it ends
-    radius: 32 # How far from the mob a player has to be for their count to land
+    mode: trigger # Drained by anything you can count, not by damage.
+    required-count: 30 # The count this stage takes before it ends.
+    radius: 32 # How far from the mob a player has to be for their count to land.
     count-methods:
       - trigger: mine_block
         value: 1
@@ -358,7 +358,7 @@ damage-stages:
 
 A `hits` stage is the reason this exists: with `required-hits: 20`, the stage takes exactly twenty hits whether the attacker punches barehanded or swings a maxed netherite sword.
 
-The keys order the stages. Any key that is not a number is ignored, and gaps are fine — `1`, `5`, `10` runs in that order.
+The keys order the stages. Any key that is not a number is ignored, and gaps are fine: `1`, `5`, `10` runs in that order.
 
 The mob's health, set in the `mob` lookup string, becomes a display mirror of overall stage progress. The boss bar drains once across the whole fight, with each stage taking an equal share of it, and healing the mob cannot buy it extra progress.
 
@@ -376,11 +376,11 @@ The mob's health, set in the `mob` lookup string, becomes a display mirror of ov
 
 #### Modes
 
-**`health`** — a pool of damage. Every point of damage from any source drains it, whoever or whatever dealt it.
+**`health`**: a pool of damage. Every point of damage from any source drains it, whoever or whatever dealt it.
 
-**`hits`** — a fixed number of hits, whatever the weapon. Each hit costs exactly one, so the stage lasts the same number of swings no matter how hard they land. With `player-only: true` only player damage counts, and everything else is cancelled outright; with `player-only: false` fire, lava, and other mobs each cost a hit too.
+**`hits`**: a fixed number of hits, whatever the weapon. Each hit costs exactly one, so the stage lasts the same number of swings no matter how hard they land. With `player-only: true` only player damage counts, and everything else is cancelled outright; with `player-only: false` fire, lava, and other mobs each cost a hit too.
 
-**`trigger`** — drained by anything libreforge can count, rather than by damage. The mob is untouchable for the length of the stage: hits still flinch it, knock it back, and fire its `take-damage` effects, but they move the stage not at all. It ends when its `count-methods` have delivered `required-count`.
+**`trigger`**: drained by anything libreforge can count, rather than by damage. The mob is untouchable for the length of the stage: hits still flinch it, knock it back, and fire its `take-damage` effects, but they move the stage not at all. It ends when its `count-methods` have delivered `required-count`.
 
 #### Trigger stages and `count-methods`
 
@@ -393,14 +393,14 @@ damage-stages:
     required-count: 500
     radius: 48
     count-methods:
-      # Every soul sand mined near the boss counts for one
+      # Every soul sand mined near the boss counts for one.
       - trigger: mine_block
         value: 1
         filters:
           blocks:
             - soul_sand
           player_placed: false
-      # Every wither skeleton killed near the boss counts for twenty-five
+      # Every wither skeleton killed near the boss counts for twenty-five.
       - trigger: kill
         value: 25
         filters:
@@ -416,15 +416,15 @@ See [Configuring an Effect](https://plugins.auxilor.io/effects/configuring-an-ef
 
 A count is earned by a player, so the stage has to decide which mob it belongs to. Every mob of that type **within `radius` blocks of the player**, and currently in that stage, receives it. Two players fighting the same boss both feed it; a boss on the other side of the world is untouched. Set `radius` deliberately: too large and unrelated activity drains the fight, too small and players have to stand on top of the mob.
 
-Counts also place the player on the mob's top-damager board, so `%top_damager_1_name%` names whoever fed the altar hardest, not only whoever hit the boss hardest. They are credited raw, in whatever the counter counted — a `value: 25` count adds 25. That is the same convention a `hits` stage uses, where one hit credits one, so a mob mixing modes ranks players on a mix of units. Keep the `value` of a stage's count methods roughly in scale with the damage the mob's `health` stages take if you want one board to read sensibly across the whole fight.
+Counts also place the player on the mob's top-damager board, so `%top_damager_1_name%` names whoever fed the altar hardest, not only whoever hit the boss hardest. They are credited raw, in whatever the counter counted: a `value: 25` count adds 25. That is the same convention a `hits` stage uses, where one hit credits one, so a mob mixing modes ranks players on a mix of units. Keep the `value` of a stage's count methods roughly in scale with the damage the mob's `health` stages take if you want one board to read sensibly across the whole fight.
 
 :::caution Every trigger stage needs a way out
-A `trigger` stage cannot be damaged down. If its `count-methods` can never fire — a trigger nobody can reach, a filter that matches nothing — the mob is invulnerable forever. EcoMobs rejects a `trigger` stage with no valid count method at load, but it cannot tell whether the ones you wrote are actually reachable.
+A `trigger` stage cannot be damaged down. If its `count-methods` can never fire (a trigger nobody can reach, a filter that matches nothing), the mob is invulnerable forever. EcoMobs rejects a `trigger` stage with no valid count method at load, but it cannot tell whether the ones you wrote are actually reachable.
 :::
 
 Stage 1's `start-effects` run when the mob spawns. Every other transition runs the finished stage's `end-effects` and then the next stage's `start-effects`, and the last stage's `end-effects` run as the mob dies.
 
-Stage effects run as the mob, with the mob as the victim and the player whose hit ended the stage as the player — no player on spawn. Use mutators and the `aoe` effect to retarget, for example to announce a phase to everyone fighting:
+Stage effects run as the mob, with the mob as the victim and the player whose hit ended the stage as the player. On spawn there is no player. Use mutators and the `aoe` effect to retarget, for example to announce a phase to everyone fighting:
 
 ```yaml
 start-effects:
@@ -453,7 +453,7 @@ Control mounting and scale incoming damage per cause.
 ```yaml
 defence:
   can-mount: true # If the mob can enter boats, minecarts, etc.
-  damage-modifiers: # Multiply incoming damage by cause
+  damage-modifiers: # Multiply incoming damage by cause.
     fire_tick: 1
     lava: 1
     entity_explosion: 1
@@ -463,7 +463,7 @@ defence:
 
 Each key is a damage cause, and each value multiplies the damage the mob takes from that cause. `1` is vanilla damage, `0.5` is half, `2` is double, and `0` makes the mob immune to it. Any cause you leave out stays at `1`, so you only need to list the ones you want to change.
 
-Keys are the lowercase name of a Spigot `EntityDamageEvent.DamageCause` value — `FIRE_TICK` is written `fire_tick`. The full list is on the [`DamageCause` javadoc](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html), and every value on it works here, not only the ones in the example file.
+Keys are the lowercase name of a Spigot `EntityDamageEvent.DamageCause` value: `FIRE_TICK` is written `fire_tick`. The full list is on the [`DamageCause` javadoc](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html), and every value on it works here, not only the ones in the example file.
 
 The ones worth reaching for:
 
@@ -493,12 +493,12 @@ A boss that should ignore its own arena hazards is a few lines:
 defence:
   can-mount: false
   damage-modifiers:
-    fire: 0 # Immune to its own fire
+    fire: 0 # Immune to its own fire.
     fire_tick: 0
     lava: 0
     hot_floor: 0
-    projectile: 0.25 # Bows barely scratch it - melee or nothing
-    magic: 2 # But splash potions hurt twice as much
+    projectile: 0.25 # Bows barely scratch it - melee or nothing.
+    magic: 2 # But splash potions hurt twice as much.
 ```
 
 :::info
@@ -508,7 +508,7 @@ It only affects damage the mob **takes**. To change the damage it **deals**, set
 :::
 
 :::warning
-On a mob with damage stages, a modifier only changes how fast a `mode: health` stage drains. A `mode: hits` stage counts the hit whatever the multiplier is, including `0` — the whole point of a hits stage is that the weapon and the damage do not matter. Use `player-only: true` on the stage if you want hazards to stop counting.
+On a mob with damage stages, a modifier only changes how fast a `mode: health` stage drains. A `mode: hits` stage counts the hit whatever the multiplier is, including `0`: the whole point of a hits stage is that the weapon and the damage do not matter. Use `player-only: true` on the stage if you want hazards to stop counting.
 
 Do not use negative values. Set `0` for immunity.
 :::
@@ -519,9 +519,9 @@ Set the experience and item drops awarded on death. Group several items under on
 
 ```yaml
 drops:
-  experience: 30 # Experience dropped on death
+  experience: 30 # Experience dropped on death.
   items:
-    - chance: 100 # Percent chance for this group to drop
+    - chance: 100 # Percent chance for this group to drop.
       items:
         - diamond_sword unbreaking:1 name:"Example Sword"
 ```
@@ -532,10 +532,10 @@ Give the mob an on-screen health bar visible within a radius.
 
 ```yaml
 boss-bar:
-  enabled: true # If the mob shows a boss bar
-  color: white # blue, green, pink, purple, red, white, yellow
-  style: progress # progress, notched_20, notched_12, notched_10, notched_6
-  radius: 120 # Distance from the mob where the bar is visible
+  enabled: true # If the mob shows a boss bar.
+  color: white # blue, green, pink, purple, red, white, yellow.
+  style: progress # progress, notched_20, notched_12, notched_10, notched_6.
+  radius: 120 # Distance from the mob where the bar is visible.
 ```
 
 ### Spawn
@@ -545,20 +545,20 @@ Let players summon the mob with a 3-block totem, a spawn egg, or both, and spawn
 ```yaml
 spawn:
   totem:
-    enabled: false # If a 3-block totem can summon the mob
+    enabled: false # If a 3-block totem can summon the mob.
     top: netherite_block
     middle: iron_block
     bottom: magma_block
-    conditions: [ ] # Conditions for the totem to work
+    conditions: [ ] # Conditions for the totem to work.
   egg:
-    enabled: true # If the mob has a spawn egg
-    conditions: [ ] # Conditions for the egg; not-met-lines show on the egg
-    item: evoker_spawn_egg unbreaking:1 hide_enchants # The spawn egg item
+    enabled: true # If the mob has a spawn egg.
+    conditions: [ ] # Conditions for the egg. Not-met-lines show on the egg.
+    item: evoker_spawn_egg unbreaking:1 hide_enchants # The spawn egg item.
     name: "&cNecrotic Soldier&f Spawn Egg"
-    craftable: true # If the spawn egg can be crafted
-    recipe-permission: "ecomobs.craft.necrotic_soldier" # Optional; permission to craft the egg
-    shapeless: false # Optional; whether the recipe is shapeless, defaults to false
-    recipe: # 9 slots for shaped, any order for shapeless
+    craftable: true # If the spawn egg can be crafted.
+    recipe-permission: "ecomobs.craft.necrotic_soldier" # Optional. Permission to craft the egg.
+    shapeless: false # Optional. Whether the recipe is shapeless, defaults to false.
+    recipe: # 9 slots for shaped, any order for shapeless.
       - iron_block
       - netherite_block
       - iron_block
@@ -667,7 +667,7 @@ effects:
   take-damage:
     - id: damage_multiplier
       args:
-        multiplier: "max(0.25, 1 - max(0, %nearby_players% - 1) * 0.05)" # Never below a quarter
+        multiplier: "max(0.25, 1 - max(0, %nearby_players% - 1) * 0.05)" # Never below a quarter.
 ```
 
 Both placeholders are only filled in when an effect runs from a trigger, so they do not work in `permanent-effects`.
@@ -686,14 +686,14 @@ The top damager placeholders also work in effects from other libreforge plugins,
 - **Scheduled mob not spawning?** Run `/ecomobs schedule list` to see each point's alive count and when it spawns next. A point only spawns while its chunk is loaded.
 - **Spawn egg won't craft?** Confirm `craftable: true` and that the crafting player has the `recipe-permission` if you set one.
 - **Equipment ignored?** The base entity must support that slot; not every vanilla mob wears armour or holds items.
-- **Staged mob dying too fast or not at all?** Check every stage has the key its `mode` needs — `health` for `mode: health`, `required-hits` for `mode: hits`. A stage whose key is not a number is skipped entirely.
+- **Staged mob dying too fast or not at all?** Check every stage has the key its `mode` needs: `health` for `mode: health`, `required-hits` for `mode: hits`. A stage whose key is not a number is skipped entirely.
 :::
 
 <hr/>
 
 ## Where to go next
 
-- **Default configs:** browse the shipped examples [here](https://github.com/Auxilor/EcoMobs/tree/master/eco-core/core-plugin/src/main/resources/mobs), and community configs on [lrcdb](https://lrcdb.auxilor.io/).
+- **Defaults:** the shipped mobs live [here](https://github.com/Auxilor/EcoMobs/tree/master/eco-core/core-plugin/src/main/resources/mobs).
 - **Spawning:** [How to Make Mob Categories](how-to-make-mob-categories) to control where and how mobs appear.
 - **Commands:** [Commands and Permissions](commands-and-permissions) for spawning and giving mobs.
 - **Effects:** [Configuring an Effect](https://plugins.auxilor.io/effects/configuring-an-effect) to bring the effects section to life.

@@ -1,10 +1,11 @@
 ---
-title: ecomobs:highest_health_player
+title: "ecomobs:highest_health_player"
 ---
 
-Makes a mob target the player in range with the highest health
+Makes a mob target the player in range with the highest health.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:highest_health_player
   priority: 0

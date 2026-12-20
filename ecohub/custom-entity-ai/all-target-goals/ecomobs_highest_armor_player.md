@@ -1,10 +1,11 @@
 ---
-title: ecomobs:highest_armor_player
+title: "ecomobs:highest_armor_player"
 ---
 
-Makes a mob target the player in range with the highest armor
+Makes a mob target the player in range with the highest armor.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:highest_armor_player
   priority: 0

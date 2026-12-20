@@ -17,12 +17,12 @@ water-sensitivity:
     - blaze
 ```
 
-With `enabled: true`, the listed mobs stop taking damage from water — standing in it, rain, and bubble columns — and endermen stop teleporting away from it. An enderman farm can hold its endermen in water, and a blaze spawner can sit next to one.
+With `enabled: true`, the listed mobs stop taking damage from water (standing in it, rain, and bubble columns) and endermen stop teleporting away from it. An enderman farm can hold its endermen in water, and a blaze spawner can sit next to one.
 
 Any mob that vanilla hurts with water can go in the list, such as `snow_golem`.
 
 :::info
-**Paper** says why an enderman teleports, so only the teleports away from water are stopped. **Spigot** doesn't, so every teleport is stopped while the enderman is wet — in water, or out in the rain — including dodging an arrow or getting away from a player.
+**Paper** says why an enderman teleports, so only the teleports away from water are stopped. **Spigot** doesn't, so every teleport is stopped while the enderman is wet (in water, or out in the rain), including dodging an arrow or getting away from a player.
 :::
 
 ## Sunlight burning
