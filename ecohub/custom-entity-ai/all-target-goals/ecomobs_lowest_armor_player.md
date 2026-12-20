@@ -1,10 +1,11 @@
 ---
-title: ecomobs:lowest_armor_player
+title: "ecomobs:lowest_armor_player"
 ---
 
-Makes a mob target the player in range with the lowest armor
+Makes a mob target the player in range with the lowest armor.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:lowest_armor_player
   priority: 0

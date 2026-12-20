@@ -3,7 +3,7 @@ title: "Custom Spawners"
 sidebar_position: 3
 ---
 
-A custom spawner is an ordinary spawner block carrying EcoMobs settings. It can spawn an EcoMob or a plain vanilla entity, and every setting a vanilla spawner has — delay, count, radius, player range — is editable per spawner, alongside EcoMobs extras like pickup rules, explosion immunity, and particle animations.
+A custom spawner is an ordinary spawner block carrying EcoMobs settings. It can spawn an EcoMob or a plain vanilla entity, and every setting a vanilla spawner has (delay, count, radius, player range) is editable per spawner, alongside EcoMobs extras like pickup rules, explosion immunity, and particle animations.
 
 The settings ride on the item, so a spawner picked up and placed somewhere else keeps everything it was given.
 
@@ -21,7 +21,7 @@ Attributes can be set as you hand it out:
 /ecomobs spawner give Notch voidling 3 delay 100 200 count 6 explosion-proof true
 ```
 
-To change one later, hold the spawner item — or look at a placed spawner within 5 blocks — and run:
+To change one later, hold the spawner item (or look at a placed spawner within 5 blocks) and run:
 
 ```
 /ecomobs spawner modify <attribute> [value...]
@@ -33,7 +33,7 @@ Each attribute is gated by its own permission, `ecomobs.command.spawner.modify.<
 
 | Attribute | Value(s) | Default | What it does |
 | --- | --- | --- | --- |
-| `mob` | `<mobId>` | — | The EcoMob ID or vanilla entity type the spawner spawns |
+| `mob` | `<mobId>` | None | The EcoMob ID or vanilla entity type the spawner spawns |
 | `delay` | `<min> <max>` | `200 800` | The tick range between spawn cycles, rolled fresh each cycle |
 | `radius` | `<blocks>` | `4` | How far from the spawner mobs appear |
 | `player-radius` | `<blocks>` | `16` | How close a player has to be for the spawner to run at all |
@@ -42,14 +42,14 @@ Each attribute is gated by its own permission, `ecomobs.command.spawner.modify.<
 | `pickup` | `allow` \| `silk_touch` \| `deny` | `deny` | Whether breaking it gives the spawner back |
 | `particle` | `none` \| `<animation>` | `none` | The particle animation drawn above it |
 | `explosion-proof` | `true` \| `false` | `false` | Whether it survives creepers and TNT |
-| `no-ai` | `true` \| `false` | `false` | Whether spawned mobs have their AI taken away — see [No AI](#no-ai) |
-| `stack-size` | `<number>` | `1` | How many spawners it stands in for — see [Spawner Stacking](spawner-stacking) |
+| `no-ai` | `true` \| `false` | `false` | Whether spawned mobs have their AI taken away. See [No AI](#no-ai) |
+| `stack-size` | `<number>` | `1` | How many spawners it stands in for. See [Spawner Stacking](spawner-stacking) |
 
 Particle animations are defined in `config.yml` under `spawner-animations`; see the [Plugin Config](plugin-config) reference.
 
 ### As an item
 
-Every spawner is registered as an eco item under `ecomobs:<mob>_spawner`, so it can be used anywhere an item is taken — mob drops, crafting recipes, shops, crate rewards, and other plugins' configs:
+Every spawner is registered as an eco item under `ecomobs:<mob>_spawner`, so it can be used anywhere an item is taken: mob drops, crafting recipes, shops, crate rewards, and other plugins' configs:
 
 ```yaml
 drops:
@@ -62,18 +62,19 @@ Vanilla entity types work the same way, so `ecomobs:zombie_spawner` is a plain z
 
 ## How spawners tick
 
-EcoMobs ticks every spawner itself — its own and vanilla's, dungeon spawners included — and applies the spawn requirements the server used to apply. Each check is a toggle, and every check default is what vanilla does. A few other defaults deliberately differ from vanilla: `vanilla-spawners` fires twice as often, `redstone-deactivates` is on, `allow-jockeys` is off, and `spawn-attempts` gives each mob 10 tries at finding a spot rather than vanilla's one.
+EcoMobs ticks every spawner itself (its own and vanilla's, dungeon spawners included) and applies the spawn requirements the server used to apply. Each check is a toggle, and every check default is what vanilla does. A few other defaults deliberately differ from vanilla: `vanilla-spawners` fires twice as often, `redstone-deactivates` is on, `allow-jockeys` is off, and `spawn-attempts` gives each mob 10 tries at finding a spot rather than vanilla's one.
 
 ```yaml
 spawners:
-  tick-rate: 5 # Ticks between loop runs
-  redstone-deactivates: true # Whether a powered spawner stops spawning
-  allow-jockeys: false # Whether spawner mobs keep vanilla's random mounts and riders
-  spawn-one-hit: false # Whether placed spawners' mobs spawn with one heart
-  adopt-vanilla-spawners: true # Whether world-generated spawners become EcoMobs spawners
-  max-mobs-per-chunk: 50 # Entities of the spawner's mob a chunk can hold before its spawners stop
-  spawn-attempts: 10 # Random spots tried per mob
-  vertical-range: 1 # Blocks above and below the spawner a mob can be placed
+  tick-rate: 5 # Ticks between loop runs.
+  redstone-deactivates: true # Whether a powered spawner stops spawning.
+  allow-jockeys: false # Whether spawner mobs keep vanilla's random mounts and riders.
+  allow-babies: true # Whether spawner mobs can spawn as babies.
+  spawn-one-hit: false # Whether placed spawners' mobs spawn with one heart.
+  adopt-vanilla-spawners: true # Whether world-generated spawners become EcoMobs spawners.
+  max-mobs-per-chunk: 50 # Entities of the spawner's mob a chunk can hold before its spawners stop.
+  spawn-attempts: 10 # Random spots tried per mob.
+  vertical-range: 1 # Blocks above and below the spawner a mob can be placed.
   cycle-particles:
     spawn: { enabled: true, particle: flame, amount: 10 }
     blocked: { enabled: true, particle: smoke, amount: 10 }
@@ -104,7 +105,7 @@ What the loop does every cycle:
 
 - The countdown only runs while a player is inside `player-radius`, and is rolled from the `delay` range each cycle.
 - `count` mobs are spawned per cycle, scattered within `radius` horizontally and `vertical-range` blocks either side vertically. Each mob gets `spawn-attempts` random spots to find one that passes the checks, and is dropped if none do. A stack of spawners spawns that many mobs per spawner in the stack, on the one cycle.
-- The spawner holds off while `max-nearby` or more of that mob are already around — counted in a box of double `radius` across and 4 blocks tall, and only mobs of that exact kind count. Two EcoMobs built on the same base entity do not block each other.
+- The spawner holds off while `max-nearby` or more of that mob are already around, counted in a box of double `radius` across and 4 blocks tall, and only mobs of that exact kind count. Two EcoMobs built on the same base entity do not block each other.
 
 ### Spawners with mob stacking on
 
@@ -117,7 +118,7 @@ While `stacking.enabled` is true, a cycle goes into the world as **stack size, n
 
 This is what lets a wall of spawners represent hundreds of thousands of mobs without the server ticking hundreds of thousands of entities. A spawner set to `count: 200`, stacked 64 high, puts **one** entity into the world per cycle instead of 12 800.
 
-Note that `max-nearby` counts stacked mobs as every mob they stand for, so on a stacking server the default of `6` stops a spawner almost immediately — raise it on farm spawners.
+Note that `max-nearby` counts stacked mobs as every mob they stand for, so on a stacking server the default of `6` stops a spawner almost immediately. Raise it on farm spawners.
 
 Growing a stack this way spawns nothing, so no merge event is fired for it.
 
@@ -126,7 +127,7 @@ Growing a stack this way spawns nothing, so no merge event is fired for it.
 | Check | Default | What it does |
 | --- | --- | --- |
 | `spawn-space` | `true` | A mob needs room where it would spawn, rather than appearing inside blocks. The whole of the mob has to fit, so iron golems and endermen don't spawn into walls or ceilings. |
-| `solid-ground` | `false` | A mob needs solid ground under it. Vanilla spawners do **not** require this — unlike natural spawning, they let mobs appear mid-air and fall. Turn it on to keep spawns on the floor. |
+| `solid-ground` | `false` | A mob needs solid ground under it. Vanilla spawners do **not** require this: unlike natural spawning, they let mobs appear mid-air and fall. Turn it on to keep spawns on the floor. |
 | `max-nearby` | `true` | The `max-nearby` cap applies. A stacked mob counts as every mob it stands in for, so a stack of sixty reads as sixty. |
 | `player-range` | `true` | A player has to be within `player-radius` for the spawner to count down. Off makes spawners run whether anyone is there or not. |
 | `light-level` | `true` | Mobs that need darkness are held to it, so a torch beside a zombie spawner switches it off, as in vanilla. Blazes and silverfish need light 12 rather than darkness. Animals, villagers and nether mobs ignore light either way. |
@@ -157,7 +158,7 @@ With mob stacking off, a cycle spawns at most as many mobs as the chunk has room
 
 ### `vanilla-spawners`
 
-The settings vanilla spawners tick with — dungeon spawners, `/setblock` and world edits, and spawners picked up by `adopt-vanilla-spawners`. EcoMobs spawners use their own per-spawner settings instead.
+The settings vanilla spawners tick with: dungeon spawners, `/setblock` and world edits, and spawners picked up by `adopt-vanilla-spawners`. EcoMobs spawners use their own per-spawner settings instead.
 
 | Setting | Default | Vanilla |
 | --- | --- | --- |
@@ -168,12 +169,18 @@ The settings vanilla spawners tick with — dungeon spawners, `/setblock` and wo
 | `player-range` | `16` | `16` |
 | `max-nearby` | `6` | `6` |
 | `pickup` | `silk_touch` | - |
+| `no-ai-when-mined` | `true` | - |
+| `placed-xp` | `false` | - |
 
 The delay defaults are half vanilla's, so dungeon spawners fire twice as often. Set them to `200` and `800` for vanilla timing.
 
 These only apply where a spawner still has vanilla's stock value. A spawner given its own values, such as a map maker's custom NBT, keeps them. They are read live, so `/ecomobs reload` reaches every vanilla spawner, adopted ones included, and a value set on one spawner with `/ecomobs spawner modify` stays on that spawner.
 
 `pickup` is the pickup mode adopted spawners use, with the same values and permissions as the per-spawner `pickup` attribute (see [Picking spawners back up](#picking-spawners-back-up)). It needs `adopt-vanilla-spawners`: a spawner that was never adopted breaks the vanilla way. A picked-up adopted spawner keeps following this setting after it is placed again.
+
+`no-ai-when-mined` gives the spawner item a natural spawner drops when mined `no-ai` on. The spawner keeps its AI for as long as it stays where the world put it.
+
+`placed-xp: false` stops a spawner dropping XP when broken once a player has placed it, so players cannot place and mine the same spawner for XP. A natural spawner always drops XP when first mined. EcoMobs' own spawners are not affected.
 
 ### `cycle-particles`
 
@@ -191,6 +198,10 @@ A cycle cancelled by another plugin shows nothing. Puffs happen once per cycle, 
 
 Vanilla's spawn randomisation sometimes gives a spawned mob a mount or a rider: a baby zombie on a chicken, a skeleton on a spider. Vanilla spawners do this too. `allow-jockeys: false` (the default) takes the extra mob away, so a zombie spawner only ever makes zombies. A chicken that was already standing nearby and got claimed as a mount is left alone, just without its rider.
 
+### `allow-babies`
+
+Whether spawner mobs can spawn as babies, as vanilla sometimes makes zombies, piglins and the like. With mob stacking on, a baby can carry a whole spawn cycle, and the stack stays a baby until it is gone. `false` always spawns adults. A mob explicitly set as a baby, such as `zombie baby`, is left alone.
+
 ### `spawn-one-hit`
 
 `spawn-one-hit: true` spawns mobs from placed spawners with one heart (2 health), so a hit of 2 damage or more kills them. Natural spawners, such as dungeon spawners, keep their mobs' normal health; once one is mined and placed again it counts as placed and follows the setting. With mob stacking on, each mob in a stack starts on one heart.
@@ -199,7 +210,7 @@ Vanilla's spawn randomisation sometimes gives a spawned mob a mount or a rider: 
 
 ![A redstone block beside a zombie spawner, switching it off](images/redstone_off.png)
 
-`true` stops a powered spawner from spawning, directly or through a block next to it — a lever, a redstone torch, a comparator line. The cycle still counts down while it is off, so cutting the power doesn't hand back a spawn that was held.
+`true` stops a powered spawner from spawning, directly or through a block next to it: a lever, a redstone torch, a comparator line. The cycle still counts down while it is off, so cutting the power doesn't hand back a spawn that was held.
 
 Vanilla spawners ignore redstone entirely, so set this to `false` if you want that.
 
@@ -211,7 +222,7 @@ EcoMobs now drives dungeon spawners too. The defaults match vanilla, but turning
 
 `no-ai: true` spawns mobs that don't think: they never move on their own, never path, never attack.
 
-They are still mobs in every other way. They fall, take fall damage, take knockback, get pushed around, despawn, and can be hit about — which is the difference from vanilla's NoAI tag, where the mob is frozen in place and ignores gravity entirely. Only the thinking is switched off.
+They are still mobs in every other way. They fall, take fall damage, take knockback, get pushed around, despawn, and can be hit about. That is the difference from vanilla's NoAI tag, where the mob is frozen in place and ignores gravity entirely. Only the thinking is switched off.
 
 ### `adopt-vanilla-spawners`
 

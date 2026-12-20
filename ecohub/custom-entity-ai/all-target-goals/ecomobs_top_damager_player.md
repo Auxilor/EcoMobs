@@ -1,10 +1,11 @@
 ---
-title: ecomobs:top_damager_player
+title: "ecomobs:top_damager_player"
 ---
 
-Makes a mob target the player in range who has dealt it the most damage
+Makes a mob target the player in range who has dealt it the most damage.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:top_damager_player
   priority: 0

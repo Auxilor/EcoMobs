@@ -1,10 +1,11 @@
 ---
-title: ecomobs:not_looking_player
+title: "ecomobs:not_looking_player"
 ---
 
-Makes a mob target the closest player in range who is facing away from it
+Makes a mob target the closest player in range who is facing away from it.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:not_looking_player
   priority: 0

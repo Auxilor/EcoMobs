@@ -1,10 +1,11 @@
 ---
-title: ecomobs:lowest_health_player
+title: "ecomobs:lowest_health_player"
 ---
 
-Makes a mob target the player in range with the lowest health
+Makes a mob target the player in range with the lowest health.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:lowest_health_player
   priority: 0

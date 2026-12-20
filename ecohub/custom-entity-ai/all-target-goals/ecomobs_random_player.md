@@ -1,10 +1,11 @@
 ---
-title: ecomobs:random_player
+title: "ecomobs:random_player"
 ---
 
-Makes a mob target a random player in range, chosen again every interval
+Makes a mob target a random player in range, chosen again every interval.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:random_player
   priority: 0

@@ -3,7 +3,7 @@ title: "How to Make Mob Categories"
 sidebar_position: 2
 ---
 
-A category is a config file that controls how a group of mobs spawns. Every mob belongs to one **category**, which decides whether mobs of that category appear naturally, how (by **replacing** vanilla mobs or through EcoMobs' own **custom spawning**), and whether they **persist**. This page covers building a category, naming it, and every part of its config.
+A category is a config file that controls how a group of mobs spawns. Every mob belongs to one **category**, which decides whether mobs of that category appear naturally, how (by **replacing** vanilla mobs or through EcoMobs' own **custom spawning**), and whether they **persist**. This page covers making one from scratch.
 
 ## Quick start
 
@@ -39,20 +39,20 @@ Here is a complete category:
 ```yaml
 # === Spawning: how mobs of this category appear ===
 spawning:
-  type: custom # replace, custom, or none
-  replace: # Used when type is replace
-    replace: # Vanilla mobs to replace
+  type: custom # Replace, custom, or none.
+  replace: # Used when type is replace.
+    replace: # Vanilla mobs to replace.
       - zombie
       - skeleton
-    chance: 100 # Percent chance to replace the vanilla mob when it spawns
-  custom: # Used when type is custom
-    spawn-types: # Choose from land, water
+    chance: 100 # Percent chance to replace the vanilla mob when it spawns.
+  custom: # Used when type is custom.
+    spawn-types: # Choose from land, water.
       - land
-    conditions: [ ] # Conditions the location must meet to spawn
-    chance: 1.5 # Percent chance to spawn when a valid point is found
+    conditions: [ ] # Conditions the location must meet to spawn.
+    chance: 1.5 # Percent chance to spawn when a valid point is found.
 
 # === Despawning: whether mobs persist ===
-persistent: false # If true, mobs of this category never despawn naturally
+persistent: false # If true, mobs of this category never despawn naturally.
 ```
 
 ### Spawning
@@ -65,10 +65,10 @@ The `type` field picks one of three spawning methods, and you fill in the matchi
 spawning:
   type: replace
   replace:
-    replace: # Vanilla mobs to replace
+    replace: # Vanilla mobs to replace.
       - zombie
       - skeleton
-    chance: 100 # Percent chance to replace the vanilla mob when it spawns
+    chance: 100 # Percent chance to replace the vanilla mob when it spawns.
 ```
 
 `custom` uses EcoMobs' own spawning system, spawning the mob wherever a valid point matches your conditions:
@@ -77,10 +77,10 @@ spawning:
 spawning:
   type: custom
   custom:
-    spawn-types: # Choose from land, water
+    spawn-types: # Choose from land, water.
       - land
-    conditions: [ ] # Conditions the location must meet to spawn
-    chance: 1.5 # Percent chance to spawn when a valid point is found
+    conditions: [ ] # Conditions the location must meet to spawn.
+    chance: 1.5 # Percent chance to spawn when a valid point is found.
 ```
 
 `none` disables natural spawning entirely, for mobs you only summon via commands, eggs, or totems:
@@ -101,7 +101,7 @@ The `conditions` list uses the shared eco conditions system, configured the same
 Set whether mobs of this category stay loaded or despawn like vanilla mobs.
 
 ```yaml
-persistent: false # If true, mobs of this category never despawn naturally
+persistent: false # If true, mobs of this category never despawn naturally.
 ```
 
 :::tip Troubleshooting
@@ -116,4 +116,4 @@ persistent: false # If true, mobs of this category never despawn naturally
 
 - **Make a mob:** [How to Make a Custom Mob](how-to-make-a-custom-mob) and point its `category` at this file.
 - **Conditions:** [Configuring a Condition](https://plugins.auxilor.io/effects/configuring-a-condition) for custom spawning rules.
-- **Default configs:** browse the shipped examples [here](https://github.com/Auxilor/EcoMobs/tree/master/eco-core/core-plugin/src/main/resources/categories), and community configs on [lrcdb](https://lrcdb.auxilor.io/).
+- **Defaults:** the shipped categories live [here](https://github.com/Auxilor/EcoMobs/tree/master/eco-core/core-plugin/src/main/resources/categories).
