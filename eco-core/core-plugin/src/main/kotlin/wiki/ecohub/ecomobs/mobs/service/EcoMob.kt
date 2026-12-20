@@ -118,6 +118,9 @@ class EcoMob(
         drops.give(location, player, dropsEvent.drops, dropsEvent.experience)
     }
 
+    /** If the mob has effects to run for [event]. */
+    fun hasEffects(event: MobEvent): Boolean = event in definition.behaviour.eventEffects
+
     fun handleEvent(event: MobEvent, trigger: DispatchedTrigger) {
         definition.behaviour.eventEffects[event]?.trigger(trigger)
     }

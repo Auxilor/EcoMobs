@@ -12,7 +12,9 @@ class MobPlaceholders {
         MobPlaceholderStage,
         MobPlaceholderMaxStages,
         MobPlaceholderStagePercent,
-        MobPlaceholderTime
+        MobPlaceholderTime,
+        MobPlaceholderNearbyPlayers,
+        MobPlaceholderAttackers
     ) + DamageStageModes.all().flatMap { it.progressPlaceholders() }
 
     fun all(): List<MobPlaceholder> = placeholders
@@ -20,6 +22,7 @@ class MobPlaceholders {
     /** [text] with every `%<id>%` replaced by its value for [mob]. */
     fun format(text: String, mob: LivingMob): String =
         placeholders.fold(text) { formatted, placeholder ->
-            formatted.replace(oldValue = "%${placeholder.id}%", newValue = placeholder.getValue(mob))
+            val token = "%${placeholder.id}%"
+            if (token in formatted) formatted.replace(oldValue = token, newValue = placeholder.getValue(mob)) else formatted
         }
 }

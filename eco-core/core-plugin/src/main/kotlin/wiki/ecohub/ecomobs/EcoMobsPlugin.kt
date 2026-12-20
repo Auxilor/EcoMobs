@@ -117,7 +117,7 @@ class EcoMobsPlugin : EcoPlugin() {
 
     private val behaviourSettings = BehaviourSettings()
 
-    private val stackSettings = StackSettings()
+    private val stackSettings: StackSettings = StackSettings(logger) { spawners.attributes.isValidMob(it) }
     private val mergeBudget = MergeBudget(stackSettings)
     private val spawnerSettings = SpawnerSettings(logger)
     private val mobStacks = MobStacks(stackSettings, mergeBudget, mobs, events) {
@@ -129,7 +129,7 @@ class EcoMobsPlugin : EcoPlugin() {
     }
     private val stackTicker = MobStackTicker(this, stackSettings, mergeBudget, mobStacks, mobs)
 
-    private val spawners = SpawnerComponents(this, spawnerSettings, mobs, events, mobStacks)
+    private val spawners: SpawnerComponents = SpawnerComponents(this, spawnerSettings, mobs, events, mobStacks)
 
     private val schedules = ScheduledSpawnState(ScheduledSpawnStore(this))
     private val scheduledSpawner = ScheduledSpawner(this, mobs, schedules, events)

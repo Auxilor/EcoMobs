@@ -1,10 +1,11 @@
 ---
-title: ecomobs:closest_player
+title: "ecomobs:closest_player"
 ---
 
-Makes a mob target the closest player in range
+Makes a mob target the closest player in range.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:closest_player
   priority: 0

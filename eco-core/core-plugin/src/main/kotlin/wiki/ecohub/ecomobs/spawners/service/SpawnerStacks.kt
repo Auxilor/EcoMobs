@@ -26,10 +26,10 @@ class SpawnerStacks(
      */
     fun add(state: CreatureSpawner, item: FastItemStack, amount: Int, player: Player? = null): Int {
         val bothCustom = state.spawner.isCustomSpawner && item.spawner.isCustomSpawner
-        val canStack = context.stackSettings.enabled && bothCustom &&
+        val canStack = context.stackSettings.isEnabledFor(state.spawner.mob) && bothCustom &&
             state.spawner.matches(item.spawner, context.settings.vanilla)
         val current = state.spawner.stackSize
-        val space = context.stackSettings.maxSize - current
+        val space = context.stackSettings.maxSizeFor(state.spawner.mob) - current
 
         if (!canStack || space <= 0 || amount <= 0) {
             return 0

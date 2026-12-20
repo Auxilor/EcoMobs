@@ -99,7 +99,7 @@ class IntegrationCoreProtect(
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handleStack(event: EcoMobSpawnerStackEvent) {
-        val space = context.stackSettings.maxSize - event.currentSize
+        val space = context.stackSettings.maxSizeFor(event.mobId) - event.currentSize
         val taken = event.amount.coerceIn(minimumValue = 0, maximumValue = space.coerceAtLeast(0))
 
         if (taken <= 0) return

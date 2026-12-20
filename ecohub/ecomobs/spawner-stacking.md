@@ -5,7 +5,7 @@ sidebar_position: 5
 
 Spawner stacking lets players merge identical spawners into one block that spawns for all of them. Sixty-four spawners in a grinder become one block spawning sixty-four times a cycle, instead of sixty-four blocks fighting for space.
 
-It applies to EcoMobs spawners — see [Custom Spawners](custom-spawners) for how to make one. Vanilla spawners — dungeon spawners, `/setblock` and world edits — stack too once EcoMobs has adopted them, which it does by default; see [`adopt-vanilla-spawners`](custom-spawners#adopt-vanilla-spawners).
+It applies to EcoMobs spawners. See [Custom Spawners](custom-spawners) for how to make one. Vanilla spawners (dungeon spawners, `/setblock` and world edits) stack too once EcoMobs has adopted them, which it does by default; see [`adopt-vanilla-spawners`](custom-spawners#adopt-vanilla-spawners).
 
 ## Config
 
@@ -15,21 +15,47 @@ Everything lives under `spawner-stacking` in `config.yml`.
 spawner-stacking:
   enabled: true
 
-  max-size: 64 # The most spawners one stack can hold
+  max-size: 64 # The most spawners one stack can hold.
+  mob-overrides: [] # Mobs whose spawners have their own settings.
 
   hologram:
     enabled: true
-    look-at-only: false # Show only to a player aiming at the spawner
-    look-at-distance: 5 # How far away that still counts; only used with look-at-only
-    height: 1.5 # Blocks above the spawner to float the text
+    look-at-only: false # Show only to a player aiming at the spawner.
+    look-at-distance: 5 # How far away that still counts. Only used with look-at-only.
+    height: 1.5 # Blocks above the spawner to float the text.
 
     # %size% is the combined size, %mob% and %mob_formatted% are the mob.
     line: "&f%size%x &7%mob_formatted% Spawner"
 
-    header: "" # Shown above the lines; leave empty for none
+    header: "" # Shown above the lines. Leave empty for none.
 ```
 
 Run `/ecomobs reload` to apply changes.
+
+## Settings per mob
+
+To give a mob's spawners their own limit, or to stop them stacking, list the mob under `mob-overrides`:
+
+```yaml
+spawner-stacking:
+  enabled: true
+  max-size: 64
+  mob-overrides:
+    - mob: hollow_king # An EcoMob ID.
+      max-size: 8
+    - mob: blaze # A vanilla entity type.
+      enabled: false
+```
+
+| Key | What it does |
+| --- | --- |
+| `mob` | The EcoMob ID or vanilla entity type the spawner spawns |
+| `max-size` | Optional. The most spawners of this mob one stack can hold, `2` or more |
+| `enabled` | Optional. `false` stops this mob's spawners from stacking |
+
+Anything left out uses the global setting. `spawner-stacking.enabled: false` turns stacking off for every mob, whatever is listed here.
+
+Stacks already larger than a lowered limit stay as they are, but nothing more can be added. When stacking is turned off for a mob, its existing stacks spawn as a single spawner, and breaking one takes the whole stack at once. The stack is only given back if its `pickup` setting allows a drop. See [Custom Spawners](custom-spawners#picking-spawners-back-up).
 
 ## Stacking spawners
 
@@ -43,7 +69,7 @@ Creative mode consumes nothing.
 
 ### What counts as matching
 
-Two spawners merge only when every attribute is identical — mob, delay, radius, player radius, count, max nearby, pickup, particle, explosion-proof, and no-ai. Stack size itself is not compared.
+Two spawners merge only when every attribute is identical: mob, delay, radius, player radius, count, max nearby, pickup, particle, explosion-proof, and no-ai. Stack size itself is not compared.
 
 Two spawners for the same mob will not stack if one was given a different delay or a different particle. If players are ending up with spawners that refuse to merge, check that whatever hands them out sets the same attributes every time.
 
@@ -59,7 +85,7 @@ Either way the `pickup` attribute still decides whether anything drops at all, a
 
 A stacked spawner spawns as many mobs as it holds, on the one cycle. A stack of 10 with `count: 4` spawns 40 mobs when it fires.
 
-It fires on the same schedule a single spawner would — stacking multiplies the mobs per cycle, not the number of cycles. See [how spawners tick](custom-spawners#how-spawners-tick).
+It fires on the same schedule a single spawner would: stacking multiplies the mobs per cycle, not the number of cycles. See [how spawners tick](custom-spawners#how-spawners-tick).
 
 :::warning
 `max-nearby` is unchanged by stacking, so it is what actually caps a grinder. A stack of 64 that spawns 256 mobs at once will stop firing almost immediately against the default `max-nearby: 6`. Raise it on spawners meant to be stacked, or pair them with [Mob Stacking](mob-stacking) so the mobs merge as fast as they appear.
@@ -81,7 +107,7 @@ header: "&8&m---------"
 | Placeholder | Value |
 | --- | --- |
 | `%size%` | The combined size of that mob in the column |
-| `%max_stack_size%` | `spawner-stacking.max-size` |
+| `%max_stack_size%` | The most spawners of that mob one stack can hold |
 | `%mob%` | The mob ID |
 | `%mob_formatted%` | The mob ID as a title, so `hollow_king` reads `Hollow King` |
 
@@ -90,7 +116,7 @@ header: "&8&m---------"
 Set `look-at-only: true` to hide holograms until a player aims at the column, within `look-at-distance` blocks. Useful on servers with dense spawner rooms where a wall of floating text gets in the way.
 
 :::info
-Holograms need a supported hologram plugin installed. Without one, stacking still works — there is simply nothing floating above the block. Everything else on this page is unaffected.
+Holograms need a supported hologram plugin installed. Without one, stacking still works: there is simply nothing floating above the block. Everything else on this page is unaffected.
 :::
 
 ## Giving out stacked spawners

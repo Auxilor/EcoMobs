@@ -71,7 +71,7 @@ class SpawnerAttributes(
             "delay" -> {
                 val min = first?.toIntOrNull()
                 val max = args.getOrNull(1)?.toIntOrNull()
-                val delay = if (min != null && max != null && min in 0..max) min to max else null
+                val delay = if (min != null && max != null && min >= 0 && max >= 1 && max >= min) min to max else null
 
                 setIfValid(delay) { (delayMin, delayMax) ->
                     data.delayMin = delayMin

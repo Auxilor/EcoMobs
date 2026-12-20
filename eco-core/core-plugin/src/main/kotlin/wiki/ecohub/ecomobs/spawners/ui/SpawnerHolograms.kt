@@ -208,7 +208,7 @@ class SpawnerHolograms(
             .map { (mob, size) ->
                 context.stackSettings.hologramLine
                     .replace(oldValue = "%size%", newValue = size.toString())
-                    .replace(oldValue = "%max_stack_size%", newValue = context.stackSettings.maxSize.toString())
+                    .replace(oldValue = "%max_stack_size%", newValue = context.stackSettings.maxSizeFor(mob).toString())
                     .replace(oldValue = "%mob%", newValue = mob)
                     .replace(
                         oldValue = "%mob_formatted%",

@@ -143,7 +143,7 @@ class SpawnerCycle(
     }
 
     private fun fireTick(location: Location, state: CreatureSpawner, mobId: String, spawnRange: Int): CycleResult {
-        val stackSize = if (context.stackSettings.enabled) state.spawner.stackSize else 1
+        val stackSize = if (context.stackSettings.isEnabledFor(mobId)) state.spawner.stackSize else 1
         val mob = SpawnerMob(mobId = mobId, noAI = state.spawner.noAI, natural = state.isNaturalSpawner)
 
         val tickEvent = EcoMobSpawnerTickEvent(
@@ -218,7 +218,7 @@ class SpawnerCycle(
                 spawnerLocation = location,
                 location = spawnLocation,
                 mob = mob,
-                stackSize = toSpawn.coerceAtMost(mobStacks.settings.maxSize)
+                stackSize = toSpawn.coerceAtMost(mobStacks.settings.maxSizeFor(mob.mobId))
             )
         }
 

@@ -52,7 +52,7 @@ class SpawnerItemDisplay(
 
         val rawTitle = plugin.configYml.getString("spawner-display.title")
         if (rawTitle.isNotEmpty()) {
-            val title = fis.applySpawnerPlaceholders(rawTitle, stackSettings.maxSize, defaults)
+            val title = fis.applySpawnerPlaceholders(rawTitle, stackSettings.maxSizeFor(fis.spawner.mob), defaults)
             fis.setDisplayName(title.formatEco(context.getPlaceholderContext()))
         }
 
@@ -63,7 +63,7 @@ class SpawnerItemDisplay(
                     } else {
                         emptyList()
                     })
-                .map { fis.applySpawnerPlaceholders(it, stackSettings.maxSize, defaults) }
+                .map { fis.applySpawnerPlaceholders(it, stackSettings.maxSizeFor(fis.spawner.mob), defaults) }
                 .map { StringUtils.formatToRichComponent(it, context.getPlaceholderContext()) }
         )
     }

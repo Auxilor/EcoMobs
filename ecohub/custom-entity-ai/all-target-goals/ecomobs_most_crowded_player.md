@@ -1,10 +1,11 @@
 ---
-title: ecomobs:most_crowded_player
+title: "ecomobs:most_crowded_player"
 ---
 
-Makes a mob target the player in range with the most other players near them
+Makes a mob target the player in range with the most other players near them.
 
-# Example Config
+## Example config
+
 ```yaml
 - key: ecomobs:most_crowded_player
   priority: 0

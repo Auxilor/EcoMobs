@@ -33,7 +33,7 @@ class SpawnerComponents(
     events: EventDispatcher,
     mobStacks: MobStacks
 ) {
-    private val stackSettings = SpawnerStackSettings()
+    private val stackSettings = SpawnerStackSettings(plugin.logger) { attributes.isValidMob(it) }
     val animations = SpawnerAnimations { plugin.configYml }
     val context = SpawnerContext(plugin, mobs, events, settings, stackSettings, animations)
     val placed = PlacedSpawners()

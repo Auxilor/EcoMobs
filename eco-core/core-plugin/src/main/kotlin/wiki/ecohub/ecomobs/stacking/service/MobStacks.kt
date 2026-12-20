@@ -82,7 +82,7 @@ class MobStacks(
      * mob it looks at, so this is for callers that want the value itself.
      */
     fun stackKey(mob: Mob): String {
-        val id = mob.ecoMobId ?: mob.type.name.lowercase()
+        val id = kindOf(mob)
 
         if (!settings.matchAge) {
             return id
@@ -92,6 +92,9 @@ class MobStacks(
 
         return "$id:$isAdult"
     }
+
+    private fun kindOf(mob: Mob): String =
+        mob.ecoMobId ?: mob.type.name.lowercase()
 
     /**
      * Merges [mob] into a stack near it that has room, returning whether it was
@@ -109,7 +112,7 @@ class MobStacks(
      */
     fun tryMerge(mob: Mob): Boolean {
         val size = mob.stack.size
-        val target = if (canStack(mob) && size < settings.maxSize && budget.take()) findMergeTarget(mob, size) else null
+        val target = if (canStack(mob) && size < settings.maxSizeFor(kindOf(mob)) && budget.take()) findMergeTarget(mob, size) else null
 
         return if (target != null && events.dispatch(EcoMobStackMergeEvent(mob, target, target.stack.size + size))) {
             target.stack.size += size
@@ -122,7 +125,7 @@ class MobStacks(
 
     private fun findMergeTarget(mob: Mob, size: Int): Mob? {
         val radius = settings.radius
-        val maxSize = settings.maxSize
+        val maxSize = settings.maxSizeFor(kindOf(mob))
         val type = mob.type
         val ecoMobId = mob.ecoMobId
         val isAdult = isAdult(mob)
@@ -145,7 +148,7 @@ class MobStacks(
     /**
      * Adds up to [amount] mobs of [mobId] to the nearest stack around [location] with
      * room for them, returning how many were taken. Zero means there was no stack there
-     * to join.
+     * with room, whether there was none at all or only full ones.
      *
      * This is how a spawner puts a whole cycle into the world without putting an entity
      * per mob into it: the mobs become stack size on something already standing there.
@@ -156,7 +159,7 @@ class MobStacks(
         val world = location.world
         val rules = originRules()
         val radius = settings.radius
-        val maxSize = settings.maxSize
+        val maxSize = settings.maxSizeFor(mobId)
 
         val target = if (settings.enabled && amount > 0 && world != null) {
             world.getNearbyEntities(location, radius, radius, radius)

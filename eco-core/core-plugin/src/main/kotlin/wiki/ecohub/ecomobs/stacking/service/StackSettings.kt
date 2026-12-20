@@ -1,12 +1,16 @@
 package wiki.ecohub.ecomobs.stacking.service
 
+import java.util.logging.Logger
 import org.bukkit.entity.EntityType
 import wiki.ecohub.config.Config
 
 /**
  * The stacking settings, cached so the hot loop doesn't re-read the config every tick.
  */
-class StackSettings {
+class StackSettings(
+    private val logger: Logger,
+    private val isValidMob: (String) -> Boolean
+) {
     @Volatile
     var enabled = false
         private set
@@ -18,6 +22,9 @@ class StackSettings {
     @Volatile
     var maxSize = 64
         private set
+
+    @Volatile
+    private var overrides = emptyMap<String, StackOverride>()
 
     @Volatile
     var sweepRate = 100
@@ -93,11 +100,18 @@ class StackSettings {
     var excludeNamed = true
         private set
 
+    /**
+     * The most mobs a stack of [mobId] can hold: its own limit, or the global one.
+     */
+    fun maxSizeFor(mobId: String): Int =
+        overrides[mobId.lowercase()]?.maxSize ?: maxSize
+
     fun reload(config: Config) {
 
         enabled = config.getBool("stacking.enabled")
         radius = config.getDouble("stacking.radius")
         maxSize = config.getInt("stacking.max-size").coerceAtLeast(2)
+        overrides = config.stackOverrides("stacking.mob-overrides", logger, isValidMob)
         sweepRate = config.getInt("stacking.sweep-rate").coerceAtLeast(1)
         killWholeStack = config.getBool("stacking.kill-whole-stack")
         hideDeathAnimation = config.getBool("stacking.hide-death-animation")

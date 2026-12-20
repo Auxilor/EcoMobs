@@ -161,9 +161,10 @@ value class SpawnerData(val pdc: PersistentDataContainer) {
      */
     fun resolve(defaults: VanillaSpawnerDefaults): SpawnerValues {
         val fallback = if (isAdopted) defaults.values() else SpawnerDefaults.values
+        val resolvedDelayMin = delayMin ?: fallback.delayMin
         return SpawnerValues(
-            delayMin = delayMin ?: fallback.delayMin,
-            delayMax = delayMax ?: fallback.delayMax,
+            delayMin = resolvedDelayMin,
+            delayMax = (delayMax ?: fallback.delayMax).coerceAtLeast(resolvedDelayMin),
             spawnCount = spawnCount ?: fallback.spawnCount,
             spawnRange = spawnRange ?: fallback.spawnRange,
             playerRange = playerRange ?: fallback.playerRange,

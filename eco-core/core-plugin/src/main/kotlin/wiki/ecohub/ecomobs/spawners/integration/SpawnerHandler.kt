@@ -75,8 +75,8 @@ class SpawnerHandler(
         val location = event.block.location
         val perItem = placed.spawner.stackSize.coerceAtLeast(1)
 
-        val extraItems = if (context.stackSettings.enabled && event.player.isSneaking) {
-            val maxExtra = (context.stackSettings.maxSize / perItem - 1).coerceAtLeast(0)
+        val extraItems = if (context.stackSettings.isEnabledFor(mobId) && event.player.isSneaking) {
+            val maxExtra = (context.stackSettings.maxSizeFor(mobId) / perItem - 1).coerceAtLeast(0)
             (event.itemInHand.amount - 1).coerceIn(minimumValue = 0, maximumValue = maxExtra)
         } else {
             0
@@ -185,7 +185,8 @@ class SpawnerHandler(
                     event.isCancelled = true
                 }
 
-                context.stackSettings.enabled && state.spawner.stackSize > 1 && !event.player.isSneaking -> {
+                context.stackSettings.isEnabledFor(state.spawner.mob) && state.spawner.stackSize > 1 &&
+                    !event.player.isSneaking -> {
                     unstackOne(event, state, dropsItem, natural)
                 }
 

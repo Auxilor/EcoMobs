@@ -159,7 +159,10 @@ class LivingMob(
     }
 
     fun handleEvent(event: MobEvent, trigger: DispatchedTrigger) {
-        addMobPlaceholders(trigger)
+        if (mob.hasEffects(event)) {
+            addMobPlaceholders(trigger)
+        }
+
         mob.handleEvent(event, trigger)
     }
 

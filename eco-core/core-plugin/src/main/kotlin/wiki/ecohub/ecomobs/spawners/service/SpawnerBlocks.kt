@@ -6,8 +6,13 @@ import org.bukkit.entity.EntityType
 fun CreatureSpawner.applyVanillaSettings(defaults: VanillaSpawnerDefaults) {
     val data = spawner.resolve(defaults)
 
-    minSpawnDelay = data.delayMin
-    maxSpawnDelay = data.delayMax
+    if (data.delayMin > maxSpawnDelay) {
+        maxSpawnDelay = data.delayMax
+        minSpawnDelay = data.delayMin
+    } else {
+        minSpawnDelay = data.delayMin
+        maxSpawnDelay = data.delayMax
+    }
     spawnCount = data.spawnCount
     spawnRange = data.spawnRange
     requiredPlayerRange = data.playerRange
@@ -44,7 +49,7 @@ fun CreatureSpawner.effectiveDelayMax(defaults: VanillaSpawnerDefaults): Int =
             blockValue = maxSpawnDelay,
             stock = VanillaSpawnerDefaults.Stock.DELAY_MAX,
             configured = defaults.delayMax
-        )
+        ).coerceAtLeast(effectiveDelayMin(defaults))
     }
 
 fun CreatureSpawner.effectiveSpawnCount(defaults: VanillaSpawnerDefaults): Int =

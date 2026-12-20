@@ -151,7 +151,7 @@ class MobLoader(
                 Effects.compileChain(
                     config.getSubsections("effects.${event.configKey}"),
                     effectsContext.with(event.configKey)
-                )?.let { event to it }
+                )?.takeIf { it.isNotEmpty() }?.let { event to it }
             }.toMap(),
             permanentEffects = Effects.compile(
                 config.getSubsections("effects.permanent-effects"),
