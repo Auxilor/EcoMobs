@@ -157,8 +157,8 @@ drops:
 # === Boss bar: on-screen health bar ===
 boss-bar:
   enabled: true # If the mob shows a boss bar.
-  color: white # Blue, green, pink, purple, red, white, yellow.
-  style: progress # Progress, notched_20, notched_12, notched_10, notched_6.
+  color: white # blue, green, pink, purple, red, white, yellow.
+  style: progress # progress, notched_20, notched_12, notched_10, notched_6.
   radius: 120 # Distance from the mob where the bar is visible.
 
 # === Spawn: totems, eggs, and scheduled spawning ===
@@ -533,8 +533,8 @@ Give the mob an on-screen health bar visible within a radius.
 ```yaml
 boss-bar:
   enabled: true # If the mob shows a boss bar.
-  color: white # Blue, green, pink, purple, red, white, yellow.
-  style: progress # Progress, notched_20, notched_12, notched_10, notched_6.
+  color: white # blue, green, pink, purple, red, white, yellow.
+  style: progress # progress, notched_20, notched_12, notched_10, notched_6.
   radius: 120 # Distance from the mob where the bar is visible.
 ```
 

@@ -39,7 +39,7 @@ Here is a complete category:
 ```yaml
 # === Spawning: how mobs of this category appear ===
 spawning:
-  type: custom # Replace, custom, or none.
+  type: custom # replace, custom, or none.
   replace: # Used when type is replace.
     replace: # Vanilla mobs to replace.
       - zombie
