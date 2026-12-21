@@ -247,9 +247,11 @@ object SpawnerHolograms {
 
     private fun columnBottomY(top: Location): Int {
         val world = top.world ?: return top.blockY
+        val x = top.blockX
+        val z = top.blockZ
         var bottom = top.blockY
 
-        while (isTracked(world, top.blockX, bottom - 1, top.blockZ)) {
+        while (isTracked(world, x, bottom - 1, z)) {
             bottom--
         }
 
