@@ -34,15 +34,22 @@ import org.bukkit.event.player.PlayerBucketFillEvent
  * column can move it. Spawners themselves are handled by [SpawnerHandler]; this covers
  * every other block.
  *
+ * A piston changes every position a moved block leaves or enters, plus the piston head
+ * in front of it. Blocks move along the piston's facing, one way on extend and the other
+ * on retract, so both neighbours along it are taken.
+ *
  * Every one of these events fires before the world changes, so the rebuild is deferred
  * until the block is actually there (or gone). Anything missed here is put right the
  * next time the chunk loads or the plugin reloads.
  */
 object SpawnerHologramHandler : Listener {
 
+    /**
+     * Skips spawners: a placed spawner joins or starts a column, and [SpawnerHandler]
+     * rebuilds that.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handlePlace(event: BlockPlaceEvent) {
-        // A placed spawner joins or starts a column, and SpawnerHandler rebuilds that.
         if (event.block.type == Material.SPAWNER) {
             return
         }
@@ -54,11 +61,13 @@ object SpawnerHologramHandler : Listener {
         }
     }
 
+    /**
+     * Spawners included: [SpawnerHandler] rebuilds the broken spawner's own column
+     * while the block is still standing, which a column above or below it would read
+     * as covered.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handleBreak(event: BlockBreakEvent) {
-        // Spawners included: SpawnerHandler rebuilds the broken spawner's own column
-        // while the block is still standing, which a column above or below it would
-        // read as covered.
         refreshAround(event.block.location)
     }
 
@@ -74,17 +83,19 @@ object SpawnerHologramHandler : Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handlePistonExtend(event: BlockPistonExtendEvent) {
-        refreshAround(pistonAffected(event.block, event.blocks))
+        refreshAround(positionsChangedByPiston(event.block, event.blocks))
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handlePistonRetract(event: BlockPistonRetractEvent) {
-        refreshAround(pistonAffected(event.block, event.blocks))
+        refreshAround(positionsChangedByPiston(event.block, event.blocks))
     }
 
+    /**
+     * Falling blocks landing or lifting off, endermen, and the like.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun handleEntityChangeBlock(event: EntityChangeBlockEvent) {
-        // Falling blocks landing or lifting off, endermen, and the like.
         refreshAround(event.block.location)
     }
 
@@ -128,12 +139,7 @@ object SpawnerHologramHandler : Listener {
         refreshAround(event.block.location)
     }
 
-    /**
-     * Every position a piston changes: where each moved block was and where it ends up,
-     * plus the piston head in front of the piston. Blocks move along the piston's facing,
-     * one way on extend and the other on retract, so both neighbours along it are taken.
-     */
-    private fun pistonAffected(piston: Block, moved: List<Block>): List<Location> {
+    private fun positionsChangedByPiston(piston: Block, moved: List<Block>): List<Location> {
         val facing = (piston.blockData as? Directional)?.facing ?: return emptyList()
 
         val affected = mutableSetOf(piston.getRelative(facing).location)

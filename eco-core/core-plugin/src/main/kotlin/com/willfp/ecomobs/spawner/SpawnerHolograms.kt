@@ -19,8 +19,15 @@ import java.util.concurrent.ConcurrentHashMap
  * Spawners sitting directly on top of each other share a single hologram at the top of
  * the column, summarising every mob in it. A column with a block on top and nothing
  * under it has the hologram below instead; it is still keyed by the column's top.
+ *
+ * Below mirrors the gap above. Height is measured from the base of the top block, so the
+ * text floats height - 1 above its upper face; the same gap under the bottom block's base
+ * puts it at bottom - (height - 1). Past the build limits there is no block to read: open
+ * sky above the top of the world, and the void below the bottom of it.
  */
 object SpawnerHolograms {
+    private const val BLOCK_CENTRE = 0.5
+
     private val holograms = ConcurrentHashMap<Location, Hologram>()
 
     // The column each player is currently being shown, for look-at-only mode.
@@ -170,7 +177,7 @@ object SpawnerHolograms {
         val lines = linesFor(top) ?: return
 
         val hologram = HologramManager.createHologram(
-            anchorFor(top),
+            hologramAnchor(top),
             HologramOptions.builder()
                 .contents(lines)
                 .visibleByDefault(!SpawnerStackSettings.lookAtOnly)
@@ -205,65 +212,60 @@ object SpawnerHolograms {
      * sits directly against the top or the bottom of a tracked column.
      */
     fun isAgainstColumn(location: Location): Boolean {
-        if (!SpawnerStackSettings.enabled ||
-            !SpawnerStackSettings.hologramEnabled ||
-            !SpawnerStackSettings.hologramMoveWhenCovered
-        ) {
-            return false
-        }
-
-        val world = location.world ?: return false
+        val world = location.world
         val x = location.blockX
         val y = location.blockY
         val z = location.blockZ
 
-        return isTracked(world, x, y - 1, z) || isTracked(world, x, y + 1, z)
+        return hologramsCanMove() &&
+            world != null &&
+            (isTracked(world, x, y - 1, z) || isTracked(world, x, y + 1, z))
     }
 
-    /**
-     * Where the hologram for the column topped by [top] floats: above the top spawner,
-     * or, when a block sits on top and the space under the bottom spawner is empty,
-     * below the bottom one at the same gap.
-     */
-    private fun anchorFor(top: Location): Location {
-        val above = top.clone().add(0.5, SpawnerStackSettings.hologramHeight, 0.5)
+    private fun hologramsCanMove() =
+        SpawnerStackSettings.enabled &&
+            SpawnerStackSettings.hologramEnabled &&
+            SpawnerStackSettings.hologramMoveWhenCovered
 
-        if (!SpawnerStackSettings.hologramMoveWhenCovered) {
-            return above
-        }
-
-        val world = top.world ?: return above
+    private fun hologramAnchor(top: Location): Location {
+        val world = top.world
         val x = top.blockX
         val z = top.blockZ
+        val bottomY = columnBottomY(top)
 
+        return if (world != null && hangsBelowColumn(world, x, top.blockY, bottomY, z)) {
+            Location(
+                world,
+                x + BLOCK_CENTRE,
+                bottomY + 1.0 - SpawnerStackSettings.hologramHeight,
+                z + BLOCK_CENTRE
+            )
+        } else {
+            top.clone().add(BLOCK_CENTRE, SpawnerStackSettings.hologramHeight, BLOCK_CENTRE)
+        }
+    }
+
+    private fun columnBottomY(top: Location): Int {
+        val world = top.world ?: return top.blockY
         var bottom = top.blockY
 
-        while (isTracked(world, x, bottom - 1, z)) {
+        while (isTracked(world, top.blockX, bottom - 1, top.blockZ)) {
             bottom--
         }
 
-        // Past the build limits there is no block to read: open sky above the top of
-        // the world, and the void below the bottom of it.
-        val coveredAbove = top.blockY + 1 < world.maxHeight &&
-            !world.getBlockAt(x, top.blockY + 1, z).type.isAir
-
-        val clearBelow = bottom - 1 >= world.minHeight &&
-            world.getBlockAt(x, bottom - 1, z).type.isAir
-
-        if (!coveredAbove || !clearBelow) {
-            return above
-        }
-
-        // Mirrors the gap above. Height is measured from the base of the top block, so
-        // the text floats height - 1 above its upper face; the same gap under the
-        // bottom block's base puts it at bottom - (height - 1).
-        return Location(
-            world,
-            x + 0.5,
-            bottom + 1.0 - SpawnerStackSettings.hologramHeight,
-            z + 0.5
-        )
+        return bottom
     }
+
+    private fun hangsBelowColumn(world: World, x: Int, topY: Int, bottomY: Int, z: Int) =
+        hologramsCanMove() &&
+            isCoveredAbove(world, x, topY, z) &&
+            isOpenBelow(world, x, bottomY, z)
+
+    private fun isCoveredAbove(world: World, x: Int, y: Int, z: Int) =
+        y + 1 < world.maxHeight && !world.getBlockAt(x, y + 1, z).type.isAir
+
+    private fun isOpenBelow(world: World, x: Int, y: Int, z: Int) =
+        y - 1 >= world.minHeight && world.getBlockAt(x, y - 1, z).type.isAir
 
     /**
      * One line per distinct mob in the column, with the stack sizes summed, largest

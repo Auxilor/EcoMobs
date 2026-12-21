@@ -28,6 +28,7 @@ object SpawnerStackSettings {
     var hologramHeight = 1.5
         private set
 
+    @Volatile
     var hologramMoveWhenCovered = true
         private set
 

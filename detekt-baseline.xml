@@ -544,6 +544,7 @@
     <ID>TooManyFunctions:LivingMobImpl.kt:LivingMobImpl : LivingMob</ID>
     <ID>TooManyFunctions:PlacedSpawners.kt:PlacedSpawners</ID>
     <ID>TooManyFunctions:SpawnerHandler.kt:SpawnerHandler : Listener</ID>
+    <ID>TooManyFunctions:SpawnerHologramHandler.kt:SpawnerHologramHandler : Listener</ID>
     <ID>TooManyFunctions:SpawnerHolograms.kt:SpawnerHolograms</ID>
     <ID>TooManyFunctions:SpawnerKeys.kt:com.willfp.ecomobs.spawner.SpawnerKeys.kt</ID>
     <ID>UnnamedParameterUse:CommandGive.kt:CommandGive$replace</ID>
