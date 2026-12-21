@@ -23,6 +23,7 @@ spawner-stacking:
     look-at-only: false # Show only to a player aiming at the spawner.
     look-at-distance: 5 # How far away that still counts. Only used with look-at-only.
     height: 1.5 # Blocks above the spawner to float the text.
+    move-when-covered: true # Move the text below a column with a block on top.
 
     # %size% is the combined size, %mob% and %mob_formatted% are the mob.
     line: "&f%size%x &7%mob_formatted% Spawner"
@@ -112,6 +113,12 @@ header: "&8&m---------"
 | `%mob_formatted%` | The mob ID as a title, so `hollow_king` reads `Hollow King` |
 
 `header` is optional and prints once above the lines.
+
+### Covered columns
+
+When a block sits **directly on top** of a column and the space **directly under** its bottom spawner is empty, the hologram moves below the column instead, so it isn't buried in whatever was placed on top. It sits the same distance under the bottom spawner as it would float over the top one, and the text hangs down from there. Any block counts as covering the top, torches and carpets included; only air counts as empty underneath.
+
+If both ends are blocked, the hologram stays on top. It moves back as soon as the top is clear again. Set `move-when-covered: false` to always keep it on top.
 
 Set `look-at-only: true` to hide holograms until a player aims at the column, within `look-at-distance` blocks. Useful on servers with dense spawner rooms where a wall of floating text gets in the way.
 

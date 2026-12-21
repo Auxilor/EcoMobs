@@ -17,7 +17,8 @@ import java.util.concurrent.ConcurrentHashMap
  * The holograms above stacked spawners.
  *
  * Spawners sitting directly on top of each other share a single hologram at the top of
- * the column, summarising every mob in it.
+ * the column, summarising every mob in it. A column with a block on top and nothing
+ * under it has the hologram below instead; it is still keyed by the column's top.
  */
 object SpawnerHolograms {
     private val holograms = ConcurrentHashMap<Location, Hologram>()
@@ -169,7 +170,7 @@ object SpawnerHolograms {
         val lines = linesFor(top) ?: return
 
         val hologram = HologramManager.createHologram(
-            top.clone().add(0.5, SpawnerStackSettings.hologramHeight, 0.5),
+            anchorFor(top),
             HologramOptions.builder()
                 .contents(lines)
                 .visibleByDefault(!SpawnerStackSettings.lookAtOnly)
@@ -177,6 +178,91 @@ object SpawnerHolograms {
         )
 
         holograms[top] = hologram
+    }
+
+    /**
+     * Rebuilds the columns directly above and below [location], whose block has just
+     * changed. A column's hologram moves depending on what sits against its two ends,
+     * so a change there needs a rebuild even though no spawner was touched.
+     */
+    fun refreshAround(location: Location) {
+        val world = location.world ?: return
+        val x = location.blockX
+        val y = location.blockY
+        val z = location.blockZ
+
+        if (isTracked(world, x, y - 1, z)) {
+            refresh(blockLocation(world, x, y - 1, z))
+        }
+
+        if (isTracked(world, x, y + 1, z)) {
+            refresh(blockLocation(world, x, y + 1, z))
+        }
+    }
+
+    /**
+     * Whether a change to the block at [location] could move a hologram: true when it
+     * sits directly against the top or the bottom of a tracked column.
+     */
+    fun isAgainstColumn(location: Location): Boolean {
+        if (!SpawnerStackSettings.enabled ||
+            !SpawnerStackSettings.hologramEnabled ||
+            !SpawnerStackSettings.hologramMoveWhenCovered
+        ) {
+            return false
+        }
+
+        val world = location.world ?: return false
+        val x = location.blockX
+        val y = location.blockY
+        val z = location.blockZ
+
+        return isTracked(world, x, y - 1, z) || isTracked(world, x, y + 1, z)
+    }
+
+    /**
+     * Where the hologram for the column topped by [top] floats: above the top spawner,
+     * or, when a block sits on top and the space under the bottom spawner is empty,
+     * below the bottom one at the same gap.
+     */
+    private fun anchorFor(top: Location): Location {
+        val above = top.clone().add(0.5, SpawnerStackSettings.hologramHeight, 0.5)
+
+        if (!SpawnerStackSettings.hologramMoveWhenCovered) {
+            return above
+        }
+
+        val world = top.world ?: return above
+        val x = top.blockX
+        val z = top.blockZ
+
+        var bottom = top.blockY
+
+        while (isTracked(world, x, bottom - 1, z)) {
+            bottom--
+        }
+
+        // Past the build limits there is no block to read: open sky above the top of
+        // the world, and the void below the bottom of it.
+        val coveredAbove = top.blockY + 1 < world.maxHeight &&
+            !world.getBlockAt(x, top.blockY + 1, z).type.isAir
+
+        val clearBelow = bottom - 1 >= world.minHeight &&
+            world.getBlockAt(x, bottom - 1, z).type.isAir
+
+        if (!coveredAbove || !clearBelow) {
+            return above
+        }
+
+        // Mirrors the gap above. Height is measured from the base of the top block, so
+        // the text floats height - 1 above its upper face; the same gap under the
+        // bottom block's base puts it at bottom - (height - 1).
+        return Location(
+            world,
+            x + 0.5,
+            bottom + 1.0 - SpawnerStackSettings.hologramHeight,
+            z + 0.5
+        )
     }
 
     /**
