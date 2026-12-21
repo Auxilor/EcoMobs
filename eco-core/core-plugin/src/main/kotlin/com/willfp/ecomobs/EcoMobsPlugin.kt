@@ -28,8 +28,10 @@ import com.willfp.ecomobs.goals.target.TargetGoalTopDamagerPlayer
 import com.willfp.ecomobs.handler.ChunkHandler
 import com.willfp.ecomobs.handler.DamageModifierHandler
 import com.willfp.ecomobs.handler.DamageStageHandler
+import com.willfp.ecomobs.handler.PaperSpawnerHologramSupportHandler
 import com.willfp.ecomobs.handler.PaperSpawnerPickBlockHandler
 import com.willfp.ecomobs.handler.PaperWaterTeleportHandler
+import com.willfp.ecomobs.handler.SpigotSpawnerHologramSupportHandler
 import com.willfp.ecomobs.handler.SpigotSpawnerPickBlockHandler
 import com.willfp.ecomobs.handler.SpigotWaterTeleportHandler
 import com.willfp.ecomobs.handler.SunlightBurningHandler
@@ -40,6 +42,7 @@ import com.willfp.ecomobs.handler.MountHandler
 import com.willfp.ecomobs.handler.SpawnEggHandler
 import com.willfp.ecomobs.handler.SpawnTotemHandler
 import com.willfp.ecomobs.handler.SpawnerHandler
+import com.willfp.ecomobs.handler.SpawnerHologramHandler
 import com.willfp.ecomobs.handler.SpawnerStackHandler
 import com.willfp.ecomobs.handler.StackHandler
 import com.willfp.ecomobs.handler.VanillaCompatibilityHandlers
@@ -157,6 +160,7 @@ class EcoMobsPlugin : LibreforgePlugin() {
             SpawnTotemHandler,
             topDamagerHandler,
             SpawnerHandler,
+            SpawnerHologramHandler,
             WaterSensitivityHandler,
             SunlightBurningHandler,
             SpawnerStackHandler,
@@ -175,12 +179,14 @@ class EcoMobsPlugin : LibreforgePlugin() {
         if (Prerequisite.HAS_PAPER.isMet) {
             listOf(
                 PaperSpawnerPickBlockHandler,
-                PaperWaterTeleportHandler
+                PaperWaterTeleportHandler,
+                PaperSpawnerHologramSupportHandler
             )
         } else {
             listOf(
                 SpigotSpawnerPickBlockHandler,
-                SpigotWaterTeleportHandler
+                SpigotWaterTeleportHandler,
+                SpigotSpawnerHologramSupportHandler
             )
         }
 
