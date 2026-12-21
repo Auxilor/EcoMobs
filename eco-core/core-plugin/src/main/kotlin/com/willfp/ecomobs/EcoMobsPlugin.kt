@@ -28,8 +28,10 @@ import com.willfp.ecomobs.goals.target.TargetGoalTopDamagerPlayer
 import com.willfp.ecomobs.handler.ChunkHandler
 import com.willfp.ecomobs.handler.DamageModifierHandler
 import com.willfp.ecomobs.handler.DamageStageHandler
+import com.willfp.ecomobs.handler.PaperSpawnerHologramSupportHandler
 import com.willfp.ecomobs.handler.PaperSpawnerPickBlockHandler
 import com.willfp.ecomobs.handler.PaperWaterTeleportHandler
+import com.willfp.ecomobs.handler.SpigotSpawnerHologramSupportHandler
 import com.willfp.ecomobs.handler.SpigotSpawnerPickBlockHandler
 import com.willfp.ecomobs.handler.SpigotWaterTeleportHandler
 import com.willfp.ecomobs.handler.SunlightBurningHandler
@@ -177,12 +179,14 @@ class EcoMobsPlugin : LibreforgePlugin() {
         if (Prerequisite.HAS_PAPER.isMet) {
             listOf(
                 PaperSpawnerPickBlockHandler,
-                PaperWaterTeleportHandler
+                PaperWaterTeleportHandler,
+                PaperSpawnerHologramSupportHandler
             )
         } else {
             listOf(
                 SpigotSpawnerPickBlockHandler,
-                SpigotWaterTeleportHandler
+                SpigotWaterTeleportHandler,
+                SpigotSpawnerHologramSupportHandler
             )
         }
 

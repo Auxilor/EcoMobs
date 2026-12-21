@@ -116,9 +116,9 @@ header: "&8&m---------"
 
 ### Covered columns
 
-When a block sits **directly on top** of a column and the space **directly under** its bottom spawner is empty, the hologram moves below the column instead, so it isn't buried in whatever was placed on top. It sits the same distance under the bottom spawner as it would float over the top one, and the text hangs down from there. Any block counts as covering the top, torches and carpets included; only air counts as empty underneath.
+When a block sits **directly on top** of a column and there is **room for the text** under its bottom spawner, the hologram moves below the column instead, so it isn't buried in whatever was placed on top. The top of the text sits the same distance under the bottom spawner as its base would float over the top one, so taller holograms hang further down. Any block counts as covering the top, torches and carpets included; only air counts as room underneath.
 
-If both ends are blocked, the hologram stays on top. It moves back as soon as the top is clear again. Set `move-when-covered: false` to always keep it on top.
+The hologram stays on top if the space under the column is blocked within the text's reach, or if hanging there would run into the hologram of another column further down. It moves back as soon as the top is clear again. Set `move-when-covered: false` to always keep it on top.
 
 Set `look-at-only: true` to hide holograms until a player aims at the column, within `look-at-distance` blocks. Useful on servers with dense spawner rooms where a wall of floating text gets in the way.
 

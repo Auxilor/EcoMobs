@@ -103,7 +103,7 @@ spawner-stacking: # Merges identical spawners into one block. See Spawner Stacki
     look-at-only: false # Show only to a player aiming at the spawner.
     look-at-distance: 5 # How far away that still counts. Only used with look-at-only.
     height: 1.5 # Blocks above the spawner to float the text.
-    move-when-covered: true # Move the text below a column with a block on top and air underneath.
+    move-when-covered: true # Move the text below a column with a block on top and room for it underneath.
     line: "&f%size%x &7%mob_formatted% Spawner" # One line per mob in the column.
     header: "" # Shown above the lines. Leave empty for none.
 

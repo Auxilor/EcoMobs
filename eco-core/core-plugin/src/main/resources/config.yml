@@ -355,9 +355,9 @@ spawner-stacking:
     # Blocks above the spawner to float the text.
     height: 1.5
 
-    # Move the text below the column when a block sits on top of it and the space
-    # under the bottom spawner is empty. The text hangs down from there, at the same
-    # gap from the bottom spawner as it would float above the top one.
+    # Move the text below the column when a block sits on top of it and there is
+    # room for the text under the bottom spawner. The top of the text sits the same
+    # gap under the bottom spawner as its base would float above the top one.
     move-when-covered: true
 
     # Spawners stacked directly on top of each other share one hologram, with a line
