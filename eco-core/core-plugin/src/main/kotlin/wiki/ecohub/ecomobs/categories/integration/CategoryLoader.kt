@@ -25,7 +25,7 @@ class CategoryLoader(
         val spawningConfig = config.getSubsection("spawning.$type")
 
         category.spawnMethod = when (type) {
-            "none" -> SpawnMethodNone
+            "none" -> SpawnMethodNone()
             "replace" -> replace(category, spawningConfig)
             "custom" -> custom(category, spawningConfig, context.with("spawning").with(type))
             else -> return context.required(value = null, param = "spawning.type", message = "Invalid spawning type")
