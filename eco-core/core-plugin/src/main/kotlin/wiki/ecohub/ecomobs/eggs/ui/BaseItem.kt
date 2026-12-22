@@ -46,7 +46,7 @@ class BaseItem(
 
         fis.setDisplayName(rawDisplayName.formatEco(context))
 
-        fis.addItemFlags(*itemFlags.toTypedArray())
+        itemFlags.forEach { fis.addItemFlags(it) }
 
         return fis.unwrap()
     }
@@ -68,6 +68,6 @@ class BaseItem(
 
         fis.setDisplayName(rawDisplayName.formatEco(context.getPlaceholderContext()))
 
-        fis.addItemFlags(*itemFlags.toTypedArray())
+        itemFlags.forEach { fis.addItemFlags(it) }
     }
 }

@@ -1,50 +1,13 @@
 package wiki.ecohub.ecomobs.api.mob
 
-import wiki.ecohub.ecomobs.api.category.MobCategory
-import wiki.ecohub.ecomobs.api.schedule.ScheduledPoint
-import wiki.ecohub.ecomobs.api.stage.DamageStage
-import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
-import org.bukkit.inventory.ItemStack
+import java.util.UUID
 
 /** A configured mob. */
-interface EcoMob {
-    /**
-     * The mob's ID.
-     */
-    val id: String
-
-    /** The category of the mob. */
-    val category: MobCategory
-
-    /** If the mob can mount. */
-    val canMount: Boolean
-
-    /** The lifespan of the mob, in ticks. */
-    val lifespan: Int
-
-    /** The damage stages of the mob, in order. Empty if the mob does not use stages. */
-    val damageStages: List<DamageStage>
-
-    /** If the mob's fight is split into damage stages. */
-    val usesDamageStages: Boolean
-        get() = damageStages.isNotEmpty()
-
-    /** The raw, unformatted display name. */
-    val rawDisplayName: String
-
-    /** The blocks that spawn the mob when built, or null if it has no totem. */
-    val totem: SpawnTotem?
-
-    /** A copy of the mob's spawn egg item, or null if it has no spawn egg. */
-    val spawnEggItem: ItemStack?
-
-    /** The points the mob spawns at on a schedule. Empty if it does not spawn on a schedule. */
-    val scheduledPoints: List<ScheduledPoint>
-
+interface EcoMob : MobDefinition, StagedMob {
     /**
      * Every mob of this type currently tracked, in no particular order.
      *

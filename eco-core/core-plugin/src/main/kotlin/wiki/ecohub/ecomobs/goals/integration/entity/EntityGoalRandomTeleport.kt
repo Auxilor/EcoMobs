@@ -6,9 +6,6 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.BlockFace
 import org.bukkit.entity.Mob
-import wiki.ecohub.config.Config
-import wiki.ecohub.config.serial.KeyedDeserializer
-import wiki.ecohub.core.platform.namespacedKeyOf
 import wiki.ecohub.game.entity.ai.CustomGoal
 import wiki.ecohub.game.entity.ai.GoalFlag
 import wiki.ecohub.game.world.TeleportationService
@@ -67,18 +64,4 @@ class EntityGoalRandomTeleport(
     }
 
     override fun getFlags(): EnumSet<GoalFlag> = EnumSet.of(GoalFlag.MOVE)
-
-    class Deserializer(
-        private val logger: Logger
-    ) : KeyedDeserializer<EntityGoalRandomTeleport> {
-        override fun getKey() = namespacedKeyOf(namespace = "ecomobs", key = "random_teleport")
-
-        override fun deserialize(config: Config): EntityGoalRandomTeleport {
-            return EntityGoalRandomTeleport(
-                interval = config.getInt("interval").coerceAtLeast(1),
-                range = config.getInt("range").coerceAtLeast(1),
-                logger = logger
-            )
-        }
-    }
 }

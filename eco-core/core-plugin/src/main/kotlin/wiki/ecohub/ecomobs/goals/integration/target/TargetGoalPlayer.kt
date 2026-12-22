@@ -8,12 +8,6 @@ import wiki.ecohub.game.entity.ai.CustomGoal
 import wiki.ecohub.game.entity.ai.GoalFlag
 import wiki.ecohub.game.entity.getAttributeValue
 
-/** How far a player-targeting goal looks when its config sets no range. */
-internal const val DEFAULT_TARGET_RANGE = 40.0
-
-/** How often, in ticks, a player-targeting goal looks when its config sets no interval. */
-internal const val DEFAULT_TARGET_INTERVAL = 10
-
 /**
  * Periodically targets a player in range, chosen by [select].
  *

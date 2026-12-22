@@ -1,12 +1,11 @@
 package wiki.ecohub.ecomobs.api.mob
 
-import wiki.ecohub.ecomobs.api.stage.DamageStage
-import java.util.UUID
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
+import java.util.UUID
 
 /** A spawned mob, alive in the world. */
-interface LivingMob {
+interface LivingMob : StageProgress {
     /**
      * The configured mob this is a spawn of.
      */
@@ -29,18 +28,6 @@ interface LivingMob {
 
     /** Ticks left until removed due to lifespan. */
     val ticksLeft: Int
-
-    /** The current damage stage, or null if the mob does not use stages. */
-    val damageStage: DamageStage?
-
-    /** The 1-based position of the current damage stage. Zero if the mob does not use stages. */
-    val damageStageNumber: Int
-
-    /** Progress through the current damage stage, from 0 to 1. */
-    val damageStageProgress: Double
-
-    /** What is left of the current stage, in whatever its mode counts. Zero without stages. */
-    val stageRemaining: Double
 
     /** The players who have damaged the mob, most damage first. */
     val topDamagers: List<TopDamager>
