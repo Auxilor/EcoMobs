@@ -288,7 +288,7 @@ class SpawnerHandler(
     }
 
     private fun resolvePickup(player: Player, state: CreatureSpawner): Boolean? =
-        when (state.spawner.pickup) {
+        when (state.spawner.resolve(context.settings.vanilla).pickup) {
             "allow" -> {
                 if (player.hasPermission("ecomobs.spawner.pickup")) {
                     true
