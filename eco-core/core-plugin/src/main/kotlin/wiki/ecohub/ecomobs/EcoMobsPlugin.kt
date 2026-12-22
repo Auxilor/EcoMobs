@@ -117,7 +117,7 @@ class EcoMobsPlugin : EcoPlugin() {
 
     private val behaviourSettings = BehaviourSettings()
 
-    private val stackSettings: StackSettings = StackSettings(logger) { spawners.attributes.isValidMob(it) }
+    private val stackSettings: StackSettings = StackSettings(logger, lookups::isValidMob)
     private val mergeBudget = MergeBudget(stackSettings)
     private val spawnerSettings = SpawnerSettings(logger)
     private val mobStacks = MobStacks(stackSettings, mergeBudget, mobs, events) {
@@ -254,6 +254,8 @@ class EcoMobsPlugin : EcoPlugin() {
         fun mobsIn(category: MobCategory): List<EcoMob> = mobs.inCategory(category)
 
         fun mobEvents(): List<MobEvent> = mobEvents.all()
+
+        fun isValidMob(mobId: String): Boolean = spawners.attributes.isValidMob(mobId)
 
         fun stopSpawning() {
             mobCategories.stopSpawning()

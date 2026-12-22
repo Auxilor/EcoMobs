@@ -69,11 +69,7 @@ class SpawnerAttributes(
             }
 
             "delay" -> {
-                val min = first?.toIntOrNull()
-                val max = args.getOrNull(1)?.toIntOrNull()
-                val delay = if (min != null && max != null && min >= 0 && max >= 1 && max >= min) min to max else null
-
-                setIfValid(delay) { (delayMin, delayMax) ->
+                setIfValid(delayRange(args)) { (delayMin, delayMax) ->
                     data.delayMin = delayMin
                     data.delayMax = delayMax
                 }
@@ -101,6 +97,13 @@ class SpawnerAttributes(
                 false
             }
         }
+    }
+
+    private fun delayRange(args: List<String>): Pair<Int, Int>? {
+        val min = args.getOrNull(0)?.toIntOrNull()?.takeIf { it >= 0 }
+        val max = args.getOrNull(1)?.toIntOrNull()?.takeIf { it >= 1 }
+
+        return if (min != null && max != null && max >= min) min to max else null
     }
 
     private fun positiveInt(raw: String?): Int? = raw?.toIntOrNull()?.takeIf { it >= 1 }

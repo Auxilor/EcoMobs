@@ -23,6 +23,10 @@ class MobPlaceholders {
     fun format(text: String, mob: LivingMob): String =
         placeholders.fold(text) { formatted, placeholder ->
             val token = "%${placeholder.id}%"
-            if (token in formatted) formatted.replace(oldValue = token, newValue = placeholder.getValue(mob)) else formatted
+            if (token in formatted) {
+                formatted.replace(oldValue = token, newValue = placeholder.getValue(mob))
+            } else {
+                formatted
+            }
         }
 }

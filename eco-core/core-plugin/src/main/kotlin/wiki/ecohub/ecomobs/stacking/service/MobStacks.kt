@@ -74,25 +74,6 @@ class MobStacks(
         else -> mob.ecoMobId?.run { lowercase() in settings.blacklist } == true
     }
 
-    /**
-     * A mob's kind as one string: what stacks with what. Mobs of the same kind stack
-     * together, and babies are kept out of adult stacks unless the config says otherwise.
-     *
-     * [tryMerge] compares the parts of this directly rather than building the string per
-     * mob it looks at, so this is for callers that want the value itself.
-     */
-    fun stackKey(mob: Mob): String {
-        val id = kindOf(mob)
-
-        if (!settings.matchAge) {
-            return id
-        }
-
-        val isAdult = (mob as? Ageable)?.isAdult != false
-
-        return "$id:$isAdult"
-    }
-
     private fun kindOf(mob: Mob): String =
         mob.ecoMobId ?: mob.type.name.lowercase()
 
@@ -112,7 +93,8 @@ class MobStacks(
      */
     fun tryMerge(mob: Mob): Boolean {
         val size = mob.stack.size
-        val target = if (canStack(mob) && size < settings.maxSizeFor(kindOf(mob)) && budget.take()) findMergeTarget(mob, size) else null
+        val canMerge = canStack(mob) && size < settings.maxSizeFor(kindOf(mob)) && budget.take()
+        val target = if (canMerge) findMergeTarget(mob, size) else null
 
         return if (target != null && events.dispatch(EcoMobStackMergeEvent(mob, target, target.stack.size + size))) {
             target.stack.size += size

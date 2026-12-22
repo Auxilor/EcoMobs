@@ -14,7 +14,8 @@ import wiki.ecohub.ecomobs.mobs.service.LivingMob
 object MobPlaceholderNearbyPlayers : MobPlaceholder("nearby_players") {
     override fun getValue(mob: LivingMob): String {
         val location = mob.entity.location
-        val radius = mob.mob.runtime.plugin.configYml.getDouble("nearby-players-radius")
+        val plugin = mob.mob.runtime.plugin
+        val radius = plugin.configYml.getDouble("nearby-players-radius")
 
         return mob.entity.world.players.count { player ->
             Eco.get().isOwnedByCurrentRegion(player) &&

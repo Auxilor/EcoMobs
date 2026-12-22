@@ -33,12 +33,12 @@ class SpawnerComponents(
     events: EventDispatcher,
     mobStacks: MobStacks
 ) {
-    private val stackSettings = SpawnerStackSettings(plugin.logger) { attributes.isValidMob(it) }
     val animations = SpawnerAnimations { plugin.configYml }
+    val attributes = SpawnerAttributes(mobs, animations)
+    private val stackSettings = SpawnerStackSettings(plugin.logger) { attributes.isValidMob(it) }
     val context = SpawnerContext(plugin, mobs, events, settings, stackSettings, animations)
     val placed = PlacedSpawners()
     private val holograms = SpawnerHolograms(context, placed)
-    val attributes = SpawnerAttributes(mobs, animations)
     val spawning = SpawnerSpawning(context)
     private val cycle = SpawnerCycle(context, SpawnerChecks(context), attributes, spawning, mobStacks)
     private val loop = SpawnerSpawnLoop(context, placed, cycle)
