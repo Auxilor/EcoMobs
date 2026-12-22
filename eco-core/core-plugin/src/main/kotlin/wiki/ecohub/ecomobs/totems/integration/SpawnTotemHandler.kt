@@ -44,7 +44,7 @@ class SpawnTotemHandler(
             val totem = SpawnTotem(top = top.type, middle = middle.type, bottom = bottom.type)
 
             if (mobs.getMobs().any { it.spawnFromTotem(totem, location, player) }) {
-                plugin.scheduler.at(block.location).run {
+                plugin.scheduler.atLocation(block.location).run {
                     totemBlocks.forEach { it.type = Material.AIR }
                 }
 

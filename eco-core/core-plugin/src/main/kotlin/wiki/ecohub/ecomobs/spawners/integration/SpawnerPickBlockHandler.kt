@@ -39,7 +39,7 @@ internal fun pickSpawner(player: Player, events: EventDispatcher): PickResult? {
     events.dispatch(pickEvent)
 
     if (!pickEvent.isCancelled) {
-        Display.display(item, player)
+        Display.render(item, player)
     }
 
     return PickResult(item, cancelled = pickEvent.isCancelled)
@@ -65,7 +65,7 @@ class PaperSpawnerPickBlockHandler(
             return
         }
 
-        context.plugin.scheduler.on(player).run {
+        context.plugin.scheduler.onEntity(player).run {
             player.inventory.setItem(player.inventory.heldItemSlot, result.item)
         }
     }

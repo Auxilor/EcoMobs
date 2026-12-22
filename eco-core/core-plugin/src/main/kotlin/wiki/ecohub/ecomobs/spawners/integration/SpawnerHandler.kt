@@ -57,7 +57,7 @@ class SpawnerHandler(
         val mobId = placed.spawner.mob
 
         if (!placed.spawner.isCustomSpawner) {
-            context.plugin.scheduler.at(location).run {
+            context.plugin.scheduler.atLocation(location).run {
                 (location.block.state as? CreatureSpawner)?.let { state ->
                     state.spawner.isPlaced = true
                     state.update()
@@ -92,7 +92,7 @@ class SpawnerHandler(
             return
         }
 
-        context.plugin.scheduler.at(location).run {
+        context.plugin.scheduler.atLocation(location).run {
             (location.block.state as? CreatureSpawner)?.let { state ->
                 placed.spawner.copyTo(state.spawner)
                 state.spawner.isPlaced = true
@@ -118,7 +118,7 @@ class SpawnerHandler(
         val player = event.player
 
         if (player.gameMode != GameMode.CREATIVE) {
-            context.plugin.scheduler.on(player).run {
+            context.plugin.scheduler.onEntity(player).run {
                 val item = player.inventory.getItem(event.hand)
 
                 if (!event.isCancelled && item.type == Material.SPAWNER) {

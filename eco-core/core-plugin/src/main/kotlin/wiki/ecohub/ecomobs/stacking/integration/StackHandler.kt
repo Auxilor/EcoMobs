@@ -76,7 +76,7 @@ class StackHandler(
     fun handleSpawn(event: CreatureSpawnEvent) {
         val mob = event.entity as? Mob ?: return
 
-        plugin.scheduler.on(mob).run {
+        plugin.scheduler.onEntity(mob).run {
             stacks.tryMerge(mob)
         }
     }
@@ -105,7 +105,7 @@ class StackHandler(
     }
 
     private fun hideCorpse(mob: Mob) {
-        plugin.scheduler.at(mob.location).run {
+        plugin.scheduler.atLocation(mob.location).run {
             mob.remove()
         }
     }
@@ -191,7 +191,7 @@ class StackHandler(
             return
         }
 
-        plugin.scheduler.at(location).run {
+        plugin.scheduler.atLocation(location).run {
             val spawned = if (ecoMob != null) {
                 ecoMob.spawn(location, SpawnReason.NATURAL)?.entity
             } else {

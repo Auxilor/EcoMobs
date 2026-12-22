@@ -116,7 +116,7 @@ class LivingMob(
         check(!isRunning) { "Ticking already started" }
 
         isRunning = true
-        ticker = runtime.plugin.scheduler.on(entity)
+        ticker = runtime.plugin.scheduler.onEntity(entity)
             .onRetired {
                 if (!isUnloaded) {
                     handleRemove()

@@ -156,7 +156,7 @@ class IntegrationCoreProtect(
     }
 
     private inline fun afterTick(location: Location, crossinline block: () -> Unit) {
-        context.plugin.scheduler.at(location).runLater(1) { block() }
+        context.plugin.scheduler.atLocation(location).runLater(1) { block() }
     }
 
     private fun isCustomSpawner(location: Location): Boolean {

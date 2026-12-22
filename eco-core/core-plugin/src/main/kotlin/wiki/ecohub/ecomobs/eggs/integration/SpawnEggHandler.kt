@@ -64,7 +64,7 @@ class SpawnEggHandler(
     private fun takeEggFromDispenserNextTick(event: BlockDispenseEvent) {
         val dispenser = event.block.state as? Container ?: return
 
-        plugin.scheduler.at(event.block.location).run {
+        plugin.scheduler.atLocation(event.block.location).run {
             val item = dispenser.inventory.find { it?.isSimilar(event.item) == true }
 
             if (item != null) {
