@@ -24,9 +24,19 @@ class SpawnerIndexHandler(
     private val placed: PlacedSpawners,
     private val holograms: SpawnerHolograms
 ) : Listener {
+    /**
+     * Indexes the chunk a tick later: on Spigot, reading its block entities during the event
+     * updates the chunk tickets while the server is already updating them, which crashes it.
+     */
     @EventHandler
     fun handleChunkLoad(event: ChunkLoadEvent) {
-        indexChunk(event.chunk)
+        val chunk = event.chunk
+
+        context.plugin.scheduler.atChunk(chunk.world, chunkX = chunk.x, chunkZ = chunk.z).run {
+            if (chunk.isLoaded) {
+                indexChunk(chunk)
+            }
+        }
     }
 
     /**
