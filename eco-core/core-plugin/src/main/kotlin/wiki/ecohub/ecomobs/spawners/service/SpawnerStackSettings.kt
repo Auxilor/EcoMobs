@@ -40,6 +40,10 @@ class SpawnerStackSettings(
         private set
 
     @Volatile
+    var hologramMovesWhenCovered = true
+        private set
+
+    @Volatile
     var hologramLine = ""
         private set
 
@@ -73,6 +77,7 @@ class SpawnerStackSettings(
         lookAtOnly = config.getBool("spawner-stacking.hologram.look-at-only")
         lookAtDistance = config.getInt("spawner-stacking.hologram.look-at-distance").coerceAtLeast(1)
         hologramHeight = config.getDouble("spawner-stacking.hologram.height")
+        hologramMovesWhenCovered = config.getBool("spawner-stacking.hologram.move-when-covered")
         hologramLine = config.getString("spawner-stacking.hologram.line")
         hologramHeader = config.getString("spawner-stacking.hologram.header")
     }

@@ -60,6 +60,13 @@ class SpawnerComponents(
             PaperSpawnerPickBlockHandler(context)
         } else {
             SpigotSpawnerPickBlockHandler(context)
+        },
+        HologramBlockHandler(holograms),
+        HologramNatureHandler(holograms),
+        if (Prerequisite.HAS_PAPER.isMet) {
+            PaperHologramSupportHandler(holograms)
+        } else {
+            SpigotHologramSupportHandler(holograms)
         }
     )
 

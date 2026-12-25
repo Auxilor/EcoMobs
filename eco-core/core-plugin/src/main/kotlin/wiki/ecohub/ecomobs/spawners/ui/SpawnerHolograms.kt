@@ -1,8 +1,9 @@
 package wiki.ecohub.ecomobs.spawners.ui
 
 import wiki.ecohub.ecomobs.spawners.service.PlacedSpawners
+import wiki.ecohub.ecomobs.spawners.service.SpawnerColumns
 import wiki.ecohub.ecomobs.spawners.service.SpawnerContext
-import wiki.ecohub.ecomobs.spawners.service.spawner
+import wiki.ecohub.ecomobs.spawners.service.blockLocation
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Chunk
@@ -13,30 +14,27 @@ import wiki.ecohub.game.world.isInLoadedChunk
 import wiki.ecohub.game.world.runOwned
 import wiki.ecohub.provider.hologram.HologramOptions
 import wiki.ecohub.provider.hologram.HologramSet
-import wiki.ecohub.ui.text.StringUtils
-import wiki.ecohub.ui.text.formatEco
-
-private const val BLOCK_CENTRE = 0.5
 
 /**
  * The holograms above stacked spawners.
  *
  * Spawners sitting directly on top of each other share a single hologram at the top of
- * the column, summarising every mob in it.
+ * the column, summarising every mob in it. [SpawnerHologramAnchor] decides where it goes;
+ * it is always keyed by the column's top.
  *
  * In `render`: The hologram is a real entity, so it can only exist while the chunk it sits
  * in is loaded. The lines themselves come from the index, not the block states.
- *
- * `linesFor`: One line per distinct mob in the column, with the stack sizes summed, largest
- * first. Shown for every spawner, including a lone one standing at a stack of one.
- * Null only when nothing in the column names a mob.
- *
- * `topOf`: The top of the column containing [location], or null if nothing is tracked there.
  */
 class SpawnerHolograms(
     private val context: SpawnerContext,
     private val placed: PlacedSpawners
 ) {
+    private val columns = SpawnerColumns(placed)
+
+    private val text = SpawnerHologramText(context.stackSettings, placed)
+
+    private val anchor = SpawnerHologramAnchor(context.stackSettings, columns, text)
+
     private val holograms = HologramSet<Location>()
 
     // The column each player is currently being shown, for look-at-only mode.
@@ -49,6 +47,8 @@ class SpawnerHolograms(
      * removal of the spawner at [location] itself.
      *
      * The span is cleared wholesale, because a removal can split one column in two.
+     * The nearest column above is rebuilt too, as whether its hologram fits below it
+     * depends on this one.
      */
     fun refresh(location: Location) {
         val world = location.world ?: return
@@ -58,11 +58,11 @@ class SpawnerHolograms(
         var bottom = location.blockY
         var top = location.blockY
 
-        while (isTracked(world, x, bottom - 1, z)) {
+        while (columns.isTracked(world, x, bottom - 1, z)) {
             bottom--
         }
 
-        while (isTracked(world, x, top + 1, z)) {
+        while (columns.isTracked(world, x, top + 1, z)) {
             top++
         }
 
@@ -73,20 +73,39 @@ class SpawnerHolograms(
         var y = bottom
 
         while (y <= top) {
-            if (!isTracked(world, x, y, z)) {
+            if (!columns.isTracked(world, x, y, z)) {
                 y++
                 continue
             }
 
             var columnTop = y
 
-            while (isTracked(world, x, columnTop + 1, z)) {
+            while (columns.isTracked(world, x, columnTop + 1, z)) {
                 columnTop++
             }
 
             render(blockLocation(world, x, columnTop, z))
 
             y = columnTop + 1
+        }
+
+        if (context.stackSettings.hologramMovesWhenCovered) {
+            columns.nearestAbove(blockLocation(world, x, top, z))?.let { refresh(it) }
+        }
+    }
+
+    /**
+     * Rebuilds the columns whose hologram could move now that the block at [location] is
+     * about to change. The change itself happens after the event, so this waits a tick.
+     */
+    fun refreshAround(location: Location) {
+        val settings = context.stackSettings
+        val canMove = settings.enabled && settings.hologramEnabled && settings.hologramMovesWhenCovered
+
+        if (canMove && columns.around(location).isNotEmpty()) {
+            context.plugin.scheduler.atLocation(location).run {
+                columns.around(location).forEach { refresh(it) }
+            }
         }
     }
 
@@ -145,7 +164,7 @@ class SpawnerHolograms(
      */
     fun updateLookAt(player: Player) {
         val target = player.getTargetBlockExact(context.stackSettings.lookAtDistance)
-            ?.run { topOf(location) }
+            ?.run { columns.topOf(location) }
 
         val previous = lookingAt[player.uniqueId]
 
@@ -169,12 +188,12 @@ class SpawnerHolograms(
     private fun render(top: Location) {
         val isEnabled = context.stackSettings.enabled && context.stackSettings.hologramEnabled
         val isLoaded = top.isWorldLoaded && top.isInLoadedChunk
-        val lines = if (isEnabled && isLoaded) linesFor(top) else null
+        val lines = if (isEnabled && isLoaded) text.linesFor(top) else null
 
         if (lines != null) {
             holograms.show(
                 key = top,
-                location = top.clone().add(BLOCK_CENTRE, context.stackSettings.hologramHeight, BLOCK_CENTRE),
+                location = anchor.locate(top, lines.size),
                 options = HologramOptions.builder()
                     .contents(lines)
                     .visibleByDefault(!context.stackSettings.lookAtOnly)
@@ -183,75 +202,8 @@ class SpawnerHolograms(
         }
     }
 
-    private fun linesFor(top: Location): List<String>? {
-        val world = top.world ?: return null
-        val x = top.blockX
-        val z = top.blockZ
-
-        val sizes = mutableMapOf<String, Int>()
-
-        var y = top.blockY
-
-        while (isTracked(world, x, y, z)) {
-            val spawner = placed[blockLocation(world, x, y, z)]
-            val mob = spawner?.mobId
-
-            if (mob != null) {
-                sizes[mob] = (sizes[mob] ?: 0) + spawner.stackSize.coerceAtLeast(1)
-            }
-
-            y--
-        }
-
-        val lines = sizes.entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-            .map { (mob, size) ->
-                context.stackSettings.hologramLine
-                    .replace(oldValue = "%size%", newValue = size.toString())
-                    .replace(oldValue = "%max_stack_size%", newValue = context.stackSettings.maxSizeFor(mob).toString())
-                    .replace(oldValue = "%mob%", newValue = mob)
-                    .replace(
-                        oldValue = "%mob_formatted%",
-                        newValue = StringUtils.toTitleCase(mob.replace(oldValue = "_", newValue = " "))
-                    )
-                    .formatEco()
-            }
-
-        val header = context.stackSettings.hologramHeader
-
-        return when {
-            sizes.isEmpty() -> null
-            header.isEmpty() -> lines
-            else -> listOf(header.formatEco()) + lines
-        }
-    }
-
-    private fun topOf(location: Location): Location? {
-        val world = location.world
-        val x = location.blockX
-        val z = location.blockZ
-
-        if (world == null || !isTracked(world, x, location.blockY, z)) {
-            return null
-        }
-
-        var top = location.blockY
-
-        while (isTracked(world, x, top + 1, z)) {
-            top++
-        }
-
-        return blockLocation(world, x, top, z)
-    }
-
     private fun remove(location: Location) {
         holograms.remove(location)
         lookingAt.values.removeIf { it == location }
     }
-
-    private fun isTracked(world: World, x: Int, y: Int, z: Int) =
-        placed[blockLocation(world, x, y, z)] != null
 }
-
-private fun blockLocation(world: World, x: Int, y: Int, z: Int) =
-    Location(world, x.toDouble(), y.toDouble(), z.toDouble())
