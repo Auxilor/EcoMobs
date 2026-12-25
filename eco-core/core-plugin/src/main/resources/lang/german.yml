@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cUngültiger Spieler!"
   specify-mob: "&cDu musst einen gültigen Mob angeben!"
   invalid-location: "&cUngültiger Ort!"
+  invalid-world: "&cUngültige Welt!"
   spawned: "&c%quantity%x %mob%&f gespawnt!"
   killed-mobs: "&c%quantity%&f Mobs getötet!"
   gave-egg: "%player%&f ein %mob%&f-Ei gegeben!"

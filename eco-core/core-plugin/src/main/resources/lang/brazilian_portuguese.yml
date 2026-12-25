@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cJogador inválido!"
   specify-mob: "&cVocê precisa informar um mob válido!"
   invalid-location: "&cLocal inválido!"
+  invalid-world: "&cMundo inválido!"
   spawned: "&c%quantity%x %mob%&f gerado(s)!"
   killed-mobs: "&c%quantity%&f mobs mortos!"
   gave-egg: "Ovo de %mob%&f dado para %player%&f!"

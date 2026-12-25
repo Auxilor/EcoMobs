@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cJoueur invalide !"
   specify-mob: "&cTu dois indiquer une créature valide !"
   invalid-location: "&cEmplacement invalide !"
+  invalid-world: "&cMonde invalide !"
   spawned: "&c%quantity%x %mob%&f invoqué(s) !"
   killed-mobs: "&c%quantity%&f créatures tuées !"
   gave-egg: "Œuf de %mob%&f donné à %player%&f !"

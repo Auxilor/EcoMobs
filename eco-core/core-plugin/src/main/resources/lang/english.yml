@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cInvalid player!"
   specify-mob: "&cYou must specify a valid mob!"
   invalid-location: "&cInvalid location!"
+  invalid-world: "&cInvalid world!"
   spawned: "Spawned &c%quantity%x %mob%&f!"
   killed-mobs: "Killed &c%quantity%&f mobs!"
   gave-egg: "Gave %player%&f a %mob%&f egg!"

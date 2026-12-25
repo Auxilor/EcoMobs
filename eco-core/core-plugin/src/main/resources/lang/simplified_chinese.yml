@@ -23,6 +23,7 @@ messages:
   invalid-player: "&c无效的玩家！"
   specify-mob: "&c你必须指定一个有效的生物！"
   invalid-location: "&c无效的位置！"
+  invalid-world: "&c无效的世界！"
   spawned: "已生成 &c%quantity%x %mob%&f！"
   killed-mobs: "已击杀 &c%quantity%&f 个生物！"
   gave-egg: "已给予 %player%&f 一个 %mob%&f 刷怪蛋！"

@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cНеверный игрок!"
   specify-mob: "&cУкажи правильного моба!"
   invalid-location: "&cНеверное место!"
+  invalid-world: "&cНеверный мир!"
   spawned: "Призвано: &c%quantity%x %mob%&f!"
   killed-mobs: "Убито мобов: &c%quantity%&f!"
   gave-egg: "Игроку %player%&f выдано яйцо %mob%&f!"

@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cNieprawidłowy gracz!"
   specify-mob: "&cMusisz podać prawidłowego moba!"
   invalid-location: "&cNieprawidłowa lokalizacja!"
+  invalid-world: "&cNieprawidłowy świat!"
   spawned: "Zespawnowano &c%quantity%x %mob%&f!"
   killed-mobs: "Zabito moby: &c%quantity%&f!"
   gave-egg: "Dano graczowi %player%&f jajo: %mob%&f!"

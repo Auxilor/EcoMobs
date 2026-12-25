@@ -23,6 +23,7 @@ messages:
   invalid-player: "&cGeçersiz oyuncu!"
   specify-mob: "&cGeçerli bir yaratık belirtmelisin!"
   invalid-location: "&cGeçersiz konum!"
+  invalid-world: "&cGeçersiz dünya!"
   spawned: "&c%quantity%x %mob%&f çağrıldı!"
   killed-mobs: "&c%quantity%&f yaratık öldürüldü!"
   gave-egg: "%player%&f adlı oyuncuya %mob%&f yumurtası verildi!"

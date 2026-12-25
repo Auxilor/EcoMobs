@@ -23,6 +23,7 @@ messages:
   invalid-player: "&c¡Jugador no válido!"
   specify-mob: "&c¡Debes indicar una criatura válida!"
   invalid-location: "&c¡Ubicación no válida!"
+  invalid-world: "&c¡Mundo no válido!"
   spawned: "¡Se generaron &c%quantity%x %mob%&f!"
   killed-mobs: "¡Se mataron &c%quantity%&f criaturas!"
   gave-egg: "¡Se dio a %player%&f un huevo de %mob%&f!"
