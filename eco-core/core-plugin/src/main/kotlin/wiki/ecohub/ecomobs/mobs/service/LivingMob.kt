@@ -195,6 +195,10 @@ class LivingMob(
         }
 
         hasBeenKilled = true
+
+        if (!entity.isDead) {
+            entity.remove()
+        }
     }
 
     override fun despawn() {
