@@ -87,6 +87,9 @@ class MobStacks(
      * Taken before the search, as the search is the expensive part and the whole
      * point of the budget is to not do it a hundred thousand times in one tick.
      *
+     * Only joins mobs that are at least as old, so a stack stays where it is, and the effects of the mob
+     * that others join have had time to start.
+     *
      * The first stack that fits rather than the nearest one, as picking the nearest
      * means running every check against every mob standing nearby - which is how a
      * wall of spawners used to hold the server thread for a minute at a time.
@@ -119,6 +122,7 @@ class MobStacks(
                 entity is Mob &&
                     entity.type == type &&
                     entity.uniqueId != mob.uniqueId &&
+                    entity.ticksLived >= mob.ticksLived &&
                     entity.stack.size + size <= maxSize &&
                     (!settings.matchAge || isAdult(entity) == isAdult) &&
                     entity.ecoMobId == ecoMobId &&
