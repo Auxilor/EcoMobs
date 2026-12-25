@@ -1,14 +1,18 @@
 package wiki.ecohub.ecomobs.eggs.service
 
+import org.bukkit.Location
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecomobs.api.mob.SpawnReason
 import wiki.ecohub.ecomobs.eggs.ui.BaseItem
 import wiki.ecohub.ecomobs.mobs.service.EcoMob
 import wiki.ecohub.ecomobs.mobs.service.LivingMob
-import org.bukkit.Location
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.condition.ConditionList
+import wiki.ecohub.rules.effect.emptyEffectList
+import wiki.ecohub.rules.holder.BlankHolder
+import wiki.ecohub.rules.holder.Holder
+import wiki.ecohub.rules.holder.SimpleHolder
 import wiki.ecohub.rules.trigger.TriggerData
 
 private const val DISPENSER_PLAYER_RANGE = 5.0
@@ -20,6 +24,9 @@ class SpawnEgg(
     /** The crafting recipe, or null if the egg cannot be crafted. */
     val recipe: EggRecipe?
 ) {
+    /** Holds the egg's conditions, so their not-met lines can be shown on it. */
+    val holder: Holder = SimpleHolder(BlankHolder.id, emptyEffectList(), conditions)
+
     /** A new copy of the egg item. */
     val itemStack: ItemStack
         get() = item.item

@@ -4,7 +4,6 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecomobs.mobs.service.MobService
 import wiki.ecohub.ecomobs.eggs.service.ecoMobEggId
 import wiki.ecohub.game.item.fast
-import wiki.ecohub.rules.holder.BlankHolder
 import wiki.ecohub.rules.holder.ItemProvidedHolder
 import wiki.ecohub.ui.display.DisplayContext
 import wiki.ecohub.ui.display.DisplayModule
@@ -23,6 +22,6 @@ class SpawnEggDisplay(
         val mobId = context.getItemStack().fast().ecoMobEggId
         val egg = mobId?.let { mobs.getMob(it) }?.spawnEgg ?: return
 
-        egg.item.display(context, player, ItemProvidedHolder(BlankHolder, context.getItemStack()))
+        egg.item.display(context, player, ItemProvidedHolder(egg.holder, context.getItemStack()))
     }
 }
