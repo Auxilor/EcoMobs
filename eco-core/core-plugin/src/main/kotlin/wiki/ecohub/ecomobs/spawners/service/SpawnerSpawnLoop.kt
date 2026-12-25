@@ -1,5 +1,7 @@
 package wiki.ecohub.ecomobs.spawners.service
 
+import wiki.ecohub.ecomobs.spawners.ui.SpawnerHolograms
+import org.bukkit.Material
 import wiki.ecohub.core.scheduler.EcoTask
 import wiki.ecohub.game.world.isInLoadedChunk
 import wiki.ecohub.game.world.runOwnedAt
@@ -12,10 +14,14 @@ import wiki.ecohub.game.world.runOwnedAt
  *
  * In `tickSpawners`: Spawning reads the spawner's block state and puts mobs into the world, so each
  * chunk's spawners are ticked on the region that owns them.
+ *
+ * `tickOrForget`: Commands and world edits remove spawners without an event, so one whose block is
+ * gone stops being tracked here, and its text goes with it.
  */
 class SpawnerSpawnLoop(
     private val context: SpawnerContext,
     private val placed: PlacedSpawners,
+    private val holograms: SpawnerHolograms,
     private val cycle: SpawnerCycle
 ) {
     private var task: EcoTask? = null
@@ -38,14 +44,17 @@ class SpawnerSpawnLoop(
     private fun tickSpawners(elapsed: Int) {
         placed.forEachChunk { world, chunkX, chunkZ, spawners ->
             world.runOwnedAt(chunkX = chunkX, chunkZ = chunkZ, plugin = context.plugin) {
-                for (spawner in spawners) {
-                    if (!spawner.location.isInLoadedChunk) {
-                        continue
-                    }
-
-                    cycle.tickSpawning(spawner, elapsed)
-                }
+                spawners.filter { it.location.isInLoadedChunk }.forEach { tickOrForget(it, elapsed) }
             }
+        }
+    }
+
+    private fun tickOrForget(spawner: PlacedSpawner, elapsed: Int) {
+        if (spawner.location.block.type == Material.SPAWNER) {
+            cycle.tickSpawning(spawner, elapsed)
+        } else {
+            placed.remove(spawner.location)
+            holograms.refresh(spawner.location)
         }
     }
 }

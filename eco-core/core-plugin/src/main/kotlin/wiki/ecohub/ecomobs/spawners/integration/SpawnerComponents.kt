@@ -41,7 +41,7 @@ class SpawnerComponents(
     private val holograms = SpawnerHolograms(context, placed)
     val spawning = SpawnerSpawning(context)
     private val cycle = SpawnerCycle(context, SpawnerChecks(context), attributes, spawning, mobStacks)
-    private val loop = SpawnerSpawnLoop(context, placed, cycle)
+    private val loop = SpawnerSpawnLoop(context, placed, holograms, cycle)
     private val display = SpawnerDisplay(context, placed, holograms, cycle)
     private val index = SpawnerIndexHandler(context, placed, holograms)
     val service = SpawnerService(settings.vanilla)
