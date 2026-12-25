@@ -23,8 +23,13 @@ class SpawnEggHandler(
     private val mobs: MobService,
     private val events: EventDispatcher
 ) : Listener {
+    /** Vanilla never uses an EcoMobs egg, even when nothing spawns, or it spawns the base mob. */
     @EventHandler(ignoreCancelled = true)
     fun handle(event: PlayerInteractEvent) {
+        if (event.item?.ecoMobEggId != null) {
+            event.setUseItemInHand(Event.Result.DENY)
+        }
+
         val location = event.clickedBlock
             ?.takeIf { event.action == Action.RIGHT_CLICK_BLOCK }
             ?.run { location.add(0.0, 1.5, 0.0) }
@@ -34,7 +39,6 @@ class SpawnEggHandler(
 
         if (this.handleSpawnEgg(event.item, location, event.player, EcoMobEggUseEvent.Source.PLAYER) && hand != null) {
             event.isCancelled = true
-            event.setUseItemInHand(Event.Result.DENY)
 
             val item = event.player.equipment.getItem(hand)
             item.amount -= 1
@@ -62,14 +66,11 @@ class SpawnEggHandler(
     }
 
     private fun takeEggFromDispenserNextTick(event: BlockDispenseEvent) {
-        val dispenser = event.block.state as? Container ?: return
-
         plugin.scheduler.atLocation(event.block.location).run {
-            val item = dispenser.inventory.find { it?.isSimilar(event.item) == true }
+            val dispenser = event.block.state
 
-            if (item != null) {
-                item.amount--
-                dispenser.update()
+            if (dispenser is Container) {
+                dispenser.inventory.removeItem(event.item)
             }
         }
     }
