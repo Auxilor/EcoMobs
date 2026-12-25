@@ -1,5 +1,15 @@
 package wiki.ecohub.ecomobs
 
+import java.util.logging.Level
+import org.bukkit.Material
+import org.bukkit.entity.Mob
+import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.ConfigYml
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.ecomobs.api.EcoMobsApi
 import wiki.ecohub.ecomobs.behaviours.integration.BehaviourSettingsLoader
 import wiki.ecohub.ecomobs.behaviours.integration.PaperWaterTeleportHandler
@@ -60,15 +70,6 @@ import wiki.ecohub.ecomobs.stacking.service.StackSettings
 import wiki.ecohub.ecomobs.stages.integration.DamageStageHandler
 import wiki.ecohub.ecomobs.stages.service.StageBindings
 import wiki.ecohub.ecomobs.totems.integration.SpawnTotemHandler
-import java.util.logging.Level
-import org.bukkit.Material
-import org.bukkit.entity.Mob
-import org.bukkit.event.Listener
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.provider.ExternalProviderLoader
@@ -78,6 +79,7 @@ import wiki.ecohub.rules.holder.registerSpecificHolderProvider
 import wiki.ecohub.ui.display.DisplayModule
 
 /** Composition root: wiring only. */
+@Suppress("TooManyFunctions")
 class EcoMobsPlugin : EcoPlugin() {
     private val report = LoadReport().apply { quiet = true }
     private val events = BukkitEventDispatcher
@@ -134,6 +136,9 @@ class EcoMobsPlugin : EcoPlugin() {
     private val schedules = ScheduledSpawnState(ScheduledSpawnStore(this))
     private val scheduledSpawner = ScheduledSpawner(this, mobs, schedules, events)
     private val scheduledSpawnHandler = ScheduledSpawnHandler(this, mobs, schedules)
+
+    /** Keeps keys the default config lacks, as `spawner-animations` can hold any animation. */
+    override fun createConfigYml(): ConfigYml = ConfigYml(this, false)
 
     override fun handleLoad() {
         GoalRegistrations(logger, topDamagers).registerAll()
