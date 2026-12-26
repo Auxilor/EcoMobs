@@ -1,10 +1,6 @@
-environment:
-  - name: libreforge version
-    value: ${libreforgeVersion}
-
 options:
   resource-id: 525
   bstats-id: 20581
   color: "&9"
-  proxy-package: "com.willfp.ecomobs.nms"
+  proxy-package: "wiki.ecohub.ecomobs.nms"
   eco-api-version: ${ecoApiVersion}
