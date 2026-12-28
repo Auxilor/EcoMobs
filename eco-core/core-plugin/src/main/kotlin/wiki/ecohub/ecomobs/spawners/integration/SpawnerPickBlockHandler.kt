@@ -48,7 +48,7 @@ internal fun pickSpawner(player: Player, events: EventDispatcher): PickResult? {
 internal class PickResult(val item: ItemStack, val cancelled: Boolean)
 
 /**
- * Creative pick-block on Paper, which has an event for it.
+ * Creative pick-block on Paper 1.21.4+, which has an event for it.
  *
  * Only registered on Paper: the event class doesn't exist on Spigot.
  */
@@ -72,7 +72,7 @@ class PaperSpawnerPickBlockHandler(
 }
 
 /**
- * Creative pick-block on Spigot, which has no event for it.
+ * Creative pick-block on Spigot, and on Paper before 1.21.4, which have no event for it.
  *
  * A creative client does its own pick-block and tells the server which item to put in
  * the slot, which arrives as an [InventoryCreativeEvent] carrying a plain spawner. That

@@ -273,9 +273,10 @@ class EcoMobsPlugin : EcoPlugin() {
         /**
          * Paper's own events don't exist on Spigot, so a listener naming one can only be
          * registered on Paper; Spigot gets a workaround built from Bukkit's events instead.
+         * So does Paper before 1.21.8, as older builds don't call the event for water.
          */
         fun waterTeleportHandler(): Listener =
-            if (Prerequisite.HAS_PAPER.isMet) {
+            if (Prerequisite.HAS_PAPER.isMet && Prerequisite.hasVersion(major = 1, minor = 21, patch = 8).isMet) {
                 PaperWaterTeleportHandler(behaviourSettings)
             } else {
                 SpigotWaterTeleportHandler(behaviourSettings)

@@ -5,13 +5,13 @@ import wiki.ecohub.ecomobs.api.mob.SpawnReason
 import wiki.ecohub.ecomobs.stacking.service.stack
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Location
-import org.bukkit.attribute.Attribute
 import org.bukkit.entity.Ageable
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import wiki.ecohub.game.entity.Entities
+import wiki.ecohub.game.entity.getAttribute
 
 /** Puts spawner mobs into the world. */
 class SpawnerSpawning(
@@ -158,8 +158,9 @@ fun Mob.applySpawnerNoAI() {
  * config gave it.
  */
 fun LivingEntity.applySpawnerOneHit() {
-    getAttribute(Attribute.MAX_HEALTH)?.baseValue = ONE_HEART
-    health = ONE_HEART.coerceAtMost(getAttribute(Attribute.MAX_HEALTH)?.value ?: ONE_HEART)
+    val maxHealth = getAttribute("minecraft:max_health")
+    maxHealth?.baseValue = ONE_HEART
+    health = ONE_HEART.coerceAtMost(maxHealth?.value ?: ONE_HEART)
 }
 
 private const val ONE_HEART = 2.0
