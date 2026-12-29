@@ -10,11 +10,11 @@ dependencies {
 
     compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
     compileOnly("io.github.arcaneplugins:levelledmobs-plugin:4.0.3.1") { isTransitive = false }
-    compileOnly("me.libraryaddict.disguises:libsdisguises:11.0.14")
-    compileOnly("net.coreprotect:coreprotect:24.0")
+    compileOnly("me.libraryaddict.disguises:libsdisguises:26.12.15")
+    compileOnly("net.coreprotect:coreprotect:24.1")
 
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
