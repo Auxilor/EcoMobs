@@ -1,8 +1,10 @@
 package wiki.ecohub.ecomobs.mobs.integration
 
 import org.bukkit.entity.Mob
+import org.bukkit.event.Cancellable
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.entity.EntityEvent
 import org.bukkit.event.entity.EntityTransformEvent
 import org.bukkit.event.entity.PigZapEvent
 import org.bukkit.event.entity.SlimeSplitEvent
@@ -12,9 +14,7 @@ import wiki.ecohub.ecomobs.mobs.service.ecoMobId
 class VanillaCompatibilityHandlers : Listener {
     @EventHandler
     fun handle(event: SlimeSplitEvent) {
-        if (event.entity.ecoMobId != null) {
-            event.isCancelled = true
-        }
+        cancelForEcoMobs(event)
     }
 
     @EventHandler
@@ -28,7 +28,7 @@ class VanillaCompatibilityHandlers : Listener {
         cancelForEcoMobs(event)
     }
 
-    private fun cancelForEcoMobs(event: EntityTransformEvent) {
+    private fun <T> cancelForEcoMobs(event: T) where T : EntityEvent, T : Cancellable {
         val bukkitEntity = event.entity as? Mob ?: return
         if (bukkitEntity.ecoMobId != null) {
             event.isCancelled = true
