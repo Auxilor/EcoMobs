@@ -1,5 +1,5 @@
 options:
-  resource-id: 525
+  ecohub-id: ecomobs
   bstats-id: 20581
   color: "&9"
   proxy-package: "wiki.ecohub.ecomobs.nms"
