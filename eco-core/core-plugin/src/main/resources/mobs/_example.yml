@@ -58,7 +58,7 @@ integrations:
     id: ""
 
 # Custom Mob AI
-# Read here: https://hub.auxilor.io/wiki/eco/entity_ai_goals
+# Read here: https://hub.auxilor.io/wiki/ecomobs/how-to-make-a-custom-mob
 custom-ai:
   # If custom AI should override the vanilla entity AI.
   clear: false
