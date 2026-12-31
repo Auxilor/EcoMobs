@@ -13,7 +13,7 @@ import wiki.ecohub.rules.counter.Counter
 import wiki.ecohub.rules.counter.Counters
 
 /**
- * A pool of counts fed by libreforge counters rather than by damage. Anything that can
+ * A pool of counts fed by counters rather than by damage. Anything that can
  * be counted can end the stage: ores mined, mobs killed, levels gained.
  *
  * `DEFAULT_RADIUS`: How far the stage reaches from the player who earned a count, in blocks, when the

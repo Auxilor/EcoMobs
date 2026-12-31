@@ -1,7 +1,7 @@
-package wiki.ecohub.ecomobs.libreforge.triggers
+package wiki.ecohub.ecomobs.effectssystem.triggers
 
-import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerSpawnEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerSpawnEvent
 import wiki.ecohub.game.world.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
