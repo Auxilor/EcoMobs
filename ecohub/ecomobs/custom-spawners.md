@@ -84,6 +84,18 @@ drops:
 
 A lookup with arguments only matches spawners with those same values, so a recipe that takes `ecomobs:zombie_spawner count:6` turns away a zombie spawner with any other count. Attributes you leave out are not checked.
 
+The same keys and arguments work as [blocks](https://hub.auxilor.io/wiki/eco/the-block-lookup-system), to place a spawner or to match one that is already placed:
+
+```yaml
+effects:
+  - id: set_block
+    args:
+      block: ecomobs:hollow_king_spawner delay:100:200 no-ai
+    filters:
+      blocks:
+        - ecomobs:zombie_spawner
+```
+
 ## How spawners tick
 
 EcoMobs ticks every spawner itself (its own and vanilla's, dungeon spawners included) and applies the spawn requirements the server used to apply. Each check is a toggle, and every check default is what vanilla does. A few other defaults deliberately differ from vanilla: `vanilla-spawners` fires twice as often, `redstone-deactivates` is on, `allow-jockeys` is off, and `spawn-attempts` gives each mob 10 tries at finding a spot rather than vanilla's one.
