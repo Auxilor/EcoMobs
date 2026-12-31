@@ -84,7 +84,7 @@ drops:
 
 A lookup with arguments only matches spawners with those same values, so a recipe that takes `ecomobs:zombie_spawner count:6` turns away a zombie spawner with any other count. Attributes you leave out are not checked.
 
-The same keys and arguments work as [blocks](https://hub.auxilor.io/wiki/eco/the-block-lookup-system), to place a spawner or to match one that is already placed:
+The same keys and arguments work as [blocks](https://ecohub.wiki/wiki/eco/the-block-lookup-system), to place a spawner or to match one that is already placed:
 
 ```yaml
 effects:
