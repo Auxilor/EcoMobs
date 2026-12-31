@@ -1,7 +1,5 @@
 package wiki.ecohub.ecomobs
 
-import wiki.ecohub.provider.IntegrationInfo
-import java.util.logging.Level
 import org.bukkit.Material
 import org.bukkit.entity.Mob
 import org.bukkit.event.Listener
@@ -32,11 +30,11 @@ import wiki.ecohub.ecomobs.core.error.LoadReport
 import wiki.ecohub.ecomobs.core.event.BukkitEventDispatcher
 import wiki.ecohub.ecomobs.core.registry.CategoryOptions
 import wiki.ecohub.ecomobs.core.registry.ConfigDrivenRegistry
+import wiki.ecohub.ecomobs.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.ecomobs.eggs.integration.EggRegistrar
 import wiki.ecohub.ecomobs.eggs.integration.SpawnEggHandler
 import wiki.ecohub.ecomobs.eggs.ui.SpawnEggDisplay
 import wiki.ecohub.ecomobs.goals.integration.GoalRegistrations
-import wiki.ecohub.ecomobs.libreforge.LibreforgeRegistrations
 import wiki.ecohub.ecomobs.mobs.integration.ChunkHandler
 import wiki.ecohub.ecomobs.mobs.integration.CustomEntityRegistrar
 import wiki.ecohub.ecomobs.mobs.integration.DamageModifierHandler
@@ -71,14 +69,16 @@ import wiki.ecohub.ecomobs.stacking.service.StackSettings
 import wiki.ecohub.ecomobs.stages.integration.DamageStageHandler
 import wiki.ecohub.ecomobs.stages.service.StageBindings
 import wiki.ecohub.ecomobs.totems.integration.SpawnTotemHandler
-import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.game.block.Blocks
+import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.provider.ExternalProviderLoader
+import wiki.ecohub.provider.IntegrationInfo
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.holder.EntityProvidedHolder
 import wiki.ecohub.rules.holder.registerSpecificHolderProvider
 import wiki.ecohub.ui.display.DisplayModule
+import java.util.logging.Level
 
 /** Composition root: wiring only. */
 @Suppress("TooManyFunctions")
@@ -148,7 +148,7 @@ class EcoMobsPlugin : EcoPlugin() {
         Items.registerArgParser(spawners.argParser)
         Blocks.registerProvider(spawners.blocks)
         Blocks.registerArgParser(spawners.blockArgParser)
-        LibreforgeRegistrations(mobs, topDamagers).registerAll()
+        EffectsSystemRegistrations(mobs, topDamagers).registerAll()
         schedules.load()
     }
 

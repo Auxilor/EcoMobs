@@ -130,7 +130,7 @@ effects:
 lifespan: 120
 
 # Optional. Splits the fight into ordered stages, each drained by one of three modes: a
-# pool of damage, a fixed number of hits, or a count of anything libreforge can count.
+# pool of damage, a fixed number of hits, or a count of anything the effects system can count.
 # Remove this section entirely for a normal mob that simply loses health.
 #
 # The keys order the stages. The mob's health, set in the "mob" lookup string at the top of

@@ -1,24 +1,29 @@
-package wiki.ecohub.ecomobs.libreforge.triggers
+package wiki.ecohub.ecomobs.effectssystem.triggers
 
-import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerStackEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerUnstackEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerStackSpawner : Trigger("ecomobs_stack_spawner") {
-    override val description = "Fires when a player adds spawners to a stack."
+object TriggerUnstackSpawner : Trigger("ecomobs_unstack_spawner") {
+    override val description = "Fires when a player takes spawners off a stack, leaving the block in place."
 
     override val categories = setOf("ecomobs")
 
+    override val additionalInfo = listOf(
+        "Breaking the last spawner, or the whole stack at once, fires " +
+                "ecomobs_break_spawner instead."
+    )
+
     override val parameterDescriptions = mapOf(
-        TriggerParameter.PLAYER to "The player stacking the spawners.",
-        TriggerParameter.BLOCK to "The spawner block being stacked onto.",
+        TriggerParameter.PLAYER to "The player taking the spawners.",
+        TriggerParameter.BLOCK to "The spawner block left behind.",
         TriggerParameter.LOCATION to "Where the stack is.",
         TriggerParameter.TEXT to "The ID of the mob the spawner spawns.",
-        TriggerParameter.VALUE to "How many spawners are being added.",
-        TriggerParameter.ALT_VALUE to "The stack size before the merge."
+        TriggerParameter.VALUE to "How many spawners are being taken.",
+        TriggerParameter.ALT_VALUE to "The stack size before the break."
     )
 
     override val parameters = setOf(
@@ -32,8 +37,8 @@ object TriggerStackSpawner : Trigger("ecomobs_stack_spawner") {
     )
 
     @EventHandler(ignoreCancelled = true)
-    fun handle(event: EcoMobSpawnerStackEvent) {
-        val player = event.player ?: return
+    fun handle(event: EcoMobSpawnerUnstackEvent) {
+        val player = event.player
 
         this.dispatch(
             player.toDispatcher(),

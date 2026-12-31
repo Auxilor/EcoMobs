@@ -1,29 +1,28 @@
-package wiki.ecohub.ecomobs.libreforge.triggers
+package wiki.ecohub.ecomobs.effectssystem.triggers
 
-import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerUnstackEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerBreakEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerUnstackSpawner : Trigger("ecomobs_unstack_spawner") {
-    override val description = "Fires when a player takes spawners off a stack, leaving the block in place."
+object TriggerBreakSpawner : Trigger("ecomobs_break_spawner") {
+    override val description = "Fires when a player breaks a custom spawner and the whole thing comes up."
 
     override val categories = setOf("ecomobs")
 
     override val additionalInfo = listOf(
-        "Breaking the last spawner, or the whole stack at once, fires " +
-                "ecomobs_break_spawner instead."
+        "Taking part of a stack off without the block coming up fires " +
+                "ecomobs_unstack_spawner instead."
     )
 
     override val parameterDescriptions = mapOf(
-        TriggerParameter.PLAYER to "The player taking the spawners.",
-        TriggerParameter.BLOCK to "The spawner block left behind.",
-        TriggerParameter.LOCATION to "Where the stack is.",
+        TriggerParameter.PLAYER to "The player who broke the spawner.",
+        TriggerParameter.BLOCK to "The spawner block.",
+        TriggerParameter.LOCATION to "Where the spawner was.",
         TriggerParameter.TEXT to "The ID of the mob the spawner spawns.",
-        TriggerParameter.VALUE to "How many spawners are being taken.",
-        TriggerParameter.ALT_VALUE to "The stack size before the break."
+        TriggerParameter.VALUE to "How many spawners the broken stack held."
     )
 
     override val parameters = setOf(
@@ -32,12 +31,11 @@ object TriggerUnstackSpawner : Trigger("ecomobs_unstack_spawner") {
         TriggerParameter.LOCATION,
         TriggerParameter.TEXT,
         TriggerParameter.VALUE,
-        TriggerParameter.ALT_VALUE,
         TriggerParameter.EVENT
     )
 
     @EventHandler(ignoreCancelled = true)
-    fun handle(event: EcoMobSpawnerUnstackEvent) {
+    fun handle(event: EcoMobSpawnerBreakEvent) {
         val player = event.player
 
         this.dispatch(
@@ -47,8 +45,7 @@ object TriggerUnstackSpawner : Trigger("ecomobs_unstack_spawner") {
                 block = event.location.block,
                 location = event.location,
                 text = event.mobId,
-                value = event.amount.toDouble(),
-                altValue = event.currentSize.toDouble(),
+                value = event.stackSize.toDouble(),
                 event = event
             )
         )

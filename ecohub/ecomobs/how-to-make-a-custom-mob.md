@@ -393,11 +393,11 @@ The mob's health, set in the `mob` lookup string, becomes a display mirror of ov
 
 **`hits`**: a fixed number of hits, whatever the weapon. Each hit costs exactly one, so the stage lasts the same number of swings no matter how hard they land. With `player-only: true` only player damage counts, and everything else is cancelled outright; with `player-only: false` fire, lava, and other mobs each cost a hit too.
 
-**`trigger`**: drained by anything libreforge can count, rather than by damage. The mob is untouchable for the length of the stage: hits still flinch it, knock it back, and fire its `take-damage` effects, but they move the stage not at all. It ends when its `count-methods` have delivered `required-count`.
+**`trigger`**: drained by anything the effects system can count, rather than by damage. The mob is untouchable for the length of the stage: hits still flinch it, knock it back, and fire its `take-damage` effects, but they move the stage not at all. It ends when its `count-methods` have delivered `required-count`.
 
 #### Trigger stages and `count-methods`
 
-`count-methods` is a list of libreforge counters, the same system EcoJobs and EcoSkills use for their own progress. Each entry names a `trigger`, and optionally `filters`, `conditions`, and either a `value` or a `multiplier`:
+`count-methods` is a list of counters, the same system EcoJobs and EcoSkills use for their own progress. Each entry names a `trigger`, and optionally `filters`, `conditions`, and either a `value` or a `multiplier`:
 
 ```yaml
 damage-stages:
@@ -691,7 +691,7 @@ In `take-damage` effects, `%attackers%` does not include the current hit, so a p
 
 On a mob with `damage-stages`, the `take-damage` multiplier only slows down `health` stages. A `hits` stage loses one hit whatever the damage, and a `trigger` stage ignores damage.
 
-The top damager placeholders also work in effects from other libreforge plugins, such as EcoJobs, EcoSkills or EcoItems, on any trigger whose victim is an EcoMobs mob. For example, a `kill` trigger can pay the killer by their rank on the board.
+The top damager placeholders also work in effects from other eco plugins, such as EcoJobs, EcoSkills or EcoItems, on any trigger whose victim is an EcoMobs mob. For example, a `kill` trigger can pay the killer by their rank on the board.
 
 :::tip Troubleshooting
 - **Mob won't load?** Check the ID rules above; the file name must be lowercase letters, numbers, and underscores only.

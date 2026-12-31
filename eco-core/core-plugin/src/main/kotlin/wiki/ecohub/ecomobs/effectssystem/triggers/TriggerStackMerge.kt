@@ -1,8 +1,8 @@
-package wiki.ecohub.ecomobs.libreforge.triggers
+package wiki.ecohub.ecomobs.effectssystem.triggers
 
+import org.bukkit.event.EventHandler
 import wiki.ecohub.ecomobs.api.event.EcoMobStackMergeEvent
 import wiki.ecohub.ecomobs.mobs.service.ecoMobId
-import org.bukkit.event.EventHandler
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
