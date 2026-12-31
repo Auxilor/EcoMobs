@@ -9,6 +9,7 @@ import wiki.ecohub.game.item.ItemProvider
 import wiki.ecohub.game.item.fast
 import wiki.ecohub.game.item.lookup.EmptyTestableItem
 import wiki.ecohub.game.item.lookup.TestableItem
+import wiki.ecohub.game.lookup.LookupKey
 
 private const val SPAWNER_SUFFIX = "_spawner"
 
@@ -21,6 +22,7 @@ private const val SPAWNER_SUFFIX = "_spawner"
  * worth registering up front. Eco caches whatever the provider hands back, so
  * each one is only built once.
  */
+@LookupKey("ecomobs:<id>_spawner", description = "Vanilla entity types work too.")
 class SpawnerItems(
     private val plugin: EcoPlugin,
     private val attributes: SpawnerAttributes,

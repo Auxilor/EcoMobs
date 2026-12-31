@@ -1,5 +1,6 @@
 package wiki.ecohub.ecomobs
 
+import wiki.ecohub.provider.IntegrationInfo
 import java.util.logging.Level
 import org.bukkit.Material
 import org.bukkit.entity.Mob
@@ -235,10 +236,15 @@ class EcoMobsPlugin : EcoPlugin() {
     )
 
     override fun getExternalProviderLoaders(): List<ExternalProviderLoader> = listOf(
+        @IntegrationInfo(description = "EcoMobs compatibility", category = "models")
         ExternalProviderLoader("LevelledMobs") { IntegrationLevelledMobs(mobs) },
+        @IntegrationInfo(description = "EcoMobs models", category = "models")
         ExternalProviderLoader("ModelEngine") { IntegrationModel("model-engine", mobs) },
+        @IntegrationInfo(description = "EcoMobs models", category = "models")
         ExternalProviderLoader("BetterModel") { IntegrationModel("better-model", mobs) },
+        @IntegrationInfo(description = "EcoMobs disguises", category = "models")
         ExternalProviderLoader("LibsDisguises") { IntegrationLibsDisguises(mobs) },
+        @IntegrationInfo(description = "Logs changes to EcoMobs spawners")
         ExternalProviderLoader("CoreProtect") { IntegrationCoreProtect(spawners.context) }
     )
 
