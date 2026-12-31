@@ -60,6 +60,30 @@ drops:
 
 Vanilla entity types work the same way, so `ecomobs:zombie_spawner` is a plain zombie spawner. The item comes with every attribute at its default; a spawner matches the lookup on its mob alone, so one that has since had its delay or particle changed still counts as that spawner.
 
+Add arguments to change the spawner. They have the same names, values and defaults as the [attributes](#attributes):
+
+```yaml
+drops:
+  - chance: 5
+    items:
+      - ecomobs:hollow_king_spawner delay:100:200 count:6 pickup:silk_touch no-ai
+```
+
+| Argument | Example |
+| --- | --- |
+| `delay:<min>:<max>` | `delay:100:200` |
+| `count:<amount>` | `count:6` |
+| `radius:<blocks>` | `radius:8` |
+| `player-radius:<blocks>` | `player-radius:32` |
+| `max-nearby:<amount>` | `max-nearby:20` |
+| `pickup:<mode>` | `pickup:silk_touch` |
+| `explosion-proof` | `explosion-proof` |
+| `no-ai` | `no-ai` |
+| `particle:<animation>` | `particle:spiral_end_rod` |
+| `stack-size:<amount>` | `stack-size:8` |
+
+A lookup with arguments only matches spawners with those same values, so a recipe that takes `ecomobs:zombie_spawner count:6` turns away a zombie spawner with any other count. Attributes you leave out are not checked.
+
 ## How spawners tick
 
 EcoMobs ticks every spawner itself (its own and vanilla's, dungeon spawners included) and applies the spawn requirements the server used to apply. Each check is a toggle, and every check default is what vanilla does. A few other defaults deliberately differ from vanilla: `vanilla-spawners` fires twice as often, `redstone-deactivates` is on, `allow-jockeys` is off, and `spawn-attempts` gives each mob 10 tries at finding a spot rather than vanilla's one.
