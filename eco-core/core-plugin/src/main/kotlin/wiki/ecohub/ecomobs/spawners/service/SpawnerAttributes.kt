@@ -85,7 +85,7 @@ class SpawnerAttributes(
             }
 
             "particle" -> {
-                val value = first?.run { lowercase().takeIf { it == "none" || animations[it] != null } }
+                val value = first?.run { lowercase().takeIf { it == "none" || it in animations } }
                 setIfValid(value) { data.particleAnim = if (it == "none") null else it }
             }
 

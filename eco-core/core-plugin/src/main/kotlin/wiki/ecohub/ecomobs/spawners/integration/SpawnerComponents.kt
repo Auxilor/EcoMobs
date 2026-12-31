@@ -46,17 +46,23 @@ class SpawnerComponents(
     private val index = SpawnerIndexHandler(context, placed, holograms)
     val service = SpawnerService(settings.vanilla)
     val items = SpawnerItems(plugin, attributes, service)
+    val argParser = SpawnerArgParser(attributes, settings.vanilla)
     val itemDisplay = SpawnerItemDisplay(plugin, stackSettings, settings.vanilla)
 
     /** The defaults vanilla spawners tick with. */
     val vanillaDefaults: VanillaSpawnerDefaults
         get() = settings.vanilla
 
+    /**
+     * The spawner listeners.
+     *
+     * Before 1.21.4 a creative client picks blocks itself, so Paper's pick block event isn't
+     * called for it.
+     */
     fun listeners(): List<Listener> = listOf(
         SpawnerHandler(context, placed, holograms, spawning),
         index,
         SpawnerStackHandler(context, SpawnerStacks(context, placed, holograms)),
-        // Before 1.21.4 a creative client picks blocks itself, so Paper's event isn't called for it.
         if (Prerequisite.HAS_PAPER.isMet && Prerequisite.hasVersion(major = 1, minor = 21, patch = 4).isMet) {
             PaperSpawnerPickBlockHandler(context)
         } else {

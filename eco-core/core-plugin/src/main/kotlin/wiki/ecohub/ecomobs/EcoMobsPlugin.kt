@@ -144,6 +144,7 @@ class EcoMobsPlugin : EcoPlugin() {
     override fun handleLoad() {
         GoalRegistrations(logger, topDamagers).registerAll()
         Items.registerProvider(spawners.items)
+        Items.registerArgParser(spawners.argParser)
         LibreforgeRegistrations(mobs, topDamagers).registerAll()
         schedules.load()
     }
