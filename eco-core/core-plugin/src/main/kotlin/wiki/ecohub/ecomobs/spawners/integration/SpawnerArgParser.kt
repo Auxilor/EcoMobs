@@ -4,32 +4,15 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import wiki.ecohub.ecomobs.api.spawner.SpawnerSettings
-import wiki.ecohub.ecomobs.spawners.service.SpawnerAttributes
 import wiki.ecohub.ecomobs.spawners.service.SpawnerData
 import wiki.ecohub.ecomobs.spawners.service.SpawnerDefaults
-import wiki.ecohub.ecomobs.spawners.service.VanillaSpawnerDefaults
+import wiki.ecohub.ecomobs.spawners.service.SpawnerLookupArguments
 import wiki.ecohub.ecomobs.spawners.service.spawner
-import wiki.ecohub.ecomobs.spawners.service.toSettings
 import wiki.ecohub.game.item.editItemMeta
 import wiki.ecohub.game.item.fast
 import wiki.ecohub.game.item.lookup.LookupArgParser
 import wiki.ecohub.game.lookup.LookupArg
 import java.util.function.Predicate
-
-private val LOOKUP_ATTRIBUTES: Map<String, (SpawnerSettings) -> String> = mapOf(
-    "delay" to { "${it.delayMin}:${it.delayMax}" },
-    "radius" to { it.spawnRange.toString() },
-    "player-radius" to { it.playerRange.toString() },
-    "count" to { it.spawnCount.toString() },
-    "max-nearby" to { it.maxNearby.toString() },
-    "pickup" to { it.pickup },
-    "explosion-proof" to { it.explosionProof.toString() },
-    "no-ai" to { it.noAI.toString() },
-    "particle" to { it.particle ?: "none" },
-    "stack-size" to { it.stackSize.toString() }
-)
-
-private val FLAGS = setOf("explosion-proof", "no-ai")
 
 private val DEFAULT_SETTINGS = SpawnerDefaults.values.run {
     SpawnerSettings(
@@ -116,36 +99,23 @@ private val DEFAULT_SETTINGS = SpawnerDefaults.values.run {
     appliesTo = "EcoMobs spawners"
 )
 class SpawnerArgParser(
-    private val attributes: SpawnerAttributes,
-    private val defaults: VanillaSpawnerDefaults
+    private val arguments: SpawnerLookupArguments
 ) : LookupArgParser {
     override fun parseArguments(args: Array<out String>, item: ItemStack): Predicate<ItemStack>? {
-        if (settingsOf(item) == null) return null
+        if (valuesOf(item).isEmpty()) return null
 
         val applied = mutableSetOf<String>()
 
         item.editItemMeta<ItemMeta> { meta ->
-            val data = SpawnerData(meta.persistentDataContainer)
-            args.mapNotNullTo(applied) { applyArgument(data, it) }
+            applied += arguments.apply(SpawnerData(meta.persistentDataContainer), args)
         }
 
-        return settingsOf(item)
-            ?.let { settings -> valuesOf(settings).filterKeys { it in applied } }
-            ?.takeIf { it.isNotEmpty() }
-            ?.let(::matching)
+        return valuesOf(item).filterKeys { it in applied }.takeIf { it.isNotEmpty() }?.let(::matching)
     }
 
     private fun matching(expected: Map<String, String>): Predicate<ItemStack> = Predicate { test ->
-        val values = settingsOf(test)?.let(::valuesOf).orEmpty()
+        val values = valuesOf(test)
         expected.all { (attribute, value) -> values[attribute] == value }
-    }
-
-    private fun applyArgument(data: SpawnerData, argument: String): String? {
-        val parts = argument.split(":")
-        val attribute = parts.first().lowercase()
-        val values = parts.drop(1).ifEmpty { if (attribute in FLAGS) listOf("true") else emptyList() }
-
-        return attribute.takeIf { it in LOOKUP_ATTRIBUTES && attributes.apply(data, it, values) }
     }
 
     /**
@@ -153,22 +123,15 @@ class SpawnerArgParser(
      * adopted spawner takes from the vanilla defaults, as the lookup makes one that isn't adopted.
      */
     override fun serializeBack(item: ItemStack): String? {
-        val settings = settingsOf(item) ?: return null
-        val plain = valuesOf(DEFAULT_SETTINGS)
+        val plain = arguments.valuesOf(DEFAULT_SETTINGS)
 
-        return valuesOf(settings)
+        return valuesOf(item)
             .filter { (attribute, value) -> value != plain[attribute] }
-            .map { (attribute, value) -> if (attribute in FLAGS) attribute else "$attribute:$value" }
+            .map { (attribute, value) -> if (arguments.isFlag(attribute)) attribute else "$attribute:$value" }
             .joinToString(" ")
             .ifEmpty { null }
     }
 
-    private fun settingsOf(item: ItemStack): SpawnerSettings? {
-        if (item.type != Material.SPAWNER) return null
-
-        return item.fast().spawner.takeIf { it.isCustomSpawner }?.toSettings(defaults)
-    }
-
-    private fun valuesOf(settings: SpawnerSettings): Map<String, String> =
-        LOOKUP_ATTRIBUTES.mapValues { (_, read) -> read(settings) }
+    private fun valuesOf(item: ItemStack): Map<String, String> =
+        if (item.type == Material.SPAWNER) arguments.valuesOf(item.fast().spawner) else emptyMap()
 }

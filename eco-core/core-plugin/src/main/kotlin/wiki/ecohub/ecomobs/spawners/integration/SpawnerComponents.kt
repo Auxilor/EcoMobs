@@ -8,6 +8,7 @@ import wiki.ecohub.ecomobs.spawners.service.SpawnerAttributes
 import wiki.ecohub.ecomobs.spawners.service.SpawnerChecks
 import wiki.ecohub.ecomobs.spawners.service.SpawnerContext
 import wiki.ecohub.ecomobs.spawners.service.SpawnerCycle
+import wiki.ecohub.ecomobs.spawners.service.SpawnerLookupArguments
 import wiki.ecohub.ecomobs.spawners.service.SpawnerService
 import wiki.ecohub.ecomobs.spawners.service.SpawnerSettings
 import wiki.ecohub.ecomobs.spawners.service.SpawnerSpawnLoop
@@ -46,7 +47,11 @@ class SpawnerComponents(
     private val index = SpawnerIndexHandler(context, placed, holograms)
     val service = SpawnerService(settings.vanilla)
     val items = SpawnerItems(plugin, attributes, service)
-    val argParser = SpawnerArgParser(attributes, settings.vanilla)
+    private val lookupArguments = SpawnerLookupArguments(attributes, settings.vanilla)
+    val argParser = SpawnerArgParser(lookupArguments)
+    private val writer = SpawnerBlockWriter(context, placed, holograms, spawning)
+    val blocks = SpawnerBlocks(plugin, attributes, writer)
+    val blockArgParser = SpawnerBlockArgParser(lookupArguments, service, writer)
     val itemDisplay = SpawnerItemDisplay(plugin, stackSettings, settings.vanilla)
 
     /** The defaults vanilla spawners tick with. */
@@ -60,7 +65,7 @@ class SpawnerComponents(
      * called for it.
      */
     fun listeners(): List<Listener> = listOf(
-        SpawnerHandler(context, placed, holograms, spawning),
+        SpawnerHandler(context, placed, holograms, writer),
         index,
         SpawnerStackHandler(context, SpawnerStacks(context, placed, holograms)),
         if (Prerequisite.HAS_PAPER.isMet && Prerequisite.hasVersion(major = 1, minor = 21, patch = 4).isMet) {

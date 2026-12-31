@@ -11,7 +11,7 @@ import wiki.ecohub.game.item.lookup.EmptyTestableItem
 import wiki.ecohub.game.item.lookup.TestableItem
 import wiki.ecohub.game.lookup.LookupKey
 
-private const val SPAWNER_SUFFIX = "_spawner"
+internal const val SPAWNER_SUFFIX = "_spawner"
 
 /**
  * Spawners as eco items, looked up as `ecomobs:<mob>_spawner` anywhere an item

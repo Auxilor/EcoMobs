@@ -72,6 +72,7 @@ import wiki.ecohub.ecomobs.stages.integration.DamageStageHandler
 import wiki.ecohub.ecomobs.stages.service.StageBindings
 import wiki.ecohub.ecomobs.totems.integration.SpawnTotemHandler
 import wiki.ecohub.game.block.guard.guardBlocks
+import wiki.ecohub.game.block.Blocks
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.provider.ExternalProviderLoader
 import wiki.ecohub.provider.metrics.EcoMetricsChart
@@ -145,6 +146,8 @@ class EcoMobsPlugin : EcoPlugin() {
         GoalRegistrations(logger, topDamagers).registerAll()
         Items.registerProvider(spawners.items)
         Items.registerArgParser(spawners.argParser)
+        Blocks.registerProvider(spawners.blocks)
+        Blocks.registerArgParser(spawners.blockArgParser)
         LibreforgeRegistrations(mobs, topDamagers).registerAll()
         schedules.load()
     }

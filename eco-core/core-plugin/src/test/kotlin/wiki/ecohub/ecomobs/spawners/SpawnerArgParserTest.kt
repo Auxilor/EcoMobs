@@ -6,6 +6,8 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.block.Block
+import org.bukkit.block.CreatureSpawner
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.persistence.PersistentDataContainer
@@ -20,11 +22,15 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.Eco
+import wiki.ecohub.ecomobs.api.spawner.SpawnersManager
 import wiki.ecohub.ecomobs.spawners.integration.SpawnerArgParser
+import wiki.ecohub.ecomobs.spawners.integration.SpawnerBlock
+import wiki.ecohub.ecomobs.spawners.integration.SpawnerBlockArgParser
 import wiki.ecohub.ecomobs.spawners.service.SpawnerAnimations
 import wiki.ecohub.ecomobs.spawners.service.SpawnerAttributes
 import wiki.ecohub.ecomobs.spawners.service.SpawnerData
 import wiki.ecohub.ecomobs.spawners.service.SpawnerDefaults
+import wiki.ecohub.ecomobs.spawners.service.SpawnerLookupArguments
 import wiki.ecohub.ecomobs.spawners.service.VanillaSpawnerDefaults
 import wiki.ecohub.game.item.FastItemStack
 
@@ -56,7 +62,8 @@ class SpawnerArgParserTest {
         every { getSubsection("spawner-animations").getKeys(false) } returns listOf("flame")
     }
     private val animations = SpawnerAnimations { config }
-    private val parser = SpawnerArgParser(SpawnerAttributes(mockk(relaxed = true), animations), defaults)
+    private val arguments = SpawnerLookupArguments(SpawnerAttributes(mockk(relaxed = true), animations), defaults)
+    private val parser = SpawnerArgParser(arguments)
 
     @Test
     fun `arguments are written back`() {
@@ -111,6 +118,28 @@ class SpawnerArgParserTest {
     @Test
     fun `adopted spawners keep values`() {
         assertEquals("delay:100:400 pickup:silk_touch", parser.serializeBack(spawner { it.isAdopted = true }))
+    }
+
+    @Test
+    fun `blocks take the arguments`() {
+        val spawners = mockk<SpawnersManager> { every { createItem("zombie") } returns spawner() }
+        val blockParser = SpawnerBlockArgParser(arguments, spawners, mockk())
+        val block = SpawnerBlock(mockk(relaxed = true), mobId = "zombie", mockk())
+        val result = blockParser.parseCustomArguments(arrayOf("count:6", "radius:0"), block)!!
+
+        assertTrue(result.test.test(placed { it.spawnCount = 6 }))
+        assertFalse(result.test.test(placed()))
+        assertNull(blockParser.parseCustomArguments(arrayOf("radius:0"), block))
+    }
+
+    private fun placed(edit: (SpawnerData) -> Unit = {}): Block {
+        val container = container()
+        val data = SpawnerData(container)
+        data.mob = "zombie"
+        edit(data)
+        val spawnerState = mockk<CreatureSpawner> { every { persistentDataContainer } returns container }
+
+        return mockk<Block> { every { state } returns spawnerState }
     }
 
     private fun spawner(edit: (SpawnerData) -> Unit = {}): ItemStack = stack(Material.SPAWNER) { data ->
