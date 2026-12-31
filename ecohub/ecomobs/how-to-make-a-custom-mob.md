@@ -285,7 +285,20 @@ custom-ai:
   entity-goals: [ ] # How the mob moves and behaves.
 ```
 
-See the [Custom Entity AI](https://plugins.auxilor.io/all-plugins/custom-entity-ai) docs for the full list of goals.
+Target goals decide who the mob attacks. Entity goals decide how it moves and behaves. Each goal has a key, a priority, and arguments:
+
+```yaml
+entity-goals:
+  - key: minecraft:tempt
+    priority: 2 # Lower runs first, so 0 is the top priority.
+    args:
+      items: # Item lookup strings, so custom items work too.
+        - ecoitems:dark_blade
+      speed: 0.6
+      canBeScared: false
+```
+
+Every goal, with its arguments, is listed under **Entity Goals** and **Target Goals** in the wiki sidebar.
 
 :::tip EcoBosses target modes
 The EcoBosses `target` modes are target goals now, such as `ecomobs:closest_player`, `ecomobs:random_player` and `ecomobs:top_damager_player`. Give one a lower priority number than the vanilla target goals, or set `clear: true`, so the mob always uses it.

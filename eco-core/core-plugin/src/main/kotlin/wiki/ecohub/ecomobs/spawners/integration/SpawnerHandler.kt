@@ -5,8 +5,6 @@ import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerPlaceEvent
 import wiki.ecohub.ecomobs.api.event.EcoMobSpawnerUnstackEvent
 import wiki.ecohub.ecomobs.spawners.service.PlacedSpawners
 import wiki.ecohub.ecomobs.spawners.service.SpawnerContext
-import wiki.ecohub.ecomobs.spawners.service.SpawnerSpawning
-import wiki.ecohub.ecomobs.spawners.service.applyVanillaSettings
 import wiki.ecohub.ecomobs.spawners.service.isNaturalSpawner
 import wiki.ecohub.ecomobs.spawners.service.isVanillaSpawner
 import wiki.ecohub.ecomobs.spawners.service.spawner
@@ -40,7 +38,7 @@ class SpawnerHandler(
     private val context: SpawnerContext,
     private val placedSpawners: PlacedSpawners,
     private val holograms: SpawnerHolograms,
-    private val spawning: SpawnerSpawning
+    private val writer: SpawnerBlockWriter
 ) : Listener {
 
     /**
@@ -93,19 +91,10 @@ class SpawnerHandler(
         }
 
         context.plugin.scheduler.atLocation(location).run {
-            (location.block.state as? CreatureSpawner)?.let { state ->
-                placed.spawner.copyTo(state.spawner)
-                state.spawner.isPlaced = true
-                state.spawner.stackSize = stackSize
-                state.applyVanillaSettings(context.settings.vanilla)
-                val spawnedType = spawning.resolveEntityType(mobId)
-                if (spawnedType != null) {
-                    state.spawnedType = spawnedType
-                }
-                state.update()
-
-                placedSpawners.sync(state)
-                holograms.refresh(location)
+            writer.write(location.block) { data ->
+                placed.spawner.copyTo(data)
+                data.isPlaced = true
+                data.stackSize = stackSize
             }
         }
 

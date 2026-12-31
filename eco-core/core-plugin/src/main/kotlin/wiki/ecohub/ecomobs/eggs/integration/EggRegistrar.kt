@@ -5,6 +5,7 @@ import wiki.ecohub.ecomobs.mobs.service.EcoMob
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.fast
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /** Registers each mob's spawn egg as a custom item, and its recipe if it can be crafted. */
@@ -16,6 +17,7 @@ class EggRegistrar(
             val egg = mob.spawnEgg ?: continue
             val item = egg.item.baseItem
 
+            @LookupKey("ecomobs:<id>_spawn_egg")
             CustomItem(
                 plugin.createNamespacedKey("${mob.id}_spawn_egg"),
                 { it.fast().ecoMobEggId == mob.id },

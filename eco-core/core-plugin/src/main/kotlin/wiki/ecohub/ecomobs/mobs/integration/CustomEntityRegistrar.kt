@@ -6,6 +6,7 @@ import wiki.ecohub.ecomobs.mobs.service.ecoMobId
 import org.bukkit.entity.Mob
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.CustomEntity
+import wiki.ecohub.game.lookup.LookupKey
 
 /** Registers each mob as a custom entity, so other plugins can look it up and spawn it. */
 class CustomEntityRegistrar(
@@ -13,6 +14,7 @@ class CustomEntityRegistrar(
 ) {
     fun register(mobs: Collection<EcoMob>) {
         for (mob in mobs) {
+            @LookupKey("ecomobs:<id>")
             CustomEntity(
                 plugin.createNamespacedKey(mob.id),
                 { (it as? Mob)?.ecoMobId == mob.id }
